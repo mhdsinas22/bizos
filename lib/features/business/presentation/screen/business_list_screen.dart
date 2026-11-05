@@ -1,9 +1,12 @@
 import 'package:bizos/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:bizos/features/auth/presentation/bloc/auth_state.dart';
-import 'package:bizos/features/business/bloc/business_bloc.dart';
-import 'package:bizos/features/business/bloc/business_event.dart';
-import 'package:bizos/features/business/bloc/business_state.dart';
+import 'package:bizos/features/business/presentation/bloc/business_bloc.dart';
+import 'package:bizos/features/business/presentation/bloc/business_event.dart';
+import 'package:bizos/features/business/presentation/bloc/business_state.dart';
 import 'package:bizos/features/business/presentation/widgets/business_form_sheet.dart';
+import 'package:bizos/features/subscription/domain/enities/subscription_access.dart';
+import 'package:bizos/features/subscription/presentation/bloc/subscription_bloc.dart';
+import 'package:bizos/features/subscription/presentation/pages/subscription_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bizos/core/theme/app_theme.dart';
@@ -27,7 +30,7 @@ class _BusinessListScreenState extends State<BusinessListScreen> {
     final authState = context.read<AuthBloc>().state;
     if (authState is Authenticated) {
       context.read<BusinessBloc>().add(
-        FetchBusinessesEvent(authState.user.userId),
+        FetchBusinessesEvent(authState.user.authUserId),
       );
     }
   }
@@ -43,7 +46,7 @@ class _BusinessListScreenState extends State<BusinessListScreen> {
           final authState = context.read<AuthBloc>().state;
           if (authState is Authenticated) {
             context.read<BusinessBloc>().add(
-              FetchBusinessesEvent(authState.user.userId),
+              FetchBusinessesEvent(authState.user.authUserId),
             );
           }
         },
@@ -69,7 +72,7 @@ class _BusinessListScreenState extends State<BusinessListScreen> {
               final authState = context.read<AuthBloc>().state;
               if (authState is Authenticated) {
                 context.read<BusinessBloc>().add(
-                  DeleteBusinessEvent(business.id, authState.user.userId),
+                  DeleteBusinessEvent(business.id, authState.user.authUserId),
                 );
               }
               Navigator.pop(dialogContext);
@@ -95,38 +98,72 @@ class _BusinessListScreenState extends State<BusinessListScreen> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       floatingActionButton: isOwner
-          ? Container(
-              margin: const EdgeInsets.only(bottom: 16, right: 8),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppTheme.primaryColor.withValues(alpha: 0.3),
-                    blurRadius: 12,
-                    offset: const Offset(0, 6),
+          ? BlocBuilder<BusinessBloc, BusinessState>(
+              builder: (context, businessState) {
+                final businessCount = businessState is BusinessLoaded
+                    ? businessState.businesses.length
+                    : 0;
+
+                final subscription = context
+                    .watch<SubscriptionBloc>()
+                    .state
+                    .subscription;
+
+                final canAddBusiness = SubscriptionAccess.canAddBusiness(
+                  subscription,
+                  businessCount,
+                );
+
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 16, right: 8),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppTheme.primaryColor.withValues(alpha: 0.3),
+                        blurRadius: 12,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-              child: FloatingActionButton.extended(
-                elevation: 0,
-                hoverElevation: 0,
-                focusElevation: 0,
-                highlightElevation: 0,
-                onPressed: () => _showBusinessForm(),
-                icon: const Icon(Icons.add_rounded, size: 20),
-                label: const Text(
-                  'Add Business',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.3,
+                  child: FloatingActionButton.extended(
+                    elevation: 0,
+                    onPressed:
+                        businessState is! BusinessLoaded || subscription == null
+                        ? null
+                        : () {
+                            if (canAddBusiness) {
+                              _showBusinessForm();
+                            } else {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const SubscriptionPage(),
+                                ),
+                              );
+                            }
+                          },
+                    icon: Icon(
+                      canAddBusiness
+                          ? Icons.add_rounded
+                          : Icons.lock_outline_rounded,
+                      size: 20,
+                    ),
+                    label: Text(
+                      canAddBusiness ? 'Add Business' : 'Upgrade Plan',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.3,
+                      ),
+                    ),
+                    backgroundColor: AppTheme.primaryColor,
+                    foregroundColor: AppTheme.primaryOnColor,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
                   ),
-                ),
-                backgroundColor: AppTheme.primaryColor,
-                foregroundColor: AppTheme.primaryOnColor,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-              ),
+                );
+              },
             )
           : null,
       body: BlocBuilder<BusinessBloc, BusinessState>(
@@ -145,7 +182,7 @@ class _BusinessListScreenState extends State<BusinessListScreen> {
               onRetry: () {
                 if (user != null) {
                   context.read<BusinessBloc>().add(
-                    FetchBusinessesEvent(user.userId),
+                    FetchBusinessesEvent(user.authUserId),
                   );
                 }
               },
@@ -154,14 +191,13 @@ class _BusinessListScreenState extends State<BusinessListScreen> {
 
           if (state is BusinessLoaded) {
             final list = state.businesses;
-
             return RefreshIndicator(
               color: AppTheme.primaryColor,
               backgroundColor: theme.cardColor,
               onRefresh: () async {
                 if (user != null) {
                   context.read<BusinessBloc>().add(
-                    FetchBusinessesEvent(user.userId),
+                    FetchBusinessesEvent(user.authUserId),
                   );
                 }
                 await Future.delayed(const Duration(milliseconds: 600));
@@ -306,7 +342,7 @@ class _BusinessListScreenState extends State<BusinessListScreen> {
                     final authState = context.read<AuthBloc>().state;
                     if (authState is Authenticated) {
                       context.read<BusinessBloc>().add(
-                        FetchBusinessesEvent(authState.user.userId),
+                        FetchBusinessesEvent(authState.user.authUserId),
                       );
                     }
                   });

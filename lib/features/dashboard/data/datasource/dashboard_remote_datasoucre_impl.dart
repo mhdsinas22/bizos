@@ -23,7 +23,7 @@ class DashboardRemoteDatasourceImpl implements DashboardRemoteDatasource {
       monthlySummary: {},
     );
     if (currentuserid.trim().isEmpty) return emptyData;
-
+    AppLogger.debug("currentuser:-$currentuserid");
     // 1. Fetch total businesses
     // Fetch user profile to determine role
     final userResponse = await supabaseClient

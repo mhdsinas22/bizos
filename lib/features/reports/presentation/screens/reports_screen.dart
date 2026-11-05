@@ -6,8 +6,8 @@ import 'package:bizos/core/utils/pdf_generator.dart';
 import 'package:bizos/core/widgets/empty_state.dart';
 import 'package:bizos/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:bizos/features/auth/presentation/bloc/auth_state.dart';
-import 'package:bizos/features/business/bloc/business_bloc.dart';
-import 'package:bizos/features/business/bloc/business_state.dart';
+import 'package:bizos/features/business/presentation/bloc/business_bloc.dart';
+import 'package:bizos/features/business/presentation/bloc/business_state.dart';
 import 'package:bizos/features/business/data/models/business_model.dart';
 import 'package:bizos/features/finance/presentation/widgets/date_filter_bottom_sheet.dart';
 import 'package:bizos/features/reports/domain/repo/report_repository.dart';
@@ -16,6 +16,11 @@ import 'package:bizos/features/reports/presentation/widgets/recent_reports_secti
 import 'package:bizos/features/reports/presentation/widgets/report_configuration_card.dart';
 import 'package:bizos/features/reports/presentation/widgets/report_details_card.dart';
 import 'package:bizos/features/reports/presentation/widgets/reports_hero.dart';
+import 'package:bizos/features/reports/presentation/widgets/reports_locked_view.dart';
+import 'package:bizos/features/subscription/domain/enities/subscription_access.dart';
+import 'package:bizos/features/subscription/presentation/bloc/subscription_bloc.dart';
+import 'package:bizos/features/subscription/presentation/pages/compare_features_page.dart';
+import 'package:bizos/features/subscription/presentation/pages/subscription_page.dart';
 
 class ReportsScreen extends StatefulWidget {
   const ReportsScreen({super.key});
@@ -73,6 +78,15 @@ class _ReportsScreenState extends State<ReportsScreen> {
   }
 
   Future<void> _handlePdfAction({required bool isShare}) async {
+    final subscription = context.read<SubscriptionBloc>().state.subscription;
+    if (!SubscriptionAccess.canAccessReports(subscription)) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const SubscriptionPage()),
+      );
+      return;
+    }
+
     if (_selectedBusiness == null) return;
     setState(() => _isExporting = true);
 
@@ -205,6 +219,32 @@ class _ReportsScreenState extends State<ReportsScreen> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final nowStr = DateFormat('dd MMM yyyy, hh:mm a').format(DateTime.now());
+
+    final subscription = context.watch<SubscriptionBloc>().state.subscription;
+    final canAccessReports = SubscriptionAccess.canAccessReports(subscription);
+
+    if (!canAccessReports) {
+      return Scaffold(
+        backgroundColor: isDark
+            ? const Color(0xFF0B0F19)
+            : const Color(0xFFF8FAFC),
+        appBar: AppBar(title: const Text('Reports & Analytics')),
+        body: ReportsLockedView(
+          onUpgradePressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const SubscriptionPage()),
+            );
+          },
+          onComparePressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const CompareFeaturesPage()),
+            );
+          },
+        ),
+      );
+    }
 
     return Scaffold(
       backgroundColor: isDark

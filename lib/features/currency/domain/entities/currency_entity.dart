@@ -26,6 +26,9 @@ class CurrencyEntity extends Equatable {
   /// Name of subunit (e.g., 'Cent', 'Paisa').
   final String subunit;
 
+  /// Primary official country/region flag emoji (e.g., '🇮🇳', '🇺🇸', '🇪🇺').
+  final String flagEmoji;
+
   /// List of countries and territories that use or accept this currency.
   final List<String> countryNames;
 
@@ -41,6 +44,7 @@ class CurrencyEntity extends Equatable {
     required this.symbol,
     required this.disambiguatedSymbol,
     required this.decimalDigits,
+    this.flagEmoji = '',
     this.decimalMark = '.',
     this.thousandsSeparator = ',',
     this.subunit = '',
@@ -49,8 +53,13 @@ class CurrencyEntity extends Equatable {
     this.countryFlags = const [],
   });
 
-  /// Primary flag to display (first associated country flag or a fallback).
-  String get primaryFlag => countryFlags.isNotEmpty ? countryFlags.first : '🌐';
+  /// Primary flag to display (explicit flagEmoji or first associated country flag).
+  String get primaryFlag => flagEmoji.isNotEmpty
+      ? flagEmoji
+      : (countryFlags.isNotEmpty ? countryFlags.first : '🌐');
+
+  /// Compact combination of flag and symbol (e.g., '🇮🇳 ₹', '🇺🇸 $', '🇪🇺 €').
+  String get flagAndSymbol => '$primaryFlag $symbol';
 
   /// Associated countries summarized for display.
   String get countriesSummary {
@@ -93,6 +102,7 @@ class CurrencyEntity extends Equatable {
     symbol,
     disambiguatedSymbol,
     decimalDigits,
+    flagEmoji,
     decimalMark,
     thousandsSeparator,
     countryCodes,

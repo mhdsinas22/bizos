@@ -73,7 +73,7 @@ class DefaultFirebaseOptions {
     messagingSenderId: '861575802256',
     projectId: 'voryn-app',
     storageBucket: 'voryn-app.firebasestorage.app',
-    iosBundleId: 'com.example.bizos',
+    iosBundleId: 'com.hapticone.app',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(

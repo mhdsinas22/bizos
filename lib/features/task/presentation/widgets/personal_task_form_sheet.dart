@@ -63,7 +63,8 @@ class _PersonalTaskFormSheetState extends State<PersonalTaskFormSheet> {
       _selectedTime.minute,
     );
 
-    final updatedTask = widget.task?.copyWith(
+    final updatedTask =
+        widget.task?.copyWith(
           title: _titleController.text.trim(),
           description: _notesController.text.trim(),
           dueDate: combinedDueDate,
@@ -99,9 +100,9 @@ class _PersonalTaskFormSheetState extends State<PersonalTaskFormSheet> {
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme: Theme.of(context).colorScheme.copyWith(
-                  primary: AppTheme.primaryColor,
-                ),
+            colorScheme: Theme.of(
+              context,
+            ).colorScheme.copyWith(primary: AppTheme.primaryColor),
           ),
           child: child!,
         );
@@ -119,9 +120,9 @@ class _PersonalTaskFormSheetState extends State<PersonalTaskFormSheet> {
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme: Theme.of(context).colorScheme.copyWith(
-                  primary: AppTheme.primaryColor,
-                ),
+            colorScheme: Theme.of(
+              context,
+            ).colorScheme.copyWith(primary: AppTheme.primaryColor),
           ),
           child: child!,
         );
@@ -191,7 +192,10 @@ class _PersonalTaskFormSheetState extends State<PersonalTaskFormSheet> {
               // Title Field
               TextFormField(
                 controller: _titleController,
-                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 16,
+                ),
                 decoration: InputDecoration(
                   hintText: 'What needs to be done?',
                   hintStyle: TextStyle(
@@ -206,8 +210,10 @@ class _PersonalTaskFormSheetState extends State<PersonalTaskFormSheet> {
                     borderRadius: BorderRadius.circular(16),
                     borderSide: BorderSide.none,
                   ),
-                  contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 14,
+                  ),
                 ),
                 validator: (val) {
                   if (val == null || val.trim().isEmpty) {
@@ -227,7 +233,9 @@ class _PersonalTaskFormSheetState extends State<PersonalTaskFormSheet> {
                       borderRadius: BorderRadius.circular(14),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 12),
+                          horizontal: 12,
+                          vertical: 12,
+                        ),
                         decoration: BoxDecoration(
                           color: isDark
                               ? Colors.white.withValues(alpha: 0.06)
@@ -236,8 +244,11 @@ class _PersonalTaskFormSheetState extends State<PersonalTaskFormSheet> {
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.calendar_today_rounded,
-                                size: 18, color: AppTheme.primaryColor),
+                            const Icon(
+                              Icons.calendar_today_rounded,
+                              size: 18,
+                              color: AppTheme.primaryColor,
+                            ),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Column(
@@ -247,11 +258,15 @@ class _PersonalTaskFormSheetState extends State<PersonalTaskFormSheet> {
                                     'Date',
                                     style: TextStyle(
                                       fontSize: 10,
-                                      color: isDark ? Colors.white54 : Colors.black45,
+                                      color: isDark
+                                          ? Colors.white54
+                                          : Colors.black45,
                                     ),
                                   ),
                                   Text(
-                                    DateFormat('E, MMM d').format(_selectedDate),
+                                    DateFormat(
+                                      'E, MMM d',
+                                    ).format(_selectedDate),
                                     style: const TextStyle(
                                       fontSize: 13,
                                       fontWeight: FontWeight.w600,
@@ -272,7 +287,9 @@ class _PersonalTaskFormSheetState extends State<PersonalTaskFormSheet> {
                       borderRadius: BorderRadius.circular(14),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 12),
+                          horizontal: 12,
+                          vertical: 12,
+                        ),
                         decoration: BoxDecoration(
                           color: isDark
                               ? Colors.white.withValues(alpha: 0.06)
@@ -281,8 +298,11 @@ class _PersonalTaskFormSheetState extends State<PersonalTaskFormSheet> {
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.access_time_rounded,
-                                size: 18, color: AppTheme.primaryColor),
+                            const Icon(
+                              Icons.access_time_rounded,
+                              size: 18,
+                              color: AppTheme.primaryColor,
+                            ),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Column(
@@ -292,7 +312,9 @@ class _PersonalTaskFormSheetState extends State<PersonalTaskFormSheet> {
                                     'Time',
                                     style: TextStyle(
                                       fontSize: 10,
-                                      color: isDark ? Colors.white54 : Colors.black45,
+                                      color: isDark
+                                          ? Colors.white54
+                                          : Colors.black45,
                                     ),
                                   ),
                                   Text(
@@ -341,8 +363,12 @@ class _PersonalTaskFormSheetState extends State<PersonalTaskFormSheet> {
                             p,
                             style: TextStyle(
                               fontSize: 12,
-                              fontWeight: isSel ? FontWeight.bold : FontWeight.w500,
-                              color: isSel ? color : (isDark ? Colors.white60 : Colors.black54),
+                              fontWeight: isSel
+                                  ? FontWeight.bold
+                                  : FontWeight.w500,
+                              color: isSel
+                                  ? color
+                                  : (isDark ? Colors.white60 : Colors.black54),
                             ),
                           ),
                         ),
@@ -382,16 +408,20 @@ class _PersonalTaskFormSheetState extends State<PersonalTaskFormSheet> {
                     isExpanded: true,
                     icon: const Icon(Icons.keyboard_arrow_down_rounded),
                     items: TaskRepeatMapper.uiOptions
-                        .map((r) => DropdownMenuItem(
-                              value: r,
-                              child: Text(
-                                r,
-                                style: const TextStyle(fontSize: 14),
-                              ),
-                            ))
+                        .map(
+                          (r) => DropdownMenuItem(
+                            value: r,
+                            child: Text(
+                              r,
+                              style: const TextStyle(fontSize: 14),
+                            ),
+                          ),
+                        )
                         .toList(),
                     onChanged: (val) {
-                      if (val != null) setState(() => _repeat = TaskRepeatMapper.toDb(val));
+                      if (val != null) {
+                        setState(() => _repeat = TaskRepeatMapper.toDb(val));
+                      }
                     },
                   ),
                 ),
@@ -425,8 +455,10 @@ class _PersonalTaskFormSheetState extends State<PersonalTaskFormSheet> {
                     borderRadius: BorderRadius.circular(14),
                     borderSide: BorderSide.none,
                   ),
-                  contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
                 ),
               ),
               const SizedBox(height: 24),

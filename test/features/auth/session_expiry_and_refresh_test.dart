@@ -124,6 +124,21 @@ class MockRemoteDataSource implements AuthRemoteDataSource {
   }) async => AuthResponse(session: mockSession, user: mockAuthUser);
 
   @override
+  Future<UserModel> registerWithEmailAndPassword({
+    required String name,
+    required String email,
+    required String phone,
+    required String password,
+  }) async => UserModel(
+    id: 'app-user-1',
+    name: name,
+    email: email,
+    phone: phone,
+    role: 'owner',
+    authUserId: 'auth-uid-1',
+  );
+
+  @override
   Future<void> signOut() async {
     mockSession = null;
     mockAuthUser = null;

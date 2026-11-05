@@ -1,5 +1,6 @@
 import 'dart:io';
-import 'dart:typed_data';
+import 'package:bizos/core/utils/currency_formatter.dart';
+import 'package:flutter/services.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
@@ -19,6 +20,10 @@ class InvoicePdfGenerator {
       }
     } catch (_) {}
     return PdfColors.blue700;
+  }
+
+  static String _formatMoney(num amount) {
+    return CurrencyFormatter.format(amount);
   }
 
   static Future<pw.MemoryImage?> _fetchLogoImage(String logoUrl) async {
@@ -48,6 +53,12 @@ class InvoicePdfGenerator {
     required InvoiceSettingsEntity settings,
   }) async {
     final pdf = pw.Document();
+    final reqularFont = pw.Font.ttf(
+      await rootBundle.load("assets/fonts/NotoSans-Regular.ttf"),
+    );
+    final boldFont = pw.Font.ttf(
+      await rootBundle.load("assets/fonts/NotoSans-Bold.ttf"),
+    );
     final primaryColor = _parsePdfColor(settings.primaryColor);
     final dateFormat = DateFormat('dd MMM yyyy');
 
@@ -70,6 +81,7 @@ class InvoicePdfGenerator {
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(36),
+        theme: pw.ThemeData.withFont(base: reqularFont, bold: boldFont),
         build: (pw.Context context) {
           return [
             // Header Section according to Template
@@ -221,9 +233,9 @@ class InvoicePdfGenerator {
                       ? '${item.itemName}\n${item.description}'
                       : item.itemName,
                   '${item.quantity.toStringAsFixed(1)} ${item.unit}',
-                  '₹${item.unitPrice.toStringAsFixed(2)}',
+                  _formatMoney(item.unitPrice),
                   if (settings.showTax) '${item.taxRate}%',
-                  '₹${item.lineTotal.toStringAsFixed(2)}',
+                  _formatMoney(item.lineTotal),
                 ];
               }).toList(),
             ),
@@ -246,33 +258,33 @@ class InvoicePdfGenerator {
                     children: [
                       _buildSummaryRow(
                         'Subtotal:',
-                        '₹${invoice.subtotal.toStringAsFixed(2)}',
+                        _formatMoney(invoice.subtotal),
                       ),
                       if (invoice.discountAmount > 0)
                         _buildSummaryRow(
                           'Discount:',
-                          '-₹${invoice.discountAmount.toStringAsFixed(2)}',
+                          _formatMoney(invoice.discountAmount),
                         ),
                       if (settings.showTax && invoice.taxAmount > 0)
                         _buildSummaryRow(
                           'Tax Amount:',
-                          '₹${invoice.taxAmount.toStringAsFixed(2)}',
+                          _formatMoney(invoice.taxAmount),
                         ),
                       pw.Divider(color: PdfColors.grey300),
                       _buildSummaryRow(
                         'Grand Total:',
-                        '₹${invoice.grandTotal.toStringAsFixed(2)}',
+                        _formatMoney(invoice.grandTotal),
                         isBold: true,
                         color: primaryColor,
                       ),
                       _buildSummaryRow(
                         'Paid Amount:',
-                        '₹${invoice.paidAmount.toStringAsFixed(2)}',
+                        _formatMoney(invoice.paidAmount),
                         color: PdfColors.green700,
                       ),
                       _buildSummaryRow(
                         'Balance Due:',
-                        '₹${invoice.balanceAmount.toStringAsFixed(2)}',
+                        _formatMoney(invoice.balanceAmount),
                         isBold: true,
                         color: invoice.balanceAmount > 0
                             ? PdfColors.red700

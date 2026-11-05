@@ -39,8 +39,7 @@ class _ThisMonthSectionState extends State<ThisMonthSection> {
 
   void _initSelectedMonth() {
     final now = DateTime.now();
-    final currentKey =
-        '${now.year}-${now.month.toString().padLeft(2, '0')}';
+    final currentKey = '${now.year}-${now.month.toString().padLeft(2, '0')}';
 
     if (widget.monthlySummary.containsKey(currentKey)) {
       _selectedMonthKey = currentKey;
@@ -84,15 +83,17 @@ class _ThisMonthSectionState extends State<ThisMonthSection> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 16,
+                ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
                       'Select Month',
-                      style: Theme.of(sheetContext).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
+                      style: Theme.of(sheetContext).textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.bold),
                     ),
                     IconButton(
                       icon: const Icon(Icons.close_rounded, size: 20),
@@ -113,8 +114,9 @@ class _ThisMonthSectionState extends State<ThisMonthSection> {
                       title: Text(
                         _formatMonthLabel(key),
                         style: TextStyle(
-                          fontWeight:
-                              isSelected ? FontWeight.bold : FontWeight.w500,
+                          fontWeight: isSelected
+                              ? FontWeight.bold
+                              : FontWeight.w500,
                           color: isSelected
                               ? AppTheme.primaryColor
                               : (isDark ? Colors.white : Colors.black87),
@@ -148,7 +150,8 @@ class _ThisMonthSectionState extends State<ThisMonthSection> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    final currentData = widget.monthlySummary[_selectedMonthKey] ??
+    final currentData =
+        widget.monthlySummary[_selectedMonthKey] ??
         {'income': 0.0, 'expense': 0.0};
     final double income = currentData['income'] ?? 0.0;
     final double expense = currentData['expense'] ?? 0.0;
@@ -242,8 +245,10 @@ class _ThisMonthSectionState extends State<ThisMonthSection> {
               onTap: () => _showMonthPicker(context),
               borderRadius: BorderRadius.circular(10),
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6.5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6.5,
+                ),
                 decoration: BoxDecoration(
                   color: isDark
                       ? const Color(0xFF161F30)
@@ -264,7 +269,9 @@ class _ThisMonthSectionState extends State<ThisMonthSection> {
                       style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w600,
-                        color: isDark ? Colors.white70 : const Color(0xFF334155),
+                        color: isDark
+                            ? Colors.white70
+                            : const Color(0xFF334155),
                       ),
                     ),
                     const SizedBox(width: 4),
@@ -409,10 +416,13 @@ class MonthlySummaryCard extends StatelessWidget {
       trendColor = isPositive ? AppTheme.success : AppTheme.error;
     }
 
-    final trendIcon =
-        isPositive ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded;
+    final trendIcon = isPositive
+        ? Icons.arrow_upward_rounded
+        : Icons.arrow_downward_rounded;
     final trendSign = isPositive ? '+' : '';
-    final trendText = hasTrend ? '$trendSign${trendPct!.toStringAsFixed(0)}%' : '';
+    final trendText = hasTrend
+        ? '$trendSign${trendPct!.toStringAsFixed(0)}%'
+        : '';
 
     return Container(
       height: 165,
@@ -430,9 +440,7 @@ class MonthlySummaryCard extends StatelessWidget {
             right: 0,
             bottom: 0,
             height: 65,
-            child: CustomPaint(
-              painter: CardWavePainter(color: themeColor),
-            ),
+            child: CustomPaint(painter: CardWavePainter(color: themeColor)),
           ),
 
           // Content
@@ -455,11 +463,7 @@ class MonthlySummaryCard extends StatelessWidget {
                         ),
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: Icon(
-                        icon,
-                        color: themeColor,
-                        size: 16,
-                      ),
+                      child: Icon(icon, color: themeColor, size: 16),
                     ),
                     const SizedBox(width: 8),
                     Expanded(

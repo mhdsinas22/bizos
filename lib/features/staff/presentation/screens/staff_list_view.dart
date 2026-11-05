@@ -1,10 +1,15 @@
 import 'package:bizos/core/utils/app_logger.dart';
 import 'package:bizos/features/auth/data/models/user_model.dart';
 import 'package:bizos/features/auth/presentation/bloc/auth_bloc.dart';
-import 'package:bizos/features/business/bloc/business_bloc.dart';
+import 'package:bizos/features/business/presentation/bloc/business_bloc.dart';
 import 'package:bizos/features/staff/presentation/bloc/staff_event.dart';
 import 'package:bizos/features/staff/presentation/bloc/staff_state.dart';
 import 'package:bizos/features/staff/presentation/helpers/staff_sheet_helper.dart';
+import 'package:bizos/features/staff/presentation/widgets/staff_management_locked_view.dart';
+import 'package:bizos/features/subscription/domain/enities/subscription_access.dart';
+import 'package:bizos/features/subscription/presentation/bloc/subscription_bloc.dart';
+import 'package:bizos/features/subscription/presentation/pages/compare_features_page.dart';
+import 'package:bizos/features/subscription/presentation/pages/subscription_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bizos/core/theme/app_theme.dart';
@@ -18,11 +23,7 @@ class StaffListView extends StatefulWidget {
   final String? businessId;
   final bool showAppBar;
 
-  const StaffListView({
-    super.key,
-    this.businessId,
-    this.showAppBar = true,
-  });
+  const StaffListView({super.key, this.businessId, this.showAppBar = true});
 
   @override
   State<StaffListView> createState() => _StaffListViewState();
@@ -37,18 +38,40 @@ class _StaffListViewState extends State<StaffListView> {
   void initState() {
     super.initState();
     AppLogger.debug(context.read<BusinessBloc>().hashCode.toString());
-    context.read<StaffBloc>().add(FetchStaffEvent(_getOwnerId()));
+    final subscription = context.read<SubscriptionBloc>().state.subscription;
+    final isPremium = SubscriptionAccess.canAccessStaffManagement(subscription);
+    if (isPremium) {
+      context.read<StaffBloc>().add(FetchStaffEvent(_getOwnerId()));
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final subscription = context.watch<SubscriptionBloc>().state.subscription;
+    final isPremium = SubscriptionAccess.canAccessStaffManagement(subscription);
+
+    if (!isPremium) {
+      return Scaffold(
+        appBar: widget.showAppBar
+            ? AppBar(title: const Text('Staff Management'))
+            : null,
+        body: StaffManagementLockedView(
+          onUpgradePressed: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const SubscriptionPage()),
+          ),
+          onComparePressed: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const CompareFeaturesPage()),
+          ),
+        ),
+      );
+    }
 
     return Scaffold(
       appBar: widget.showAppBar
-          ? AppBar(
-              title: const Text('Staff Management'),
-            )
+          ? AppBar(title: const Text('Staff Management'))
           : null,
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () =>
@@ -83,7 +106,8 @@ class _StaffListViewState extends State<StaffListView> {
               return EmptyState(
                 icon: Icons.people_outline_rounded,
                 title: 'No Staff Accounts Registered',
-                message: 'Create credentialed sub-accounts to delegate tasks and operations.',
+                message:
+                    'Create credentialed sub-accounts to delegate tasks and operations.',
                 actionLabel: 'Add Staff Member',
                 onActionPressed: () => StaffSheetHelper.showStaffForm(
                   context: context,
@@ -107,9 +131,13 @@ class _StaffListViewState extends State<StaffListView> {
                       children: [
                         CircleAvatar(
                           radius: 20,
-                          backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.1),
+                          backgroundColor: AppTheme.primaryColor.withValues(
+                            alpha: 0.1,
+                          ),
                           child: Text(
-                            staff.name.isNotEmpty ? staff.name[0].toUpperCase() : 'S',
+                            staff.name.isNotEmpty
+                                ? staff.name[0].toUpperCase()
+                                : 'S',
                             style: const TextStyle(
                               color: AppTheme.primaryColor,
                               fontWeight: FontWeight.bold,
@@ -135,17 +163,19 @@ class _StaffListViewState extends State<StaffListView> {
                                   Icon(
                                     Icons.email_outlined,
                                     size: 13,
-                                    color: theme.textTheme.bodySmall?.color?.withValues(alpha: 0.8),
+                                    color: theme.textTheme.bodySmall?.color
+                                        ?.withValues(alpha: 0.8),
                                   ),
                                   const SizedBox(width: 4),
                                   Expanded(
                                     child: Text(
                                       staff.email.isNotEmpty
                                           ? staff.email
-                                          : (staff.userId.isNotEmpty ? '@${staff.userId}' : 'No email assigned'),
-                                      style: theme.textTheme.bodyMedium?.copyWith(
-                                        fontSize: 12,
-                                      ),
+                                          : (staff.userId.isNotEmpty
+                                                ? '@${staff.userId}'
+                                                : 'No email assigned'),
+                                      style: theme.textTheme.bodyMedium
+                                          ?.copyWith(fontSize: 12),
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
@@ -158,14 +188,14 @@ class _StaffListViewState extends State<StaffListView> {
                                     Icon(
                                       Icons.phone_outlined,
                                       size: 13,
-                                      color: theme.textTheme.bodySmall?.color?.withValues(alpha: 0.8),
+                                      color: theme.textTheme.bodySmall?.color
+                                          ?.withValues(alpha: 0.8),
                                     ),
                                     const SizedBox(width: 4),
                                     Text(
                                       staff.phone,
-                                      style: theme.textTheme.bodySmall?.copyWith(
-                                        fontSize: 11,
-                                      ),
+                                      style: theme.textTheme.bodySmall
+                                          ?.copyWith(fontSize: 11),
                                     ),
                                   ],
                                 ),
@@ -188,7 +218,9 @@ class _StaffListViewState extends State<StaffListView> {
                                   _buildPermissionChip(
                                     context: context,
                                     label: 'View Accounts',
-                                    active: staff.hasPermission('view_accounts'),
+                                    active: staff.hasPermission(
+                                      'view_accounts',
+                                    ),
                                   ),
                                 ],
                               ),
@@ -219,7 +251,10 @@ class _StaffListViewState extends State<StaffListView> {
                                 children: [
                                   Icon(Icons.edit_outlined, size: 16),
                                   SizedBox(width: 8),
-                                  Text('Edit Permissions', style: TextStyle(fontSize: 13)),
+                                  Text(
+                                    'Edit Permissions',
+                                    style: TextStyle(fontSize: 13),
+                                  ),
                                 ],
                               ),
                             ),
@@ -227,9 +262,19 @@ class _StaffListViewState extends State<StaffListView> {
                               value: 'delete',
                               child: Row(
                                 children: [
-                                  Icon(Icons.delete_outline_rounded, size: 16, color: AppTheme.error),
+                                  Icon(
+                                    Icons.delete_outline_rounded,
+                                    size: 16,
+                                    color: AppTheme.error,
+                                  ),
                                   SizedBox(width: 8),
-                                  Text('Delete Staff', style: TextStyle(color: AppTheme.error, fontSize: 13)),
+                                  Text(
+                                    'Delete Staff',
+                                    style: TextStyle(
+                                      color: AppTheme.error,
+                                      fontSize: 13,
+                                    ),
+                                  ),
                                 ],
                               ),
                             ),
@@ -309,4 +354,3 @@ class _StaffListViewState extends State<StaffListView> {
     );
   }
 }
-

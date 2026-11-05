@@ -84,8 +84,9 @@ class TaskDetailsSheet extends StatelessWidget {
 
     final formattedDueDate = DateFormat.yMMMMd().format(task.dueDate);
     final formattedDueTime = DateFormat.jm().format(task.dueDate);
-    final formattedCreatedAt =
-        DateFormat.yMMMd().add_jm().format(task.createdAt);
+    final formattedCreatedAt = DateFormat.yMMMd().add_jm().format(
+      task.createdAt,
+    );
     final formattedLastUpdated = task.completedAt != null
         ? DateFormat.yMMMd().add_jm().format(task.completedAt!)
         : formattedCreatedAt;
@@ -216,7 +217,9 @@ class TaskDetailsSheet extends StatelessWidget {
                     child: Text(
                       businessName != null && businessName!.isNotEmpty
                           ? businessName!
-                          : (task.isBusiness ? 'Business Task' : 'Personal To-Do'),
+                          : (task.isBusiness
+                                ? 'Business Task'
+                                : 'Personal To-Do'),
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -412,7 +415,10 @@ class TaskDetailsSheet extends StatelessWidget {
                         Navigator.pop(context);
                         onDelete!();
                       },
-                      icon: const Icon(Icons.delete_outline, color: AppTheme.error),
+                      icon: const Icon(
+                        Icons.delete_outline,
+                        color: AppTheme.error,
+                      ),
                       tooltip: 'Delete Task',
                       style: OutlinedButton.styleFrom(
                         side: const BorderSide(color: AppTheme.error),
@@ -451,20 +457,14 @@ class _DetailRow extends StatelessWidget {
         const SizedBox(width: 10),
         Text(
           label,
-          style: TextStyle(
-            fontSize: 12.5,
-            color: theme.disabledColor,
-          ),
+          style: TextStyle(fontSize: 12.5, color: theme.disabledColor),
         ),
         const SizedBox(width: 12),
         Expanded(
           child: Text(
             value,
             textAlign: TextAlign.end,
-            style: const TextStyle(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w600,
-            ),
+            style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
           ),
         ),
       ],

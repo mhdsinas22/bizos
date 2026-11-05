@@ -4,6 +4,8 @@ import 'package:bizos/features/personal_expense/presentation/pages/personal_expe
 import 'package:bizos/features/money_management/presentation/bloc/money_management_event.dart';
 import 'package:bizos/features/money_management/presentation/bloc/personal_money_management_bloc.dart';
 import 'package:bizos/features/money_management/presentation/pages/money_management_dashboard.dart';
+import 'package:bizos/features/subscription/domain/enities/subscription_access.dart';
+import 'package:bizos/features/subscription/presentation/bloc/subscription_bloc.dart';
 import 'package:bizos/features/task/presentation/screens/personal_todo_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -59,6 +61,10 @@ class _PersonalParentScreenState extends State<PersonalParentScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final subscription = context.watch<SubscriptionBloc>().state.subscription;
+    final isPersonalTodoUnlocked = SubscriptionAccess.canAccessPersonalTodo(
+      subscription,
+    );
 
     return Column(
       children: [
@@ -90,6 +96,7 @@ class _PersonalParentScreenState extends State<PersonalParentScreen> {
                   0,
                   'To-Do',
                   Icons.check_circle_outline_rounded,
+                  isLocked: !isPersonalTodoUnlocked,
                 ),
                 _buildSegmentItem(1, 'Expenses', Icons.receipt_long_rounded),
                 _buildSegmentItem(
@@ -126,7 +133,12 @@ class _PersonalParentScreenState extends State<PersonalParentScreen> {
     );
   }
 
-  Widget _buildSegmentItem(int index, String label, IconData icon) {
+  Widget _buildSegmentItem(
+    int index,
+    String label,
+    IconData icon, {
+    bool isLocked = false,
+  }) {
     final isSelected = _selectedIndex == index;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
@@ -145,7 +157,11 @@ class _PersonalParentScreenState extends State<PersonalParentScreen> {
                 ? LinearGradient(
                     colors: [
                       primaryColor,
-                      Color.lerp(primaryColor, AppTheme.primaryDarkColor, 0.25) ??
+                      Color.lerp(
+                            primaryColor,
+                            AppTheme.primaryDarkColor,
+                            0.25,
+                          ) ??
                           primaryColor,
                     ],
                     begin: Alignment.topLeft,
@@ -195,6 +211,18 @@ class _PersonalParentScreenState extends State<PersonalParentScreen> {
                   ),
                 ),
               ),
+              if (isLocked) ...[
+                const SizedBox(width: 4),
+                Icon(
+                  Icons.lock_rounded,
+                  size: 12,
+                  color: isSelected
+                      ? AppTheme.primaryOnColor.withValues(alpha: 0.9)
+                      : (isDark
+                            ? const Color(0xFF94A3B8)
+                            : const Color(0xFF64748B)),
+                ),
+              ],
             ],
           ),
         ),

@@ -1,4 +1,5 @@
 import 'package:bizos/core/theme/app_theme.dart';
+import 'package:bizos/core/utils/currency_formatter.dart';
 import 'package:bizos/core/widgets/custom_button.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -231,8 +232,8 @@ class _AddDebtModalState extends State<AddDebtModal> {
 
     final titleText = isReceive ? 'Add Receivable' : 'Add Debt';
     final amountLabelText = isReceive
-        ? 'Receivable Amount (₹) *'
-        : 'Debt Amount (₹) *';
+        ? 'Receivable Amount (${CurrencyFormatter.currencySymbol}) *'
+        : 'Debt Amount (${CurrencyFormatter.currencySymbol}) *';
     final buttonText = isReceive ? 'Create Receivable' : 'Add Debt';
 
     return Padding(
@@ -283,9 +284,18 @@ class _AddDebtModalState extends State<AddDebtModal> {
                 decoration: InputDecoration(
                   labelText: amountLabelText,
                   hintText: 'Enter amount (e.g. 3000)',
-                  prefixIcon: Icon(
-                    Icons.currency_rupee,
-                    color: isReceive ? AppTheme.primaryColor : AppTheme.error,
+                  prefixIcon: Center(
+                    widthFactor: 1.0,
+                    child: Text(
+                      CurrencyFormatter.currencySymbol,
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18,
+                        color: isReceive
+                            ? AppTheme.primaryColor
+                            : AppTheme.error,
+                      ),
+                    ),
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),

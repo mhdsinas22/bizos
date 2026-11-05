@@ -55,7 +55,9 @@ class TaskCard extends StatelessWidget {
     final creatorName = _resolveName(task.createdBy, fallback: 'Owner');
     final businessName = businessNames[task.businessId] ?? 'Business';
 
-    Color priorityColor = isDark ? AppTheme.darkTextSecondary : AppTheme.lightTextSecondary;
+    Color priorityColor = isDark
+        ? AppTheme.darkTextSecondary
+        : AppTheme.lightTextSecondary;
     if (task.priority == 'High') priorityColor = AppTheme.error;
     if (task.priority == 'Medium') priorityColor = AppTheme.warning;
     if (task.priority == 'Low') priorityColor = AppTheme.info;
@@ -91,8 +93,11 @@ class TaskCard extends StatelessWidget {
         TaskInteractionHandler.handleTaskTap(
           context,
           task: task,
-          onMarkComplete: onMarkComplete ??
-              (onToggleCompleted != null ? () => onToggleCompleted!(true) : null),
+          onMarkComplete:
+              onMarkComplete ??
+              (onToggleCompleted != null
+                  ? () => onToggleCompleted!(true)
+                  : null),
           onResolveCompletedLate: onResolveCompletedLate,
           onResolveNotCompleted: onResolveNotCompleted,
           onEdit: onEdit,
@@ -139,9 +144,13 @@ class TaskCard extends StatelessWidget {
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w700,
                             fontSize: 14.5,
-                            decoration: task.isCompleted ? TextDecoration.lineThrough : null,
+                            decoration: task.isCompleted
+                                ? TextDecoration.lineThrough
+                                : null,
                             color: task.isCompleted
-                                ? (isDark ? AppTheme.darkTextSecondary : AppTheme.lightTextSecondary)
+                                ? (isDark
+                                      ? AppTheme.darkTextSecondary
+                                      : AppTheme.lightTextSecondary)
                                 : null,
                             letterSpacing: -0.2,
                           ),
@@ -153,7 +162,10 @@ class TaskCard extends StatelessWidget {
                   Row(
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: AppTheme.primaryColor.withValues(alpha: 0.08),
                           borderRadius: BorderRadius.circular(6),
@@ -180,11 +192,15 @@ class TaskCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        isOwnerView ? 'Assigned: $assigneeName' : 'By: $creatorName',
+                        isOwnerView
+                            ? 'Assigned: $assigneeName'
+                            : 'By: $creatorName',
                         style: theme.textTheme.bodyMedium?.copyWith(
                           fontSize: 12.5,
                           height: 1.3,
-                          color: isDark ? AppTheme.darkTextSecondary : AppTheme.lightTextSecondary,
+                          color: isDark
+                              ? AppTheme.darkTextSecondary
+                              : AppTheme.lightTextSecondary,
                         ),
                       ),
                     ],
@@ -198,7 +214,9 @@ class TaskCard extends StatelessWidget {
                       style: theme.textTheme.bodyMedium?.copyWith(
                         fontSize: 12.5,
                         height: 1.3,
-                        color: isDark ? AppTheme.darkTextSecondary : AppTheme.lightTextSecondary,
+                        color: isDark
+                            ? AppTheme.darkTextSecondary
+                            : AppTheme.lightTextSecondary,
                       ),
                     ),
                   ],
@@ -209,7 +227,10 @@ class TaskCard extends StatelessWidget {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
                           color: statusColor.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(6),
@@ -231,7 +252,10 @@ class TaskCard extends StatelessWidget {
                         ),
                       ),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
                           color: priorityColor.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(6),
@@ -251,14 +275,22 @@ class TaskCard extends StatelessWidget {
                           Icon(
                             Icons.schedule_rounded,
                             size: 11,
-                            color: task.isMissed ? missedColor : (isDark ? AppTheme.darkTextSecondary : AppTheme.lightTextSecondary),
+                            color: task.isMissed
+                                ? missedColor
+                                : (isDark
+                                      ? AppTheme.darkTextSecondary
+                                      : AppTheme.lightTextSecondary),
                           ),
                           const SizedBox(width: 4),
                           Text(
                             DateFormat('MMM d, h:mm a').format(task.dueDate),
                             style: TextStyle(
                               fontSize: 10.5,
-                              color: task.isMissed ? missedColor : (isDark ? AppTheme.darkTextSecondary : AppTheme.lightTextSecondary),
+                              color: task.isMissed
+                                  ? missedColor
+                                  : (isDark
+                                        ? AppTheme.darkTextSecondary
+                                        : AppTheme.lightTextSecondary),
                             ),
                           ),
                         ],
@@ -275,7 +307,9 @@ class TaskCard extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: missedColor.withValues(alpha: 0.06),
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: missedColor.withValues(alpha: 0.2)),
+                        border: Border.all(
+                          color: missedColor.withValues(alpha: 0.2),
+                        ),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -327,7 +361,9 @@ class TaskCard extends StatelessWidget {
                                       vertical: 5,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: missedColor.withValues(alpha: 0.12),
+                                      color: missedColor.withValues(
+                                        alpha: 0.12,
+                                      ),
                                       borderRadius: BorderRadius.circular(6),
                                       border: Border.all(color: missedColor),
                                     ),

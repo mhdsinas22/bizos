@@ -1,7 +1,7 @@
 import 'package:bizos/core/utils/app_logger.dart';
 import 'package:bizos/features/business/domain/repo/business_repository.dart';
-import 'package:bizos/features/business/bloc/business_event.dart';
-import 'package:bizos/features/business/bloc/business_state.dart';
+import 'package:bizos/features/business/presentation/bloc/business_event.dart';
+import 'package:bizos/features/business/presentation/bloc/business_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class BusinessBloc extends Bloc<BusinessEvent, BusinessState> {

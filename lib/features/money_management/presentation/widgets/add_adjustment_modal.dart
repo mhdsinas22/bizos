@@ -1,4 +1,5 @@
 import 'package:bizos/core/theme/app_theme.dart';
+import 'package:bizos/core/utils/currency_formatter.dart';
 import 'package:bizos/core/widgets/custom_button.dart';
 import 'package:bizos/features/money_management/presentation/utils/transaction_event_mapper.dart';
 import 'package:flutter/material.dart';
@@ -99,7 +100,9 @@ class _AddAdjustmentModalState extends State<AddAdjustmentModal> {
                       selectedColor: AppTheme.error.withValues(alpha: 0.15),
                       labelStyle: TextStyle(
                         color: !_isDiscountOrReduction ? AppTheme.error : null,
-                        fontWeight: !_isDiscountOrReduction ? FontWeight.bold : null,
+                        fontWeight: !_isDiscountOrReduction
+                            ? FontWeight.bold
+                            : null,
                       ),
                     ),
                   ),
@@ -114,7 +117,9 @@ class _AddAdjustmentModalState extends State<AddAdjustmentModal> {
                       selectedColor: AppTheme.success.withValues(alpha: 0.15),
                       labelStyle: TextStyle(
                         color: _isDiscountOrReduction ? AppTheme.success : null,
-                        fontWeight: _isDiscountOrReduction ? FontWeight.bold : null,
+                        fontWeight: _isDiscountOrReduction
+                            ? FontWeight.bold
+                            : null,
                       ),
                     ),
                   ),
@@ -124,21 +129,35 @@ class _AddAdjustmentModalState extends State<AddAdjustmentModal> {
               // Amount Input
               TextFormField(
                 controller: _amountController,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 18,
+                ),
                 decoration: InputDecoration(
-                  labelText: 'Adjustment Amount (₹)',
+                  labelText:
+                      'Adjustment Amount (${CurrencyFormatter.currencySymbol})',
                   hintText: 'Enter amount',
                   prefixIcon: Icon(
                     Icons.tune,
-                    color: _isDiscountOrReduction ? AppTheme.success : AppTheme.error,
+                    color: _isDiscountOrReduction
+                        ? AppTheme.success
+                        : AppTheme.error,
                   ),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
                 validator: (val) {
-                  if (val == null || val.trim().isEmpty) return 'Enter adjustment amount';
+                  if (val == null || val.trim().isEmpty) {
+                    return 'Enter adjustment amount';
+                  }
                   final parsed = double.tryParse(val);
-                  if (parsed == null || parsed <= 0) return 'Enter a valid amount > 0';
+                  if (parsed == null || parsed <= 0) {
+                    return 'Enter a valid amount > 0';
+                  }
                   return null;
                 },
               ),
@@ -149,19 +168,21 @@ class _AddAdjustmentModalState extends State<AddAdjustmentModal> {
                 maxLines: 2,
                 decoration: InputDecoration(
                   labelText: 'Reason for Adjustment (Required)',
-                  hintText: 'e.g. Additional service added / Given ₹500 discount',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  hintText:
+                      'e.g. Additional service added / Given ${CurrencyFormatter.currencySymbol}500 discount',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
                 validator: (val) {
-                  if (val == null || val.trim().isEmpty) return 'Reason for adjustment is required';
+                  if (val == null || val.trim().isEmpty) {
+                    return 'Reason for adjustment is required';
+                  }
                   return null;
                 },
               ),
               const SizedBox(height: 24),
-              CustomButton(
-                text: 'Save Adjustment',
-                onPressed: _submit,
-              ),
+              CustomButton(text: 'Save Adjustment', onPressed: _submit),
               const SizedBox(height: 24),
             ],
           ),

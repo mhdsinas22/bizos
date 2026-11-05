@@ -1,4 +1,5 @@
 import 'package:bizos/core/theme/app_theme.dart';
+import 'package:bizos/core/utils/currency_formatter.dart';
 import 'package:bizos/core/widgets/custom_button.dart';
 import 'package:bizos/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:bizos/features/contacts/presentation/bloc/contact_bloc.dart';
@@ -328,9 +329,19 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
-                  decoration: const InputDecoration(
-                    labelText: 'Total Amount *',
-                    prefixIcon: Icon(Icons.currency_rupee),
+                  decoration: InputDecoration(
+                    labelText:
+                        'Total Amount (${CurrencyFormatter.currencySymbol}) *',
+                    prefixIcon: Center(
+                      widthFactor: 1.0,
+                      child: Text(
+                        CurrencyFormatter.currencySymbol,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ),
                   ),
                   validator: (val) {
                     if (val == null || val.trim().isEmpty) {

@@ -170,6 +170,39 @@ class MockAuthRemoteDataSource implements AuthRemoteDataSource {
   Future<GoogleRegistrationInfo?> getGoogleRegistrationInfo() async {
     return mockGoogleRegInfo;
   }
+
+  String? lastRegisteredName;
+  String? lastRegisteredEmail;
+  String? lastRegisteredPhone;
+  String? lastRegisteredPassword;
+  UserModel? mockRegisteredUserModel;
+  AppAuthException? registerException;
+
+  @override
+  Future<UserModel> registerWithEmailAndPassword({
+    required String name,
+    required String email,
+    required String phone,
+    required String password,
+  }) async {
+    lastRegisteredName = name;
+    lastRegisteredEmail = email;
+    lastRegisteredPhone = phone;
+    lastRegisteredPassword = password;
+    if (signInThrowsNetwork) throw NetworkException();
+    if (registerException != null) throw registerException!;
+    return mockRegisteredUserModel ??
+        UserModel(
+          id: 'registered-user-uuid-555',
+          name: name.trim(),
+          email: email.trim().toLowerCase(),
+          phone: phone.trim(),
+          role: 'owner',
+          ownerId: 'registered-user-uuid-555',
+          authUserId: 'auth-registered-uid-555',
+          currencyCode: 'INR',
+        );
+  }
 }
 
 class _TestMockShortcutRepository implements ShortcutRepository {
@@ -428,6 +461,40 @@ void main() {
           () => repository.changePassword('u1', 'wrong_old_pass', 'new_pass'),
           throwsA(isA<InvalidPasswordException>()),
         );
+      },
+    );
+
+    test(
+      'register creates profile via remote datasource and caches user locally without password',
+      () async {
+        final registeredUser = await repository.register(
+          name: 'Rohan Mehta',
+          email: 'rohan@voryn.com',
+          phone: '+91 9876543210',
+          password: 'strongPassword123',
+        );
+
+        expect(mockDataSource.lastRegisteredName, equals('Rohan Mehta'));
+        expect(mockDataSource.lastRegisteredEmail, equals('rohan@voryn.com'));
+        expect(mockDataSource.lastRegisteredPhone, equals('+91 9876543210'));
+        expect(
+          mockDataSource.lastRegisteredPassword,
+          equals('strongPassword123'),
+        );
+        expect(registeredUser.id, equals('registered-user-uuid-555'));
+        expect(registeredUser.phone, equals('+91 9876543210'));
+        expect(registeredUser.authUserId, equals('auth-registered-uid-555'));
+        expect(registeredUser.role, equals('owner'));
+        expect(registeredUser.currencyCode, equals('INR'));
+
+        final prefs = await SharedPreferences.getInstance();
+        final storedJson = prefs.getString('logged_in_user');
+        expect(storedJson, isNotNull);
+        final storedMap = jsonDecode(storedJson!) as Map<String, dynamic>;
+        expect(storedMap.containsKey('password'), isFalse);
+        expect(storedMap['id'], equals('registered-user-uuid-555'));
+        expect(storedMap['phone'], equals('+91 9876543210'));
+        expect(storedMap['auth_user_id'], equals('auth-registered-uid-555'));
       },
     );
   });

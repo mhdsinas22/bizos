@@ -4,8 +4,10 @@ import 'package:bizos/core/utils/currency_formatter.dart';
 import 'package:bizos/features/notifications/domain/usecases/save_fcm_token.dart';
 import 'package:bizos/features/shortcut/domain/repositories/shortcut_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:bizos/features/auth/data/models/user_model.dart';
 import 'package:bizos/features/auth/domain/repositories/auth_repository.dart';
 import 'package:bizos/features/auth/domain/usecases/login_usecase.dart';
+import 'package:bizos/features/auth/domain/usecases/register_usecase.dart';
 import 'package:bizos/features/auth/domain/usecases/logout_usecase.dart';
 import 'package:bizos/features/auth/domain/usecases/check_auth_status_usecase.dart';
 import 'package:bizos/features/auth/domain/usecases/change_password_usecase.dart';
@@ -17,6 +19,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final AuthRepository authRepo;
   final SaveFcmToken saveFcmTokenUsecase;
   final LoginUseCase loginUseCase;
+  final RegisterUseCase registerUseCase;
   final LogoutUseCase logoutUseCase;
   final CheckAuthStatusUseCase checkAuthStatusUseCase;
   final ChangePasswordUseCase changePasswordUseCase;
@@ -30,11 +33,13 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     required this.saveFcmTokenUsecase,
     required this.shortcutRepository,
   }) : loginUseCase = LoginUseCase(repository: authRepo),
+       registerUseCase = RegisterUseCase(repository: authRepo),
        logoutUseCase = LogoutUseCase(repository: authRepo),
        checkAuthStatusUseCase = CheckAuthStatusUseCase(repository: authRepo),
        changePasswordUseCase = ChangePasswordUseCase(repository: authRepo),
        super(AuthInitial()) {
     on<LoginRequested>(_onLoginRequested);
+    on<RegisterRequested>(_onRegisterRequested);
     on<LogoutRequested>(_onLogoutRequested);
     on<CheckAuthStatus>(_onCheckAuthStatus);
     on<RestoreUserSessionEvent>(_onRestoreUserSession);
@@ -89,6 +94,16 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     _saveFcmToken(event.user.id);
   }
 
+  Future<void> _completeAuthenticatedSignIn(
+    UserModel user,
+    Emitter<AuthState> emit,
+  ) async {
+    CurrencyFormatter.setCurrency(user.currencyCode);
+    await _provisionShortcutToken();
+    emit(AuthAuthenticated(user));
+    _saveFcmToken(user.id);
+  }
+
   Future<void> _onLoginRequested(
     LoginRequested event,
     Emitter<AuthState> emit,
@@ -96,19 +111,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     emit(AuthLoading());
     try {
       final user = await loginUseCase.execute(event.email, event.password);
-      CurrencyFormatter.setCurrency(user.currencyCode);
-      try {
-        final token = await shortcutRepository.getToken();
-        if (token == null || token.isEmpty) {
-          await shortcutRepository.provisionShortcutToken(
-            deviceName: "Haptic iOS",
-          );
-        }
-      } catch (e) {
-        AppLogger.error("Failed to provision shortcut token: $e");
-      }
-      emit(AuthAuthenticated(user));
-      _saveFcmToken(user.id);
+      await _completeAuthenticatedSignIn(user, emit);
     } on AppAuthException catch (e) {
       AppLogger.error("BLOC AUTH EXCEPTION: ${e.message}");
       final requireContact =
@@ -120,6 +123,65 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       AppLogger.error("BLOC CATCH: $e");
       emit(AuthError(e.toString().replaceAll('Exception:', '').trim()));
       AppLogger.error("ERROR STATE EMITTED");
+    }
+  }
+
+  Future<void> _onRegisterRequested(
+    RegisterRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    final trimmedName = event.name.trim();
+    final trimmedEmail = event.email.trim().toLowerCase();
+    final trimmedPhone = event.phone.trim();
+
+    if (trimmedName.isEmpty) {
+      emit(AuthError('Please enter your full name.'));
+      return;
+    }
+    if (trimmedEmail.isEmpty) {
+      emit(AuthError('Please enter your email.'));
+      return;
+    }
+    if (trimmedPhone.isEmpty) {
+      emit(AuthError('Please enter your phone number.'));
+      return;
+    }
+    if (event.password.length < 6) {
+      emit(AuthError('Password must be at least 6 characters.'));
+      return;
+    }
+
+    _isInGoogleAuthFlow = true;
+    emit(AuthLoading());
+    try {
+      final user = await registerUseCase.execute(
+        name: trimmedName,
+        email: trimmedEmail,
+        phone: trimmedPhone,
+        password: event.password,
+      );
+      await _completeAuthenticatedSignIn(user, emit);
+    } on AppAuthException catch (e) {
+      AppLogger.error('Registration AuthException: ${e.message}');
+      final requireContact =
+          e is AccountInactiveException || e is UserNotAuthorizedException;
+      emit(AuthError(e.message, isContactOwnerRequired: requireContact));
+    } catch (e, stackTrace) {
+      AppLogger.error('Registration Failed: $e\n$stackTrace');
+      final cleaned = e
+          .toString()
+          .replaceAll('Exception:', '')
+          .replaceAll('Exception', '')
+          .trim();
+      emit(
+        AuthError(
+          cleaned.isNotEmpty
+              ? cleaned
+              : 'Unable to create your account. Please try again.',
+        ),
+      );
+    } finally {
+      _isInGoogleAuthFlow = false;
     }
   }
 
@@ -253,10 +315,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     try {
       final user = await authRepo.signInWithGoogle();
       if (user != null) {
-        CurrencyFormatter.setCurrency(user.currencyCode);
-        await _provisionShortcutToken();
-        emit(AuthAuthenticated(user));
-        _saveFcmToken(user.id);
+        await _completeAuthenticatedSignIn(user, emit);
         return;
       }
 
@@ -335,10 +394,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         name: trimmedName,
         phone: trimmedPhone,
       );
-      CurrencyFormatter.setCurrency(user.currencyCode);
-      await _provisionShortcutToken();
-      emit(AuthAuthenticated(user));
-      _saveFcmToken(user.id);
+      await _completeAuthenticatedSignIn(user, emit);
     } on AppAuthException catch (e) {
       AppLogger.error('Google Registration AuthException: ${e.message}');
       emit(AuthError(e.message));

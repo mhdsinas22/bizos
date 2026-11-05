@@ -5,8 +5,8 @@ import 'package:bizos/core/widgets/custom_text_field.dart';
 import 'package:bizos/features/business/data/models/business_model.dart';
 import 'package:bizos/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:bizos/features/auth/presentation/bloc/auth_state.dart';
-import 'package:bizos/features/business/bloc/business_bloc.dart';
-import 'package:bizos/features/business/bloc/business_event.dart';
+import 'package:bizos/features/business/presentation/bloc/business_bloc.dart';
+import 'package:bizos/features/business/presentation/bloc/business_event.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
@@ -64,7 +64,7 @@ class _BusinessFormSheetState extends State<BusinessFormSheet> {
           phone: _phoneController.text.trim(),
           address: _addressController.text.trim(),
           notes: _notesController.text.trim(),
-          ownerId: authState.user.userId,
+          ownerId: authState.user.authUserId,
         );
 
         if (isEditing) {

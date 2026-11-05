@@ -35,9 +35,7 @@ class BusinessModuleCard extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    final cardBg = isDark
-        ? const Color(0xFF111728)
-        : Colors.white;
+    final cardBg = isDark ? const Color(0xFF111728) : Colors.white;
 
     final borderColor = isDark
         ? const Color(0xFF202B42)
@@ -55,14 +53,15 @@ class BusinessModuleCard extends StatelessWidget {
         ? accentColor.withValues(alpha: 0.16)
         : accentColor.withValues(alpha: 0.12);
 
-    final effectiveChevronColor = chevronColor ??
+    final effectiveChevronColor =
+        chevronColor ??
         (isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8));
 
     if (isFullWidth) {
       return Material(
         color: Colors.transparent,
         child: InkWell(
-          onTap: isEnabled ? onTap : null,
+          onTap: onTap,
           borderRadius: BorderRadius.circular(18),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -90,11 +89,7 @@ class BusinessModuleCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Center(
-                    child: Icon(
-                      icon,
-                      size: 21,
-                      color: accentColor,
-                    ),
+                    child: Icon(icon, size: 21, color: accentColor),
                   ),
                 ),
                 const SizedBox(width: 14),
@@ -129,7 +124,9 @@ class BusinessModuleCard extends StatelessWidget {
                   ),
                 ),
                 Icon(
-                  isEnabled ? Icons.chevron_right_rounded : Icons.lock_outline_rounded,
+                  isEnabled
+                      ? Icons.chevron_right_rounded
+                      : Icons.lock_outline_rounded,
                   size: 20,
                   color: isEnabled ? effectiveChevronColor : Colors.grey,
                 ),
@@ -143,7 +140,7 @@ class BusinessModuleCard extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: isEnabled ? onTap : null,
+        onTap: onTap,
         borderRadius: BorderRadius.circular(18),
         child: Container(
           padding: const EdgeInsets.all(12),
@@ -177,11 +174,7 @@ class BusinessModuleCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(11),
                     ),
                     child: Center(
-                      child: Icon(
-                        icon,
-                        size: 20,
-                        color: accentColor,
-                      ),
+                      child: Icon(icon, size: 20, color: accentColor),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -323,4 +316,3 @@ class BusinessModuleCard extends StatelessWidget {
     );
   }
 }
-

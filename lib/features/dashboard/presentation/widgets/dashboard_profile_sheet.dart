@@ -140,7 +140,7 @@ class DashboardProfileSheet extends StatelessWidget {
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
               ),
               subtitle: Text(
-                '${user.currencyCode} (${CurrencyFormatter.currencySymbol})',
+                '${CurrencyFormatter.currencyFlag} ${user.currencyCode} (${CurrencyFormatter.currencySymbol})',
                 style: const TextStyle(fontSize: 12),
               ),
               trailing: const Icon(Icons.chevron_right_rounded, size: 20),

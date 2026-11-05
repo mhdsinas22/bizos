@@ -116,8 +116,18 @@ class _RecordPaymentDialogState extends State<RecordPaymentDialog> {
                     decimal: true,
                   ),
                   decoration: InputDecoration(
-                    labelText: 'Payment Amount (₹) *',
-                    prefixIcon: const Icon(Icons.currency_rupee),
+                    labelText:
+                        'Payment Amount (${CurrencyFormatter.currencySymbol}) *',
+                    prefixIcon: Center(
+                      widthFactor: 1.0,
+                      child: Text(
+                        CurrencyFormatter.currencySymbol,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -131,7 +141,7 @@ class _RecordPaymentDialogState extends State<RecordPaymentDialog> {
                       return 'Enter a valid positive amount';
                     }
                     if (numVal > (widget.invoice.balanceAmount + 0.01)) {
-                      return 'Cannot exceed balance due (₹${widget.invoice.balanceAmount})';
+                      return 'Cannot exceed balance due (${CurrencyFormatter.format(widget.invoice.balanceAmount)})';
                     }
                     return null;
                   },

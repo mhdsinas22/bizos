@@ -30,6 +30,46 @@ class AuthRepositoryImpl implements AuthRepository {
     }
   }
 
+  @override
+  Future<UserModel> register({
+    required String name,
+    required String email,
+    required String phone,
+    required String password,
+  }) async {
+    try {
+      final userModel = await authRemoteDataSource.registerWithEmailAndPassword(
+        name: name,
+        email: email,
+        phone: phone,
+        password: password,
+      );
+
+      // Store logged-in user locally WITHOUT password
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        _userKey,
+        jsonEncode(userModel.toJson(includePassword: false)),
+      );
+
+      return userModel;
+    } on AppAuthException {
+      rethrow;
+    } on SocketException {
+      throw NetworkException();
+    } catch (e) {
+      final errorStr = e.toString().toLowerCase();
+      if (errorStr.contains('socketexception') ||
+          errorStr.contains('clientexception') ||
+          errorStr.contains('failed host lookup') ||
+          errorStr.contains('connection') ||
+          errorStr.contains('network')) {
+        throw NetworkException();
+      }
+      rethrow;
+    }
+  }
+
   Future<UserModel> _loginWithSupabaseAuth(
     String email,
     String password,

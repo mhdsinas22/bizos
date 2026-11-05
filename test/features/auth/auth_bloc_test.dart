@@ -31,11 +31,41 @@ class MockAuthRepository implements AuthRepository {
   UserModel? mockGoogleUser;
   GoogleRegistrationInfo? mockGoogleRegistrationInfo;
   UserModel? mockRegisteredGoogleUser;
+  UserModel? mockRegisteredEmailUser;
   String? lastRegisteredName;
+  String? lastRegisteredEmail;
+  String? lastRegisteredPassword;
   String? lastRegisteredPhone;
 
   @override
   Stream<dynamic> get onAuthStateChange => const Stream.empty();
+
+  @override
+  Future<UserModel> register({
+    required String name,
+    required String email,
+    required String phone,
+    required String password,
+  }) async {
+    lastRegisteredName = name;
+    lastRegisteredEmail = email;
+    lastRegisteredPhone = phone;
+    lastRegisteredPassword = password;
+    if (loginException != null) {
+      throw loginException!;
+    }
+    return mockRegisteredEmailUser ??
+        UserModel(
+          id: 'new-email-user-id-888',
+          name: name,
+          email: email,
+          phone: phone,
+          role: 'owner',
+          ownerId: 'new-email-user-id-888',
+          authUserId: 'email-auth-uid-888',
+          currencyCode: 'INR',
+        );
+  }
 
   @override
   Future<UserModel> login(String email, String password) async {
@@ -445,6 +475,67 @@ void main() {
         expect(
           mockNotificationRepo.lastSavedUserId,
           equals('new-google-user-id'),
+        );
+      },
+    );
+
+    test(
+      'RegisterRequested creates email/password account, emits AuthAuthenticated, and saves FCM token',
+      () async {
+        final states = <AuthState>[];
+        authBloc.stream.listen(states.add);
+
+        authBloc.add(
+          RegisterRequested(
+            name: '  Priya Nair  ',
+            email: '  Priya.Nair@Voryn.com  ',
+            phone: '  +91 9876543210  ',
+            password: 'securePassword123',
+          ),
+        );
+        await Future.delayed(const Duration(milliseconds: 100));
+
+        expect(states.length, equals(2));
+        expect(states[0], isA<AuthLoading>());
+        expect(states[1], isA<AuthAuthenticated>());
+        final authState = states[1] as AuthAuthenticated;
+        expect(authState.user.id, equals('new-email-user-id-888'));
+        expect(authState.user.name, equals('Priya Nair'));
+        expect(authState.user.email, equals('priya.nair@voryn.com'));
+        expect(authState.user.phone, equals('+91 9876543210'));
+        expect(authState.user.role, equals('owner'));
+        expect(authState.user.authUserId, equals('email-auth-uid-888'));
+        expect(
+          mockNotificationRepo.lastSavedUserId,
+          equals('new-email-user-id-888'),
+        );
+      },
+    );
+
+    test(
+      'RegisterRequested emits AuthError when EmailAlreadyInUseException is thrown',
+      () async {
+        mockAuthRepo.loginException = EmailAlreadyInUseException();
+
+        final states = <AuthState>[];
+        authBloc.stream.listen(states.add);
+
+        authBloc.add(
+          RegisterRequested(
+            name: 'Priya Nair',
+            email: 'existing@voryn.com',
+            phone: '+91 9876543210',
+            password: 'securePassword123',
+          ),
+        );
+        await Future.delayed(const Duration(milliseconds: 100));
+
+        expect(states.length, equals(2));
+        expect(states[0], isA<AuthLoading>());
+        expect(states[1], isA<AuthError>());
+        expect(
+          states[1].errorMessage,
+          equals('An account with this email may already exist.'),
         );
       },
     );

@@ -1,9 +1,9 @@
 import 'package:bizos/core/utils/responsive_breakpoints.dart';
 import 'package:bizos/core/widgets/responsive_layout.dart';
 import 'package:bizos/features/auth/data/models/user_model.dart';
-import 'package:bizos/features/business/bloc/business_bloc.dart';
-import 'package:bizos/features/business/bloc/business_event.dart';
-import 'package:bizos/features/business/bloc/business_state.dart';
+import 'package:bizos/features/business/presentation/bloc/business_bloc.dart';
+import 'package:bizos/features/business/presentation/bloc/business_event.dart';
+import 'package:bizos/features/business/presentation/bloc/business_state.dart';
 import 'package:bizos/features/staff/presentation/bloc/staff_bloc.dart';
 import 'package:bizos/features/staff/presentation/bloc/staff_event.dart';
 import 'package:bizos/features/staff/presentation/bloc/staff_state.dart';
@@ -55,10 +55,12 @@ class _TaskFormSheetState extends State<TaskFormSheet> {
     super.initState();
 
     final ownerId = widget.user.isOwner
-        ? (widget.user.userId.isNotEmpty ? widget.user.userId : widget.user.id)
+        ? (widget.user.authUserId.isNotEmpty
+              ? widget.user.authUserId
+              : widget.user.id)
         : (widget.user.ownerId.isNotEmpty
               ? widget.user.ownerId
-              : widget.user.id);
+              : widget.user.authUserId);
 
     // Fetch businesses list if needed
     context.read<BusinessBloc>().add(FetchBusinessesEvent(ownerId));

@@ -10,7 +10,8 @@ class PersonalFilterSheet extends StatefulWidget {
     required String priority,
     required String status,
     required String repeat,
-  }) onApplyFilters;
+  })
+  onApplyFilters;
 
   const PersonalFilterSheet({
     super.key,
@@ -204,7 +205,9 @@ class _PersonalFilterSheetState extends State<PersonalFilterSheet> {
                 widget.onApplyFilters(
                   priority: _priority,
                   status: _status,
-                  repeat: _repeat == 'All' ? 'All' : TaskRepeatMapper.toDb(_repeat),
+                  repeat: _repeat == 'All'
+                      ? 'All'
+                      : TaskRepeatMapper.toDb(_repeat),
                 );
               },
               style: ElevatedButton.styleFrom(

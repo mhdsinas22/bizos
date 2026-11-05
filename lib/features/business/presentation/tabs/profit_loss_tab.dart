@@ -295,7 +295,8 @@ class _ProfitAndLossTabState extends State<ProfitAndLossTab> {
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     itemCount: sortedKeys.length,
-                    separatorBuilder: (context, index) => const SizedBox(height: 8),
+                    separatorBuilder: (context, index) =>
+                        const SizedBox(height: 8),
                     itemBuilder: (context, index) {
                       final key = sortedKeys[index];
                       final mIncome = summaryMap[key]?['income'] ?? 0.0;

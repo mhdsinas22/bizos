@@ -21,10 +21,7 @@ enum ChartPeriod {
 class FinancialChartCard extends StatefulWidget {
   final Map<String, Map<String, double>> monthlySummary;
 
-  const FinancialChartCard({
-    super.key,
-    required this.monthlySummary,
-  });
+  const FinancialChartCard({super.key, required this.monthlySummary});
 
   @override
   State<FinancialChartCard> createState() => _FinancialChartCardState();
@@ -48,15 +45,16 @@ class _FinancialChartCardState extends State<FinancialChartCard> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 16,
+                ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
                       'Select Period',
-                      style: Theme.of(sheetContext)
-                          .textTheme
-                          .titleMedium
+                      style: Theme.of(sheetContext).textTheme.titleMedium
                           ?.copyWith(fontWeight: FontWeight.bold),
                     ),
                     IconButton(
@@ -73,8 +71,9 @@ class _FinancialChartCardState extends State<FinancialChartCard> {
                   title: Text(
                     period.label,
                     style: TextStyle(
-                      fontWeight:
-                          isSelected ? FontWeight.bold : FontWeight.w500,
+                      fontWeight: isSelected
+                          ? FontWeight.bold
+                          : FontWeight.w500,
                       color: isSelected
                           ? AppTheme.primaryColor
                           : (isDark ? Colors.white : Colors.black87),
@@ -170,8 +169,10 @@ class _FinancialChartCardState extends State<FinancialChartCard> {
               onTap: () => _showPeriodPicker(context),
               borderRadius: BorderRadius.circular(10),
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6.5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6.5,
+                ),
                 decoration: BoxDecoration(
                   color: isDark
                       ? const Color(0xFF161F30)
@@ -192,7 +193,9 @@ class _FinancialChartCardState extends State<FinancialChartCard> {
                       style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w600,
-                        color: isDark ? Colors.white70 : const Color(0xFF334155),
+                        color: isDark
+                            ? Colors.white70
+                            : const Color(0xFF334155),
                       ),
                     ),
                     const SizedBox(width: 4),
@@ -245,7 +248,9 @@ class _FinancialChartCardState extends State<FinancialChartCard> {
                   builder: (context, constraints) {
                     final chartWidth = max(
                       constraints.maxWidth,
-                      keysToShow.length > 6 ? keysToShow.length * 48.0 : constraints.maxWidth,
+                      keysToShow.length > 6
+                          ? keysToShow.length * 48.0
+                          : constraints.maxWidth,
                     );
 
                     return SingleChildScrollView(

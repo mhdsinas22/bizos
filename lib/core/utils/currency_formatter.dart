@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:bizos/core/utils/currency_registry.dart';
 import 'package:intl/intl.dart';
 import 'package:sealed_countries/sealed_countries.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -16,12 +17,30 @@ class CurrencyFormatter {
   /// Returns the currently active CurrencyEntity.
   static CurrencyEntity? get currentCurrency => _currentCurrency;
 
-  /// Returns the active currency symbol (e.g. '₹', '$', '€').
+  /// Returns the active currency symbol (e.g. '₹', '$', '€', 'د.إ').
   static String get currencySymbol {
     if (_currentCurrency != null) {
       return _currentCurrency!.symbol;
     }
-    return '₹';
+    return CurrencyRegistry.getSymbol(_currentCurrencyCode, fallback: '₹');
+  }
+
+  /// Returns the active currency flag emoji (e.g. '🇮🇳', '🇺🇸', '🇪🇺').
+  static String get currencyFlag {
+    if (_currentCurrency != null && _currentCurrency!.primaryFlag.isNotEmpty) {
+      return _currentCurrency!.primaryFlag;
+    }
+    return CurrencyRegistry.getFlag(_currentCurrencyCode);
+  }
+
+  /// Returns the official flag emoji for any given currency code.
+  static String getCurrencyFlag(String code) {
+    return CurrencyRegistry.getFlag(code);
+  }
+
+  /// Returns the authentic symbol for any given currency code.
+  static String getCurrencySymbol(String code) {
+    return CurrencyRegistry.getSymbol(code);
   }
 
   /// Initializes the currency formatter from SharedPreferences / cached user.
@@ -59,43 +78,46 @@ class CurrencyFormatter {
     final clean = code.trim().toUpperCase();
     _currentCurrencyCode = clean.isNotEmpty ? clean : 'INR';
 
+    final flagEmoji = CurrencyRegistry.getFlag(_currentCurrencyCode);
     final fiat = FiatCurrency.maybeFromCode(_currentCurrencyCode);
-    if (fiat != null) {
-      final rawSymbol = fiat.symbol?.trim();
-      final String symbol;
-      if (rawSymbol != null && rawSymbol.isNotEmpty) {
-        symbol = rawSymbol;
-      } else if (fiat.alternateSymbols != null &&
-          fiat.alternateSymbols!.isNotEmpty) {
-        symbol = fiat.alternateSymbols!.first;
-      } else {
-        symbol = fiat.code;
-      }
 
-      final int decimalDigits;
+    final rawSymbol = fiat?.symbol?.trim();
+    final defaultSymbol = (rawSymbol != null && rawSymbol.isNotEmpty)
+        ? rawSymbol
+        : (fiat?.alternateSymbols != null &&
+                  fiat!.alternateSymbols!.isNotEmpty
+              ? fiat.alternateSymbols!.first
+              : _currentCurrencyCode);
+    final symbol = CurrencyRegistry.getSymbol(
+      _currentCurrencyCode,
+      fallback: defaultSymbol,
+    );
+
+    int decimalDigits = 2;
+    if (fiat != null) {
       if (fiat.subunitToUnit <= 1) {
         decimalDigits = 0;
       } else if (fiat.subunitToUnit == 1000) {
         decimalDigits = 3;
       } else if (fiat.subunitToUnit == 10) {
         decimalDigits = 1;
-      } else {
-        decimalDigits = 2;
       }
-
-      _currentCurrency = CurrencyEntity(
-        code: fiat.code,
-        name: fiat.name,
-        symbol: symbol,
-        disambiguatedSymbol: symbol == '\$' && fiat.code != 'USD'
-            ? '${fiat.code.substring(0, fiat.code.length - 1)}\$'
-            : (symbol == '\$' && fiat.code == 'USD' ? 'US\$' : symbol),
-        decimalDigits: decimalDigits,
-        decimalMark: fiat.decimalMark,
-        thousandsSeparator: fiat.thousandsSeparator,
-        subunit: fiat.subunit ?? '',
-      );
     }
+
+    _currentCurrency = CurrencyEntity(
+      code: _currentCurrencyCode,
+      name: fiat?.name ?? _currentCurrencyCode,
+      symbol: symbol,
+      disambiguatedSymbol: symbol == '\$' && _currentCurrencyCode != 'USD'
+          ? '${_currentCurrencyCode.substring(0, _currentCurrencyCode.length - 1)}\$'
+          : (symbol == '\$' && _currentCurrencyCode == 'USD' ? 'US\$' : symbol),
+      decimalDigits: decimalDigits,
+      flagEmoji: flagEmoji,
+      decimalMark: fiat?.decimalMark ?? '.',
+      thousandsSeparator: fiat?.thousandsSeparator ?? ',',
+      subunit: fiat?.subunit ?? '',
+      countryFlags: [flagEmoji],
+    );
   }
 
   /// Backwards-compatible alias for setCurrencyCode
@@ -122,30 +144,33 @@ class CurrencyFormatter {
         : null;
 
     if (entity == null) {
+      final flagEmoji = CurrencyRegistry.getFlag(code);
       final fiat = FiatCurrency.maybeFromCode(code);
-      if (fiat != null) {
-        final rawSymbol = fiat.symbol?.trim();
-        final symbol = (rawSymbol != null && rawSymbol.isNotEmpty)
-            ? rawSymbol
-            : (fiat.alternateSymbols != null &&
-                      fiat.alternateSymbols!.isNotEmpty
-                  ? fiat.alternateSymbols!.first
-                  : fiat.code);
-        final digits = fiat.subunitToUnit <= 1
-            ? 0
-            : (fiat.subunitToUnit == 1000 ? 3 : 2);
-        entity = CurrencyEntity(
-          code: fiat.code,
-          name: fiat.name,
-          symbol: symbol,
-          disambiguatedSymbol: symbol,
-          decimalDigits: digits,
-        );
-      }
+      final rawSymbol = fiat?.symbol?.trim();
+      final defaultSymbol = (rawSymbol != null && rawSymbol.isNotEmpty)
+          ? rawSymbol
+          : (fiat?.alternateSymbols != null &&
+                    fiat!.alternateSymbols!.isNotEmpty
+                ? fiat.alternateSymbols!.first
+                : code);
+      final symbol = CurrencyRegistry.getSymbol(code, fallback: defaultSymbol);
+      final digits = fiat != null
+          ? (fiat.subunitToUnit <= 1 ? 0 : (fiat.subunitToUnit == 1000 ? 3 : 2))
+          : 2;
+
+      entity = CurrencyEntity(
+        code: code,
+        name: fiat?.name ?? code,
+        symbol: symbol,
+        disambiguatedSymbol: symbol,
+        decimalDigits: digits,
+        flagEmoji: flagEmoji,
+        countryFlags: [flagEmoji],
+      );
     }
 
-    final String symbol = entity?.symbol ?? (code == 'INR' ? '₹' : code);
-    final int digits = decimalDigits ?? entity?.decimalDigits ?? 2;
+    final String symbol = entity.symbol;
+    final int digits = decimalDigits ?? entity.decimalDigits;
 
     try {
       final formatter = NumberFormat.currency(
@@ -160,7 +185,21 @@ class CurrencyFormatter {
       return formatted;
     } catch (_) {
       final formattedNumber = amount.toStringAsFixed(digits);
-      return '$symbol$formattedNumber';
+      final spacing = symbol.length > 1 && !symbol.endsWith('\$') ? ' ' : '';
+      return '$symbol$spacing$formattedNumber';
     }
+  }
+
+  /// Formats amount and prepends the official country flag (e.g., '🇺🇸 $1,250.00' or '🇮🇳 ₹1,250.00').
+  static String formatWithFlag(
+    num amount, {
+    String? currencyCode,
+    int? decimalDigits,
+  }) {
+    final code = (currencyCode != null && currencyCode.trim().isNotEmpty)
+        ? currencyCode.trim().toUpperCase()
+        : _currentCurrencyCode;
+    final flag = getCurrencyFlag(code);
+    return '$flag ${format(amount, currencyCode: code, decimalDigits: decimalDigits)}';
   }
 }

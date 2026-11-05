@@ -52,13 +52,7 @@ class BusinessMetricItem extends StatelessWidget {
                 color: iconBgColor,
                 shape: BoxShape.circle,
               ),
-              child: Center(
-                child: Icon(
-                  icon,
-                  size: 14,
-                  color: iconColor,
-                ),
-              ),
+              child: Center(child: Icon(icon, size: 14, color: iconColor)),
             ),
             const SizedBox(height: 6),
 
@@ -131,4 +125,3 @@ class BusinessMetricItem extends StatelessWidget {
     );
   }
 }
-

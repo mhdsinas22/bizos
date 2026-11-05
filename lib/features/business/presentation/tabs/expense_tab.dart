@@ -157,9 +157,7 @@ class _ExpenseTabState extends State<ExpenseTab> {
 
     return Scaffold(
       appBar: widget.showAppBar
-          ? AppBar(
-              title: const Text('Expense Tracking'),
-            )
+          ? AppBar(title: const Text('Expense Tracking'))
           : null,
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showExpenseForm(),
@@ -259,7 +257,9 @@ class _ExpenseTabState extends State<ExpenseTab> {
                     itemCount: list.length,
                     itemBuilder: (context, index) {
                       final exp = list[index];
-                      final methodIcon = PaymentMethodHelper.getIcon(exp.paymentMethod);
+                      final methodIcon = PaymentMethodHelper.getIcon(
+                        exp.paymentMethod,
+                      );
 
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 8.0),
@@ -285,7 +285,8 @@ class _ExpenseTabState extends State<ExpenseTab> {
                                 const SizedBox(width: 16),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Row(
                                         children: [
@@ -306,8 +307,11 @@ class _ExpenseTabState extends State<ExpenseTab> {
                                               vertical: 2,
                                             ),
                                             decoration: BoxDecoration(
-                                              color: AppTheme.error.withValues(alpha: 0.1),
-                                              borderRadius: BorderRadius.circular(6),
+                                              color: AppTheme.error.withValues(
+                                                alpha: 0.1,
+                                              ),
+                                              borderRadius:
+                                                  BorderRadius.circular(6),
                                             ),
                                             child: Row(
                                               mainAxisSize: MainAxisSize.min,
@@ -366,8 +370,12 @@ class _ExpenseTabState extends State<ExpenseTab> {
                                 ),
                                 const SizedBox(width: 8),
                                 IconButton(
-                                  icon: const Icon(Icons.edit_outlined, size: 18),
-                                  onPressed: () => _showExpenseForm(expense: exp),
+                                  icon: const Icon(
+                                    Icons.edit_outlined,
+                                    size: 18,
+                                  ),
+                                  onPressed: () =>
+                                      _showExpenseForm(expense: exp),
                                 ),
                                 IconButton(
                                   icon: const Icon(

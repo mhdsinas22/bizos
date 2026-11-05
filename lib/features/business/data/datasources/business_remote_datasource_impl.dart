@@ -11,7 +11,7 @@ class BusinessRemoteDatasourceImpl implements BusinessRemoteDatasource {
 
   @override
   Future<List<BusinessModel>> getBusinesses(String userStringId) async {
-    AppLogger.info("Repository Owner Id: $userStringId");
+    AppLogger.warning("Repository Owner Id: $userStringId");
     if (userStringId.trim().isEmpty) return [];
 
     final uuidRegex = RegExp(
@@ -19,13 +19,13 @@ class BusinessRemoteDatasourceImpl implements BusinessRemoteDatasource {
     );
     final isUuid = uuidRegex.hasMatch(userStringId.trim());
 
-    // 1. Resolve user profile (support both UUID and userid username)
+    // 1. Resolve user profile (support both UUID and auth_user_id username)
     final userQuery = supabaseClient.from('users').select();
     final userResponse = isUuid
-        ? await userQuery.eq('id', userStringId.trim()).maybeSingle()
+        ? await userQuery.eq('auth_user_id', userStringId.trim()).maybeSingle()
         : await userQuery
-            .eq('userid', userStringId.trim().toLowerCase())
-            .maybeSingle();
+              .eq('auth_user_id', userStringId.trim().toLowerCase())
+              .maybeSingle();
 
     if (userResponse == null) return [];
 
@@ -77,10 +77,11 @@ class BusinessRemoteDatasourceImpl implements BusinessRemoteDatasource {
     final ownerResponse = await supabaseClient
         .from('users')
         .select('id')
-        .eq('userid', business.ownerId.trim().toLowerCase())
+        .eq('auth_user_id', supabaseClient.auth.currentUser!.id)
         .maybeSingle();
 
     if (ownerResponse == null) {
+      AppLogger.error("Owner not found in database. ${business.ownerId}");
       throw Exception('Owner not found in database.');
     }
 

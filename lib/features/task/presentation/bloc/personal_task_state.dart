@@ -16,10 +16,7 @@ class PersonalTaskLoaded extends PersonalTaskState {
   final List<TaskModel> tasks;
   final Map<String, String> userNames;
 
-  const PersonalTaskLoaded(
-    this.tasks, {
-    this.userNames = const {},
-  });
+  const PersonalTaskLoaded(this.tasks, {this.userNames = const {}});
 
   @override
   List<Object?> get props => [tasks, userNames];

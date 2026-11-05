@@ -61,3 +61,22 @@ class DuplicateRegistrationException extends AppAuthException {
         'An account with these details already exists. Please sign in instead.',
   ]);
 }
+
+class EmailAlreadyInUseException extends AppAuthException {
+  EmailAlreadyInUseException([
+    super.message = 'An account with this email may already exist.',
+  ]);
+}
+
+class WeakPasswordException extends AppAuthException {
+  WeakPasswordException([
+    super.message = 'Your password does not meet the requirements.',
+  ]);
+}
+
+class EmailConfirmationRequiredException extends AppAuthException {
+  EmailConfirmationRequiredException([
+    super.message =
+        'Account created, but immediate sign-in requires disabling "Confirm email" in the Supabase Dashboard under Authentication -> Providers -> Email.',
+  ]);
+}

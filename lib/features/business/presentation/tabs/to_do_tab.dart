@@ -45,7 +45,9 @@ class _ToDoTabState extends State<ToDoTab> {
         user: widget.user,
         task: task,
         onSave: () {
-          context.read<BusinessTaskBloc>().add(FetchTasksEvent(widget.businessId));
+          context.read<BusinessTaskBloc>().add(
+            FetchTasksEvent(widget.businessId),
+          );
         },
       ),
     );
@@ -65,7 +67,11 @@ class _ToDoTabState extends State<ToDoTab> {
           ElevatedButton(
             onPressed: () {
               context.read<BusinessTaskBloc>().add(
-                DeleteBusinessTaskEvent(task.id, widget.businessId, widget.user.id),
+                DeleteBusinessTaskEvent(
+                  task.id,
+                  widget.businessId,
+                  widget.user.id,
+                ),
               );
               Navigator.pop(dialogContext);
             },
@@ -148,9 +154,7 @@ class _ToDoTabState extends State<ToDoTab> {
 
     return Scaffold(
       appBar: widget.showAppBar
-          ? AppBar(
-              title: const Text('ToDo Tasks'),
-            )
+          ? AppBar(title: const Text('ToDo Tasks'))
           : null,
       floatingActionButton: canAdd
           ? FloatingActionButton.extended(

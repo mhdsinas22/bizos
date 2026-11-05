@@ -64,7 +64,9 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet> {
       _amountController.text = widget.expense!.amount.toString();
       _categoryController.text = widget.expense!.category;
       _descController.text = widget.expense!.description;
-      _paymentMethod = PaymentMethodHelper.sanitize(widget.expense!.paymentMethod);
+      _paymentMethod = PaymentMethodHelper.sanitize(
+        widget.expense!.paymentMethod,
+      );
       _expenseDate = widget.expense!.date;
     }
   }
@@ -95,8 +97,12 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet> {
           paymentMethod: PaymentMethodHelper.sanitize(_paymentMethod),
           description: _descController.text.trim(),
           date: _expenseDate,
-          createdByUserId: isEditing ? widget.expense!.createdByUserId : widget.user.id,
-          createdByName: isEditing ? widget.expense!.createdByName : widget.user.name,
+          createdByUserId: isEditing
+              ? widget.expense!.createdByUserId
+              : widget.user.id,
+          createdByName: isEditing
+              ? widget.expense!.createdByName
+              : widget.user.name,
         );
 
         if (isEditing) {
@@ -123,7 +129,9 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet> {
             if (mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('Expense saved, but receipt upload failed: $uploadError'),
+                  content: Text(
+                    'Expense saved, but receipt upload failed: $uploadError',
+                  ),
                   backgroundColor: AppTheme.error,
                 ),
               );
@@ -283,7 +291,10 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet> {
                     ),
                     title: const Text(
                       'Transaction Date',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
                     ),
                     subtitle: Text(DateFormat.yMMMd().format(_expenseDate)),
                     trailing: TextButton(
@@ -294,7 +305,9 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet> {
                           firstDate: DateTime.now().subtract(
                             const Duration(days: 3650),
                           ),
-                          lastDate: DateTime.now().add(const Duration(days: 365)),
+                          lastDate: DateTime.now().add(
+                            const Duration(days: 365),
+                          ),
                         );
                         if (picked != null) {
                           setState(() {
@@ -311,7 +324,8 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet> {
                   if (isEditing)
                     BlocBuilder<AttachmentCubit, AttachmentState>(
                       builder: (context, state) {
-                        if (state is AttachmentLoaded && state.attachments.isNotEmpty) {
+                        if (state is AttachmentLoaded &&
+                            state.attachments.isNotEmpty) {
                           return Padding(
                             padding: const EdgeInsets.only(bottom: 16.0),
                             child: AttachmentGrid(

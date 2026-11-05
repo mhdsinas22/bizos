@@ -25,19 +25,18 @@ class DashboardView extends StatelessWidget {
   final UserModel user;
   final ValueChanged<int>? onNavigateToTab;
 
-  const DashboardView({
-    super.key,
-    required this.user,
-    this.onNavigateToTab,
-  });
+  const DashboardView({super.key, required this.user, this.onNavigateToTab});
 
   @override
   Widget build(BuildContext context) {
     final dashboardRepo = context.read<DashboardRepository>();
     final businessRepo = context.read<BusinessRepository>();
 
-    final dashboardFuture = dashboardRepo.getDashboardData(null, user.id);
-    final businessesFuture = businessRepo.getBusinesses(user.userId);
+    final dashboardFuture = dashboardRepo.getDashboardData(
+      null,
+      user.authUserId,
+    );
+    final businessesFuture = businessRepo.getBusinesses(user.authUserId);
 
     final hasFinancialAccess = user.hasPermission('view_accounts');
 
@@ -78,8 +77,10 @@ class DashboardView extends StatelessWidget {
           },
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding:
-                const EdgeInsets.symmetric(horizontal: 16.0, vertical: 18.0),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16.0,
+              vertical: 18.0,
+            ),
             child: ResponsiveCenterBody(
               maxWidth: 1200,
               child: Column(

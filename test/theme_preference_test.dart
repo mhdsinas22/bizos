@@ -26,6 +26,14 @@ class _MockAuthRepo implements AuthRepository {
   Future<UserModel> login(String email, String password) async => user;
 
   @override
+  Future<UserModel> register({
+    required String name,
+    required String email,
+    required String phone,
+    required String password,
+  }) async => user.copyWith(name: name, email: email, phone: phone);
+
+  @override
   Future<void> logout() async {}
 
   @override

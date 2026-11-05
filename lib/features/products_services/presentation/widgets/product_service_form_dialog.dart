@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bizos/core/theme/app_theme.dart';
+import 'package:bizos/core/utils/currency_formatter.dart';
 import 'package:bizos/features/products_services/domain/entities/product_service_entity.dart';
 import 'package:bizos/features/products_services/presentation/bloc/product_service_bloc.dart';
 
@@ -15,7 +16,8 @@ class ProductServiceFormDialog extends StatefulWidget {
   });
 
   @override
-  State<ProductServiceFormDialog> createState() => _ProductServiceFormDialogState();
+  State<ProductServiceFormDialog> createState() =>
+      _ProductServiceFormDialogState();
 }
 
 class _ProductServiceFormDialogState extends State<ProductServiceFormDialog> {
@@ -32,9 +34,15 @@ class _ProductServiceFormDialogState extends State<ProductServiceFormDialog> {
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.item?.name ?? '');
-    _descriptionController = TextEditingController(text: widget.item?.description ?? '');
-    _priceController = TextEditingController(text: widget.item != null ? widget.item!.price.toString() : '');
-    _taxRateController = TextEditingController(text: widget.item != null ? widget.item!.taxRate.toString() : '0');
+    _descriptionController = TextEditingController(
+      text: widget.item?.description ?? '',
+    );
+    _priceController = TextEditingController(
+      text: widget.item != null ? widget.item!.price.toString() : '',
+    );
+    _taxRateController = TextEditingController(
+      text: widget.item != null ? widget.item!.taxRate.toString() : '0',
+    );
     _unitController = TextEditingController(text: widget.item?.unit ?? 'item');
     _selectedType = widget.item?.type ?? 'service';
     _isActive = widget.item?.isActive ?? true;
@@ -65,7 +73,9 @@ class _ProductServiceFormDialogState extends State<ProductServiceFormDialog> {
       description: _descriptionController.text.trim(),
       price: price,
       taxRate: taxRate,
-      unit: _unitController.text.trim().isNotEmpty ? _unitController.text.trim() : 'item',
+      unit: _unitController.text.trim().isNotEmpty
+          ? _unitController.text.trim()
+          : 'item',
       isActive: _isActive,
       createdAt: isEdit ? widget.item!.createdAt : DateTime.now(),
       updatedAt: DateTime.now(),
@@ -138,7 +148,9 @@ class _ProductServiceFormDialogState extends State<ProductServiceFormDialog> {
                     labelText: 'Item Name *',
                     hintText: 'e.g. Shirt Cleaning, Screen Repair, iPhone 15',
                     prefixIcon: const Icon(Icons.label_outlined),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                   validator: (val) {
                     if (val == null || val.trim().isEmpty) {
@@ -156,11 +168,25 @@ class _ProductServiceFormDialogState extends State<ProductServiceFormDialog> {
                       flex: 3,
                       child: TextFormField(
                         controller: _priceController,
-                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
                         decoration: InputDecoration(
-                          labelText: 'Price (₹) *',
-                          prefixIcon: const Icon(Icons.currency_rupee, size: 18),
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                          labelText:
+                              'Price (${CurrencyFormatter.currencySymbol}) *',
+                          prefixIcon: Center(
+                            widthFactor: 1.0,
+                            child: Text(
+                              CurrencyFormatter.currencySymbol,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
+                            ),
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
                         validator: (val) {
                           if (val == null || val.trim().isEmpty) {
@@ -181,7 +207,9 @@ class _ProductServiceFormDialogState extends State<ProductServiceFormDialog> {
                         decoration: InputDecoration(
                           labelText: 'Unit',
                           hintText: 'pcs, hrs, kg',
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
                       ),
                     ),
@@ -191,12 +219,16 @@ class _ProductServiceFormDialogState extends State<ProductServiceFormDialog> {
 
                 TextFormField(
                   controller: _taxRateController,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   decoration: InputDecoration(
                     labelText: 'Tax Rate (%)',
                     prefixIcon: const Icon(Icons.percent_outlined, size: 18),
                     hintText: 'e.g. 18',
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -207,16 +239,23 @@ class _ProductServiceFormDialogState extends State<ProductServiceFormDialog> {
                   decoration: InputDecoration(
                     labelText: 'Description',
                     prefixIcon: const Icon(Icons.description_outlined),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 8),
 
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Active Status', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                  title: const Text(
+                    'Active Status',
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                  ),
                   subtitle: Text(
-                    _isActive ? 'Available for new invoices' : 'Hidden from new invoices',
+                    _isActive
+                        ? 'Available for new invoices'
+                        : 'Hidden from new invoices',
                     style: TextStyle(
                       fontSize: 12,
                       color: isDark ? Colors.white60 : Colors.black54,
@@ -249,9 +288,14 @@ class _ProductServiceFormDialogState extends State<ProductServiceFormDialog> {
             backgroundColor: AppTheme.primaryColor,
             foregroundColor: Colors.white,
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
           ),
-          child: Text(isEdit ? 'Save Changes' : 'Add Item', style: const TextStyle(fontWeight: FontWeight.bold)),
+          child: Text(
+            isEdit ? 'Save Changes' : 'Add Item',
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
         ),
       ],
     );

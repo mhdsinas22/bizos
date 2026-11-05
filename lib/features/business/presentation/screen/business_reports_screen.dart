@@ -9,16 +9,18 @@ import 'package:bizos/features/business/presentation/screen/business_report_prev
 import 'package:bizos/features/business/presentation/widgets/business_report_loading_dialog.dart';
 import 'package:bizos/features/reports/domain/services/business_analytics_engine.dart';
 import 'package:bizos/features/reports/domain/repo/report_repository.dart';
+import 'package:bizos/features/reports/presentation/widgets/reports_locked_view.dart';
+import 'package:bizos/features/subscription/domain/enities/subscription_access.dart';
+import 'package:bizos/features/subscription/presentation/bloc/subscription_bloc.dart';
+import 'package:bizos/features/subscription/presentation/pages/compare_features_page.dart';
+import 'package:bizos/features/subscription/presentation/pages/subscription_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class BusinessReportsScreen extends StatefulWidget {
   final BusinessModel business;
 
-  const BusinessReportsScreen({
-    super.key,
-    required this.business,
-  });
+  const BusinessReportsScreen({super.key, required this.business});
 
   @override
   State<BusinessReportsScreen> createState() => _BusinessReportsScreenState();
@@ -105,9 +107,22 @@ class _BusinessReportsScreenState extends State<BusinessReportsScreen> {
         );
       case 'Last Week':
         final lastWeekNow = now.subtract(const Duration(days: 7));
-        final start = lastWeekNow.subtract(Duration(days: lastWeekNow.weekday - 1));
-        final end = start.add(const Duration(days: 6, hours: 23, minutes: 59, seconds: 59, milliseconds: 999));
-        return DateTimeRange(start: DateTime(start.year, start.month, start.day, 0, 0, 0), end: end);
+        final start = lastWeekNow.subtract(
+          Duration(days: lastWeekNow.weekday - 1),
+        );
+        final end = start.add(
+          const Duration(
+            days: 6,
+            hours: 23,
+            minutes: 59,
+            seconds: 59,
+            milliseconds: 999,
+          ),
+        );
+        return DateTimeRange(
+          start: DateTime(start.year, start.month, start.day, 0, 0, 0),
+          end: end,
+        );
       case 'This Month':
         return DateTimeRange(
           start: DateTime(now.year, now.month, 1, 0, 0, 0),
@@ -132,7 +147,10 @@ class _BusinessReportsScreenState extends State<BusinessReportsScreen> {
         final qStartMonth = (prevQuarter - 1) * 3 + 1;
         final qEndMonth = qStartMonth + 2;
         final qEnd = DateTime(prevYear, qEndMonth + 1, 0, 23, 59, 59, 999);
-        return DateTimeRange(start: DateTime(prevYear, qStartMonth, 1, 0, 0, 0), end: qEnd);
+        return DateTimeRange(
+          start: DateTime(prevYear, qStartMonth, 1, 0, 0, 0),
+          end: qEnd,
+        );
       case 'This Year':
         return DateTimeRange(
           start: DateTime(now.year, 1, 1, 0, 0, 0),
@@ -146,8 +164,23 @@ class _BusinessReportsScreenState extends State<BusinessReportsScreen> {
       case 'Custom Date Range':
         if (_customStartDate != null && _customEndDate != null) {
           return DateTimeRange(
-            start: DateTime(_customStartDate!.year, _customStartDate!.month, _customStartDate!.day, 0, 0, 0),
-            end: DateTime(_customEndDate!.year, _customEndDate!.month, _customEndDate!.day, 23, 59, 59, 999),
+            start: DateTime(
+              _customStartDate!.year,
+              _customStartDate!.month,
+              _customStartDate!.day,
+              0,
+              0,
+              0,
+            ),
+            end: DateTime(
+              _customEndDate!.year,
+              _customEndDate!.month,
+              _customEndDate!.day,
+              23,
+              59,
+              59,
+              999,
+            ),
           );
         }
         return DateTimeRange(
@@ -181,6 +214,15 @@ class _BusinessReportsScreenState extends State<BusinessReportsScreen> {
   }
 
   Future<void> _generateReportFlow() async {
+    final subscription = context.read<SubscriptionBloc>().state.subscription;
+    if (!SubscriptionAccess.canAccessReports(subscription)) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const SubscriptionPage()),
+      );
+      return;
+    }
+
     setState(() => _isProcessing = true);
     final authState = context.read<AuthBloc>().state;
     final ownerName = authState.user?.name ?? 'Business Owner';
@@ -189,8 +231,12 @@ class _BusinessReportsScreenState extends State<BusinessReportsScreen> {
 
     try {
       final range = _calculateDateRange();
-      final allIncomes = await reportRepo.getIncomeReportData(widget.business.id);
-      final allExpenses = await reportRepo.getExpenseReportData(widget.business.id);
+      final allIncomes = await reportRepo.getIncomeReportData(
+        widget.business.id,
+      );
+      final allExpenses = await reportRepo.getExpenseReportData(
+        widget.business.id,
+      );
       final allTasks = await reportRepo.getTaskReportData(widget.business.id);
 
       final tasks = allTasks.where((t) {
@@ -215,7 +261,9 @@ class _BusinessReportsScreenState extends State<BusinessReportsScreen> {
       final double pnlExpense = expenses.fold(0.0, (sum, e) => sum + e.amount);
       final double pnlProfit = pnlRevenue - pnlExpense;
 
-      AppLogger.info("============== [FINANCIAL RECONCILIATION DEBUG] ==============");
+      AppLogger.info(
+        "============== [FINANCIAL RECONCILIATION DEBUG] ==============",
+      );
       AppLogger.info("Business ID: ${widget.business.id}");
       AppLogger.info("Owner ID: $ownerId");
       AppLogger.info("Report Start Date: ${range.start}");
@@ -223,9 +271,15 @@ class _BusinessReportsScreenState extends State<BusinessReportsScreen> {
       AppLogger.info("P&L Revenue: ₹$pnlRevenue");
       AppLogger.info("P&L Expense: ₹$pnlExpense");
       AppLogger.info("P&L Profit: ₹$pnlProfit");
-      AppLogger.info("P&L Transactions Count: Incomes=${incomes.length}, Expenses=${expenses.length}");
-      AppLogger.info("Income Transaction IDs: ${incomes.map((i) => i.id).toList()}");
-      AppLogger.info("Expense Transaction IDs: ${expenses.map((e) => e.id).toList()}");
+      AppLogger.info(
+        "P&L Transactions Count: Incomes=${incomes.length}, Expenses=${expenses.length}",
+      );
+      AppLogger.info(
+        "Income Transaction IDs: ${incomes.map((i) => i.id).toList()}",
+      );
+      AppLogger.info(
+        "Expense Transaction IDs: ${expenses.map((e) => e.id).toList()}",
+      );
 
       final analyticsData = await BusinessAnalyticsEngine.compute(
         incomes: incomes,
@@ -240,35 +294,72 @@ class _BusinessReportsScreenState extends State<BusinessReportsScreen> {
       AppLogger.info("Analytics Revenue: ₹${analyticsData.kpis.totalRevenue}");
       AppLogger.info("Analytics Expense: ₹${analyticsData.kpis.totalExpense}");
       AppLogger.info("Analytics Profit: ₹${analyticsData.kpis.netProfit}");
-      AppLogger.info("Analytics Transactions Count: ${analyticsData.kpis.totalTransactions}");
+      AppLogger.info(
+        "Analytics Transactions Count: ${analyticsData.kpis.totalTransactions}",
+      );
 
-      final mRevGrouped = analyticsData.monthly.monthlyItems.map((m) => "${m.monthName}: ₹${m.revenue}").toList();
+      final mRevGrouped = analyticsData.monthly.monthlyItems
+          .map((m) => "${m.monthName}: ₹${m.revenue}")
+          .toList();
       AppLogger.info("Revenue Grouped By Month: $mRevGrouped");
-      final mExpGrouped = analyticsData.monthly.monthlyItems.map((m) => "${m.monthName}: ₹${m.expense}").toList();
+      final mExpGrouped = analyticsData.monthly.monthlyItems
+          .map((m) => "${m.monthName}: ₹${m.expense}")
+          .toList();
       AppLogger.info("Expense Grouped By Month: $mExpGrouped");
 
       // STEP 9 — RECONCILIATION VALIDATION
-      final double monthlyRevSum = analyticsData.monthly.monthlyItems.fold(0.0, (sum, item) => sum + item.revenue);
-      final double monthlyExpSum = analyticsData.monthly.monthlyItems.fold(0.0, (sum, item) => sum + item.expense);
+      final double monthlyRevSum = analyticsData.monthly.monthlyItems.fold(
+        0.0,
+        (sum, item) => sum + item.revenue,
+      );
+      final double monthlyExpSum = analyticsData.monthly.monthlyItems.fold(
+        0.0,
+        (sum, item) => sum + item.expense,
+      );
 
-      final isRevReconciled = (pnlRevenue - analyticsData.kpis.totalRevenue).abs() < 0.01;
-      final isExpReconciled = (pnlExpense - analyticsData.kpis.totalExpense).abs() < 0.01;
-      final isProfitReconciled = (pnlProfit - analyticsData.kpis.netProfit).abs() < 0.01;
-      final isMonthlyRevReconciled = (monthlyRevSum - analyticsData.kpis.totalRevenue).abs() < 0.01;
-      final isMonthlyExpReconciled = (monthlyExpSum - analyticsData.kpis.totalExpense).abs() < 0.01;
+      final isRevReconciled =
+          (pnlRevenue - analyticsData.kpis.totalRevenue).abs() < 0.01;
+      final isExpReconciled =
+          (pnlExpense - analyticsData.kpis.totalExpense).abs() < 0.01;
+      final isProfitReconciled =
+          (pnlProfit - analyticsData.kpis.netProfit).abs() < 0.01;
+      final isMonthlyRevReconciled =
+          (monthlyRevSum - analyticsData.kpis.totalRevenue).abs() < 0.01;
+      final isMonthlyExpReconciled =
+          (monthlyExpSum - analyticsData.kpis.totalExpense).abs() < 0.01;
 
-      if (!isRevReconciled || !isExpReconciled || !isProfitReconciled || !isMonthlyRevReconciled || !isMonthlyExpReconciled) {
+      if (!isRevReconciled ||
+          !isExpReconciled ||
+          !isProfitReconciled ||
+          !isMonthlyRevReconciled ||
+          !isMonthlyExpReconciled) {
         AppLogger.error("❌ [RECONCILIATION FAILURE]");
-        AppLogger.error("   P&L Rev: $pnlRevenue vs Analytics Rev: ${analyticsData.kpis.totalRevenue}");
-        AppLogger.error("   P&L Exp: $pnlExpense vs Analytics Exp: ${analyticsData.kpis.totalExpense}");
-        AppLogger.error("   P&L Profit: $pnlProfit vs Analytics Profit: ${analyticsData.kpis.netProfit}");
-        AppLogger.error("   Monthly Rev Sum: $monthlyRevSum vs Total Rev: ${analyticsData.kpis.totalRevenue}");
-        AppLogger.error("   Monthly Exp Sum: $monthlyExpSum vs Total Exp: ${analyticsData.kpis.totalExpense}");
-        throw Exception("Financial Reconciliation Failed! P&L and Business Analytics totals mismatch.");
+        AppLogger.error(
+          "   P&L Rev: $pnlRevenue vs Analytics Rev: ${analyticsData.kpis.totalRevenue}",
+        );
+        AppLogger.error(
+          "   P&L Exp: $pnlExpense vs Analytics Exp: ${analyticsData.kpis.totalExpense}",
+        );
+        AppLogger.error(
+          "   P&L Profit: $pnlProfit vs Analytics Profit: ${analyticsData.kpis.netProfit}",
+        );
+        AppLogger.error(
+          "   Monthly Rev Sum: $monthlyRevSum vs Total Rev: ${analyticsData.kpis.totalRevenue}",
+        );
+        AppLogger.error(
+          "   Monthly Exp Sum: $monthlyExpSum vs Total Exp: ${analyticsData.kpis.totalExpense}",
+        );
+        throw Exception(
+          "Financial Reconciliation Failed! P&L and Business Analytics totals mismatch.",
+        );
       } else {
-        AppLogger.info("✅ [RECONCILIATION PASSED] P&L and Business Analytics PDF match 100%.");
+        AppLogger.info(
+          "✅ [RECONCILIATION PASSED] P&L and Business Analytics PDF match 100%.",
+        );
       }
-      AppLogger.info("==============================================================");
+      AppLogger.info(
+        "==============================================================",
+      );
 
       if (!mounted) return;
       showDialog(
@@ -332,6 +423,27 @@ class _BusinessReportsScreenState extends State<BusinessReportsScreen> {
     if (authState is! Authenticated) return const SizedBox.shrink();
     final user = authState.user;
 
+    final subscription = context.watch<SubscriptionBloc>().state.subscription;
+    if (!SubscriptionAccess.canAccessReports(subscription)) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Business Reports')),
+        body: ReportsLockedView(
+          onUpgradePressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const SubscriptionPage()),
+            );
+          },
+          onComparePressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const CompareFeaturesPage()),
+            );
+          },
+        ),
+      );
+    }
+
     // SECURITY GUARD: RESTRICT ACCESS TO OWNER ONLY
     if (!user.isOwner) {
       return Scaffold(
@@ -339,7 +451,8 @@ class _BusinessReportsScreenState extends State<BusinessReportsScreen> {
         body: const EmptyState(
           icon: Icons.lock_rounded,
           title: 'Access Restricted',
-          message: 'Business Reports are strictly reserved for Owner accounts. Staff users cannot view or access business reporting.',
+          message:
+              'Business Reports are strictly reserved for Owner accounts. Staff users cannot view or access business reporting.',
         ),
       );
     }
@@ -379,7 +492,11 @@ class _BusinessReportsScreenState extends State<BusinessReportsScreen> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.analytics_rounded, color: Colors.white, size: 36),
+                  const Icon(
+                    Icons.analytics_rounded,
+                    color: Colors.white,
+                    size: 36,
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -396,10 +513,7 @@ class _BusinessReportsScreenState extends State<BusinessReportsScreen> {
                         SizedBox(height: 2),
                         Text(
                           'Generate executive business intelligence reports suitable for banks, auditors, and investors.',
-                          style: TextStyle(
-                            color: Colors.white70,
-                            fontSize: 11,
-                          ),
+                          style: TextStyle(color: Colors.white70, fontSize: 11),
                         ),
                       ],
                     ),
@@ -439,18 +553,25 @@ class _BusinessReportsScreenState extends State<BusinessReportsScreen> {
                     groupValue: _selectedReportType,
                     // ignore: deprecated_member_use
                     onChanged: (val) {
-                      if (val != null) setState(() => _selectedReportType = val);
+                      if (val != null) {
+                        setState(() => _selectedReportType = val);
+                      }
                     },
                     title: Text(
                       type,
                       style: TextStyle(
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                        fontWeight: isSelected
+                            ? FontWeight.bold
+                            : FontWeight.normal,
                         color: isSelected ? AppTheme.primaryColor : null,
                         fontSize: 13,
                       ),
                     ),
                     activeColor: AppTheme.primaryColor,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 0,
+                    ),
                     dense: true,
                   );
                 },
@@ -476,8 +597,12 @@ class _BusinessReportsScreenState extends State<BusinessReportsScreen> {
                   selected: isSelected,
                   selectedColor: AppTheme.primaryColor,
                   labelStyle: TextStyle(
-                    color: isSelected ? Colors.white : (isDark ? Colors.white70 : Colors.black87),
-                    fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                    color: isSelected
+                        ? Colors.white
+                        : (isDark ? Colors.white70 : Colors.black87),
+                    fontWeight: isSelected
+                        ? FontWeight.bold
+                        : FontWeight.normal,
                     fontSize: 12,
                   ),
                   onSelected: (selected) {
@@ -526,13 +651,13 @@ class _BusinessReportsScreenState extends State<BusinessReportsScreen> {
                         setState(() => _reportOptions[key] = checked);
                       }
                     },
-                    title: Text(
-                      key,
-                      style: const TextStyle(fontSize: 13),
-                    ),
+                    title: Text(key, style: const TextStyle(fontSize: 13)),
                     activeColor: AppTheme.primaryColor,
                     dense: true,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 0,
+                    ),
                   );
                 },
               ),
@@ -554,21 +679,34 @@ class _BusinessReportsScreenState extends State<BusinessReportsScreen> {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 4.0),
                     child: OutlinedButton(
-                      onPressed: () => setState(() => _selectedExportFormat = fmt),
+                      onPressed: () =>
+                          setState(() => _selectedExportFormat = fmt),
                       style: OutlinedButton.styleFrom(
-                        backgroundColor: isSelected ? AppTheme.primaryColor.withValues(alpha: 0.12) : null,
+                        backgroundColor: isSelected
+                            ? AppTheme.primaryColor.withValues(alpha: 0.12)
+                            : null,
                         side: BorderSide(
-                          color: isSelected ? AppTheme.primaryColor : (isDark ? AppTheme.darkBorder : AppTheme.lightBorder),
+                          color: isSelected
+                              ? AppTheme.primaryColor
+                              : (isDark
+                                    ? AppTheme.darkBorder
+                                    : AppTheme.lightBorder),
                           width: isSelected ? 2 : 1,
                         ),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                         padding: const EdgeInsets.symmetric(vertical: 12),
                       ),
                       child: Text(
                         fmt,
                         style: TextStyle(
-                          color: isSelected ? AppTheme.primaryColor : (isDark ? Colors.white70 : Colors.black87),
-                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                          color: isSelected
+                              ? AppTheme.primaryColor
+                              : (isDark ? Colors.white70 : Colors.black87),
+                          fontWeight: isSelected
+                              ? FontWeight.bold
+                              : FontWeight.normal,
                           fontSize: 12,
                         ),
                       ),

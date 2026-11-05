@@ -160,7 +160,7 @@ class VorynBottomNavBar extends StatelessWidget {
       backgroundColor: isDark ? AppTheme.darkSurface : AppTheme.lightSurface,
       indicatorColor: isDark
           ? AppTheme.primaryColor.withValues(alpha: 0.22)
-          : const Color(0xFFEDE9FE),
+          : AppTheme.primaryColor.withValues(alpha: 0.15),
       indicatorShape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
       ),

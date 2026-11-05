@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:bizos/core/utils/currency_registry.dart';
 import 'package:sealed_countries/sealed_countries.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:bizos/features/currency/domain/entities/country_entity.dart';
@@ -64,18 +65,46 @@ class CurrencyLocalDataSourceImpl implements CurrencyLocalDataSource {
     // 3. Process FiatCurrency dataset (ISO 4217)
     for (final fiat in FiatCurrency.list) {
       final code = fiat.code.toUpperCase();
-      final associatedCountries = currencyToCountries[code] ?? const [];
+      final rawAssociated = List<CountryEntity>.from(
+        currencyToCountries[code] ?? const [],
+      );
 
-      final rawSymbol = fiat.symbol?.trim();
-      final String symbol;
-      if (rawSymbol != null && rawSymbol.isNotEmpty) {
-        symbol = rawSymbol;
-      } else if (fiat.alternateSymbols != null &&
-          fiat.alternateSymbols!.isNotEmpty) {
-        symbol = fiat.alternateSymbols!.first;
-      } else {
-        symbol = code;
+      // Sort associated countries so that the primary sovereign country comes first
+      final primaryCountryCode =
+          CurrencyRegistry.canonicalPrimaryCountry[code] ??
+          (code.length >= 2 ? code.substring(0, 2) : '');
+
+      if (primaryCountryCode.isNotEmpty) {
+        final matchIdx = rawAssociated.indexWhere(
+          (c) =>
+              c.code == primaryCountryCode ||
+              c.codeAlpha3 == primaryCountryCode,
+        );
+        if (matchIdx > 0) {
+          final primary = rawAssociated.removeAt(matchIdx);
+          rawAssociated.insert(0, primary);
+        } else if (matchIdx == -1) {
+          final primaryCountry = _countryByCode[primaryCountryCode];
+          if (primaryCountry != null) {
+            rawAssociated.insert(0, primaryCountry);
+          }
+        }
       }
+
+      // Determine authoritative flag
+      final flagEmoji = CurrencyRegistry.getFlag(code);
+
+      // Determine clean symbol (canonicalSymbols first, then fiat.symbol, etc.)
+      final rawSymbol = fiat.symbol?.trim();
+      final defaultSymbol = (rawSymbol != null && rawSymbol.isNotEmpty)
+          ? rawSymbol
+          : (fiat.alternateSymbols != null && fiat.alternateSymbols!.isNotEmpty
+                ? fiat.alternateSymbols!.first
+                : code);
+      final String symbol = CurrencyRegistry.getSymbol(
+        code,
+        fallback: defaultSymbol,
+      );
 
       // Compute disambiguated symbol for commonly shared symbols like '$'
       final String disambiguated;
@@ -106,12 +135,16 @@ class CurrencyLocalDataSourceImpl implements CurrencyLocalDataSource {
         symbol: symbol,
         disambiguatedSymbol: disambiguated,
         decimalDigits: decimalDigits,
+        flagEmoji: flagEmoji,
         decimalMark: fiat.decimalMark,
         thousandsSeparator: fiat.thousandsSeparator,
         subunit: fiat.subunit ?? '',
-        countryNames: associatedCountries.map((c) => c.name).toList(),
-        countryCodes: associatedCountries.map((c) => c.code).toList(),
-        countryFlags: associatedCountries.map((c) => c.flagEmoji).toList(),
+        countryNames: rawAssociated.map((c) => c.name).toList(),
+        countryCodes: rawAssociated.map((c) => c.code).toList(),
+        countryFlags: [
+          flagEmoji,
+          ...rawAssociated.map((c) => c.flagEmoji).where((f) => f != flagEmoji),
+        ],
       );
 
       _currencies.add(currency);

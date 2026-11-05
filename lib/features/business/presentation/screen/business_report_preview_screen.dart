@@ -40,8 +40,11 @@ class _BusinessReportPreviewScreenState
     setState(() => _isExporting = true);
     try {
       final dir = await getApplicationDocumentsDirectory();
-      final sanitizedName = widget.business.name.replaceAll(RegExp(r'[^\w\s]+'), '').replaceAll(' ', '_');
-      final fileName = '${sanitizedName}_${widget.reportTitle.replaceAll(' ', '_')}.pdf';
+      final sanitizedName = widget.business.name
+          .replaceAll(RegExp(r'[^\w\s]+'), '')
+          .replaceAll(' ', '_');
+      final fileName =
+          '${sanitizedName}_${widget.reportTitle.replaceAll(' ', '_')}.pdf';
       final file = File('${dir.path}/$fileName');
       await file.writeAsBytes(widget.pdfBytes);
 
@@ -75,28 +78,40 @@ class _BusinessReportPreviewScreenState
       buffer.writeln('BIZOS ERP ENTERPRISE BUSINESS REPORT');
       buffer.writeln('Business Name:,${widget.business.name}');
       buffer.writeln('Report Type:,${widget.reportTitle}');
-      buffer.writeln('Generated:,${DateFormat('dd MMM yyyy, hh:mm a').format(DateTime.now())}');
+      buffer.writeln(
+        'Generated:,${DateFormat('dd MMM yyyy, hh:mm a').format(DateTime.now())}',
+      );
       buffer.writeln('');
       buffer.writeln('Date,Type,Description,Category,Payment Method,Amount');
 
       for (final i in widget.incomes) {
         final desc = (i.createdByName ?? i.description).replaceAll(',', ' ');
-        buffer.writeln('${dateFormat.format(i.date)},INCOME,"$desc",${i.category},${i.paymentMethod},${i.amount}');
+        buffer.writeln(
+          '${dateFormat.format(i.date)},INCOME,"$desc",${i.category},${i.paymentMethod},${i.amount}',
+        );
       }
       for (final e in widget.expenses) {
         final desc = (e.createdByName ?? e.description).replaceAll(',', ' ');
-        buffer.writeln('${dateFormat.format(e.date)},EXPENSE,"$desc",${e.category},${e.paymentMethod},${e.amount}');
+        buffer.writeln(
+          '${dateFormat.format(e.date)},EXPENSE,"$desc",${e.category},${e.paymentMethod},${e.amount}',
+        );
       }
 
       final dir = await getTemporaryDirectory();
-      final sanitizedName = widget.business.name.replaceAll(RegExp(r'[^\w\s]+'), '').replaceAll(' ', '_');
-      final fileName = '${sanitizedName}_${widget.reportTitle.replaceAll(' ', '_')}.csv';
+      final sanitizedName = widget.business.name
+          .replaceAll(RegExp(r'[^\w\s]+'), '')
+          .replaceAll(' ', '_');
+      final fileName =
+          '${sanitizedName}_${widget.reportTitle.replaceAll(' ', '_')}.csv';
       final file = File('${dir.path}/$fileName');
       await file.writeAsString(buffer.toString());
 
       final xFile = XFile(file.path, mimeType: 'text/csv');
       await SharePlus.instance.share(
-        ShareParams(files: [xFile], text: '${widget.business.name} ${widget.reportTitle} (CSV Export)'),
+        ShareParams(
+          files: [xFile],
+          text: '${widget.business.name} ${widget.reportTitle} (CSV Export)',
+        ),
       );
     } catch (e) {
       if (mounted) {
@@ -113,14 +128,20 @@ class _BusinessReportPreviewScreenState
   }
 
   Future<void> _handlePrint() async {
-    final sanitizedName = widget.business.name.replaceAll(RegExp(r'[^\w\s]+'), '').replaceAll(' ', '_');
-    final fileName = '${sanitizedName}_${widget.reportTitle.replaceAll(' ', '_')}.pdf';
+    final sanitizedName = widget.business.name
+        .replaceAll(RegExp(r'[^\w\s]+'), '')
+        .replaceAll(' ', '_');
+    final fileName =
+        '${sanitizedName}_${widget.reportTitle.replaceAll(' ', '_')}.pdf';
     await PdfGenerator.printPdf(widget.pdfBytes, fileName);
   }
 
   Future<void> _handleShare() async {
-    final sanitizedName = widget.business.name.replaceAll(RegExp(r'[^\w\s]+'), '').replaceAll(' ', '_');
-    final fileName = '${sanitizedName}_${widget.reportTitle.replaceAll(' ', '_')}.pdf';
+    final sanitizedName = widget.business.name
+        .replaceAll(RegExp(r'[^\w\s]+'), '')
+        .replaceAll(' ', '_');
+    final fileName =
+        '${sanitizedName}_${widget.reportTitle.replaceAll(' ', '_')}.pdf';
     await PdfGenerator.sharePdf(widget.pdfBytes, fileName);
   }
 
@@ -192,12 +213,24 @@ class _BusinessReportPreviewScreenState
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: _handleExportExcel,
-                  icon: const Icon(Icons.table_chart_outlined, color: AppTheme.success, size: 18),
-                  label: const Text('Export Excel', style: TextStyle(color: AppTheme.success, fontWeight: FontWeight.bold)),
+                  icon: const Icon(
+                    Icons.table_chart_outlined,
+                    color: AppTheme.success,
+                    size: 18,
+                  ),
+                  label: const Text(
+                    'Export Excel',
+                    style: TextStyle(
+                      color: AppTheme.success,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                   style: OutlinedButton.styleFrom(
                     side: const BorderSide(color: AppTheme.success),
                     padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                   ),
                 ),
               ),
@@ -211,7 +244,9 @@ class _BusinessReportPreviewScreenState
                     backgroundColor: AppTheme.primaryColor,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                   ),
                 ),
               ),

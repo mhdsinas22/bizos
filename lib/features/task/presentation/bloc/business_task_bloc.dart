@@ -260,7 +260,9 @@ class BusinessTaskBloc extends Bloc<BusinessTaskEvent, BusinessTaskState> {
         }
       }
     } catch (e) {
-      AppLogger.error("Error processing recurring business task occurrence: $e");
+      AppLogger.error(
+        "Error processing recurring business task occurrence: $e",
+      );
     }
   }
 }

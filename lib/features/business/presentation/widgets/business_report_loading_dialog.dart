@@ -5,10 +5,7 @@ import 'package:flutter/material.dart';
 class BusinessReportLoadingDialog extends StatefulWidget {
   final VoidCallback onComplete;
 
-  const BusinessReportLoadingDialog({
-    super.key,
-    required this.onComplete,
-  });
+  const BusinessReportLoadingDialog({super.key, required this.onComplete});
 
   @override
   State<BusinessReportLoadingDialog> createState() =>
@@ -88,7 +85,9 @@ class _BusinessReportLoadingDialogState
                   ),
                   child: const CircularProgressIndicator(
                     strokeWidth: 3,
-                    valueColor: AlwaysStoppedAnimation<Color>(AppTheme.primaryColor),
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      AppTheme.primaryColor,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -142,7 +141,9 @@ class _BusinessReportLoadingDialogState
                                 )
                               : Icon(
                                   Icons.radio_button_unchecked_rounded,
-                                  color: isDark ? Colors.white30 : Colors.black26,
+                                  color: isDark
+                                      ? Colors.white30
+                                      : Colors.black26,
                                   size: 18,
                                   key: const ValueKey('undone'),
                                 ),
@@ -154,9 +155,13 @@ class _BusinessReportLoadingDialogState
                             fontSize: 13,
                             fontWeight: isCurrent
                                 ? FontWeight.bold
-                                : (isDone ? FontWeight.w500 : FontWeight.normal),
+                                : (isDone
+                                      ? FontWeight.w500
+                                      : FontWeight.normal),
                             color: isDone
-                                ? (isDark ? Colors.white : AppTheme.lightTextPrimary)
+                                ? (isDark
+                                      ? Colors.white
+                                      : AppTheme.lightTextPrimary)
                                 : (isDark ? Colors.white38 : Colors.black38),
                           ),
                         ),

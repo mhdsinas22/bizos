@@ -226,6 +226,11 @@ class _CurrencySettingsPageState extends State<CurrencySettingsPage> {
                               Row(
                                 children: [
                                   Text(
+                                    selected.primaryFlag,
+                                    style: const TextStyle(fontSize: 15),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
                                     'ACTIVE CURRENCY',
                                     style: TextStyle(
                                       fontSize: 10.5,

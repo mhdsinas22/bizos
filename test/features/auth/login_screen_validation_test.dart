@@ -5,6 +5,7 @@ import 'package:bizos/core/config/auth_config.dart';
 import 'package:bizos/core/widgets/custom_button.dart';
 import 'package:bizos/core/widgets/custom_text_field.dart';
 import 'package:bizos/features/auth/domain/entities/google_registration_info.dart';
+import 'package:bizos/features/auth/presentation/screens/create_account_screen.dart';
 import 'package:bizos/features/auth/presentation/screens/google_registration_screen.dart';
 import 'package:bizos/features/auth/presentation/screens/login_screen.dart';
 import 'package:bizos/features/auth/presentation/bloc/auth_bloc.dart';
@@ -253,6 +254,78 @@ void main() {
             fakeBloc.events.first as CompleteGoogleRegistrationRequested;
         expect(event.name, equals('Arjun Sharma'));
         expect(event.phone, equals('+91 9876543210'));
+      },
+    );
+  });
+
+  group('CreateAccountScreen UI and Validation Tests', () {
+    testWidgets(
+      'Validates empty fields, invalid email, invalid phone, short password, mismatched confirm password, and dispatches RegisterRequested on valid input',
+      (WidgetTester tester) async {
+        final fakeBloc = FakeAuthBloc();
+
+        await tester.pumpWidget(
+          createTestApp(const CreateAccountScreen(), fakeBloc),
+        );
+
+        final submitButton = find.byType(CustomButton);
+
+        // 1. Tap Create Account with empty fields
+        await tester.ensureVisible(submitButton);
+        await tester.pumpAndSettle();
+        await tester.tap(submitButton);
+        await tester.pumpAndSettle();
+
+        expect(find.text('Please enter your full name'), findsOneWidget);
+        expect(find.text('Please enter your email'), findsOneWidget);
+        expect(find.text('Please enter your phone number'), findsOneWidget);
+        expect(find.text('Please create a password'), findsOneWidget);
+        expect(find.text('Please confirm your password'), findsOneWidget);
+        expect(fakeBloc.events.isEmpty, isTrue);
+
+        final textFields = find.byType(TextFormField);
+
+        // 2. Invalid email, invalid phone, short password, and mismatched confirmation
+        await tester.enterText(textFields.at(0), 'Priya Nair');
+        await tester.enterText(textFields.at(1), 'not-an-email');
+        await tester.enterText(textFields.at(2), '12345');
+        await tester.enterText(textFields.at(3), '12345');
+        await tester.enterText(textFields.at(4), 'different');
+
+        await tester.ensureVisible(submitButton);
+        await tester.pumpAndSettle();
+        await tester.tap(submitButton);
+        await tester.pumpAndSettle();
+
+        expect(find.text('Please enter a valid email address'), findsOneWidget);
+        expect(
+          find.text('Phone number must be between 7 and 15 digits'),
+          findsOneWidget,
+        );
+        expect(
+          find.text('Password must be at least 6 characters'),
+          findsOneWidget,
+        );
+        expect(find.text('Passwords do not match'), findsOneWidget);
+        expect(fakeBloc.events.isEmpty, isTrue);
+
+        // 3. Valid inputs dispatch RegisterRequested with phone
+        await tester.enterText(textFields.at(1), 'Priya@Voryn.com');
+        await tester.enterText(textFields.at(2), '+91 9876543210');
+        await tester.enterText(textFields.at(3), 'securePass123');
+        await tester.enterText(textFields.at(4), 'securePass123');
+
+        await tester.ensureVisible(submitButton);
+        await tester.pumpAndSettle();
+        await tester.tap(submitButton);
+        await tester.pumpAndSettle();
+
+        expect(fakeBloc.events.length, equals(1));
+        final event = fakeBloc.events.first as RegisterRequested;
+        expect(event.name, equals('Priya Nair'));
+        expect(event.email, equals('priya@voryn.com'));
+        expect(event.phone, equals('+91 9876543210'));
+        expect(event.password, equals('securePass123'));
       },
     );
   });

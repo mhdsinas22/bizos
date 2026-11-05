@@ -7,11 +7,7 @@ class PendingTasksCard extends StatelessWidget {
   final int pendingTasks;
   final VoidCallback? onTap;
 
-  const PendingTasksCard({
-    super.key,
-    required this.pendingTasks,
-    this.onTap,
-  });
+  const PendingTasksCard({super.key, required this.pendingTasks, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -41,9 +37,7 @@ class PendingTasksCard extends StatelessWidget {
               width: 38,
               height: 38,
               decoration: BoxDecoration(
-                color: AppTheme.warning.withValues(
-                  alpha: isDark ? 0.22 : 0.12,
-                ),
+                color: AppTheme.warning.withValues(alpha: isDark ? 0.22 : 0.12),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: const Icon(

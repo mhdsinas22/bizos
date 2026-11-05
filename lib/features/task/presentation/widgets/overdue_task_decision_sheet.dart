@@ -151,7 +151,10 @@ class OverdueTaskDecisionSheet extends StatelessWidget {
 
               // Option 1: Completed Late
               ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 4,
+                  vertical: 4,
+                ),
                 leading: Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
@@ -184,7 +187,10 @@ class OverdueTaskDecisionSheet extends StatelessWidget {
 
               // Option 2: Not Completed
               ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 4,
+                  vertical: 4,
+                ),
                 leading: Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
@@ -217,7 +223,10 @@ class OverdueTaskDecisionSheet extends StatelessWidget {
 
               // Option 3: View Task
               ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 4,
+                  vertical: 4,
+                ),
                 leading: Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(

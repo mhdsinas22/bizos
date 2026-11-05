@@ -64,7 +64,9 @@ class _IncomeFormSheetState extends State<IncomeFormSheet> {
       _amountController.text = widget.income!.amount.toString();
       _categoryController.text = widget.income!.category;
       _descController.text = widget.income!.description;
-      _paymentMethod = PaymentMethodHelper.sanitize(widget.income!.paymentMethod);
+      _paymentMethod = PaymentMethodHelper.sanitize(
+        widget.income!.paymentMethod,
+      );
       _date = widget.income!.date;
     }
   }
@@ -128,7 +130,9 @@ class _IncomeFormSheetState extends State<IncomeFormSheet> {
             if (mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('Income saved, but receipt upload failed: $uploadError'),
+                  content: Text(
+                    'Income saved, but receipt upload failed: $uploadError',
+                  ),
                   backgroundColor: AppTheme.error,
                 ),
               );
@@ -207,7 +211,9 @@ class _IncomeFormSheetState extends State<IncomeFormSheet> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        isEditing ? 'Edit Income Record' : 'Record Inward Payment',
+                        isEditing
+                            ? 'Edit Income Record'
+                            : 'Record Inward Payment',
                         style: theme.textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
@@ -285,7 +291,10 @@ class _IncomeFormSheetState extends State<IncomeFormSheet> {
                     ),
                     title: const Text(
                       'Transaction Date',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
                     ),
                     subtitle: Text(DateFormat.yMMMd().format(_date)),
                     trailing: TextButton(
@@ -296,7 +305,9 @@ class _IncomeFormSheetState extends State<IncomeFormSheet> {
                           firstDate: DateTime.now().subtract(
                             const Duration(days: 3650),
                           ),
-                          lastDate: DateTime.now().add(const Duration(days: 365)),
+                          lastDate: DateTime.now().add(
+                            const Duration(days: 365),
+                          ),
                         );
                         if (picked != null) {
                           setState(() {
@@ -313,7 +324,8 @@ class _IncomeFormSheetState extends State<IncomeFormSheet> {
                   if (isEditing)
                     BlocBuilder<AttachmentCubit, AttachmentState>(
                       builder: (context, state) {
-                        if (state is AttachmentLoaded && state.attachments.isNotEmpty) {
+                        if (state is AttachmentLoaded &&
+                            state.attachments.isNotEmpty) {
                           return Padding(
                             padding: const EdgeInsets.only(bottom: 16.0),
                             child: AttachmentGrid(

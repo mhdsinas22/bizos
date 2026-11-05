@@ -254,8 +254,8 @@ class PersonalTaskItem extends StatelessWidget {
                                       color: isMissed
                                           ? const Color(0xFFEF4444)
                                           : (isDark
-                                              ? Colors.white54
-                                              : Colors.black45),
+                                                ? Colors.white54
+                                                : Colors.black45),
                                     ),
                                   ),
                                 ),
@@ -269,8 +269,8 @@ class PersonalTaskItem extends StatelessWidget {
                                     color: isMissed
                                         ? const Color(0xFFEF4444)
                                         : (isDark
-                                            ? Colors.white54
-                                            : Colors.black45),
+                                              ? Colors.white54
+                                              : Colors.black45),
                                   ),
                                 ),
                               ],

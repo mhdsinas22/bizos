@@ -13,6 +13,11 @@ import 'package:bizos/features/business/presentation/screen/business_reports_scr
 import 'package:bizos/features/money_management/presentation/bloc/money_management_state.dart';
 import 'package:bizos/features/money_management/presentation/bloc/business_money_management_bloc.dart';
 import 'package:bizos/core/utils/currency_formatter.dart';
+import 'package:bizos/features/reports/presentation/widgets/reports_locked_view.dart';
+import 'package:bizos/features/subscription/domain/enities/subscription_access.dart';
+import 'package:bizos/features/subscription/presentation/bloc/subscription_bloc.dart';
+import 'package:bizos/features/subscription/presentation/pages/compare_features_page.dart';
+import 'package:bizos/features/subscription/presentation/pages/subscription_page.dart';
 
 class OverviewTab extends StatelessWidget {
   final BusinessModel business;
@@ -28,6 +33,24 @@ class OverviewTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final subscription = context.watch<SubscriptionBloc>().state.subscription;
+    if (!SubscriptionAccess.canAccessBusinessOverview(subscription)) {
+      return ReportsLockedView(
+        onUpgradePressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const SubscriptionPage()),
+          );
+        },
+        onComparePressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const CompareFeaturesPage()),
+          );
+        },
+      );
+    }
+
     final theme = Theme.of(context);
     final dashboardRepo = context.read<DashboardRepository>();
 
@@ -200,9 +223,7 @@ class OverviewTab extends StatelessWidget {
                               Center(
                                 child: Text(
                                   user.hasPermission('view_accounts')
-                                      ? CurrencyFormatter.format(
-                                          profit,
-                                        )
+                                      ? CurrencyFormatter.format(profit)
                                       : '••••',
                                   style: theme.textTheme.headlineMedium
                                       ?.copyWith(
@@ -234,7 +255,10 @@ class OverviewTab extends StatelessWidget {
                   ),
                   const SizedBox(height: 20),
 
-                  BlocBuilder<BusinessMoneyManagementBloc, MoneyManagementState>(
+                  BlocBuilder<
+                    BusinessMoneyManagementBloc,
+                    MoneyManagementState
+                  >(
                     builder: (context, mmState) {
                       double pendingPay = 0.0;
                       double pendingReceive = 0.0;
@@ -248,7 +272,10 @@ class OverviewTab extends StatelessWidget {
                           Expanded(
                             child: GlassCard(
                               color: AppTheme.error.withValues(alpha: 0.06),
-                              border: BorderSide(color: AppTheme.error.withValues(alpha: 0.18), width: 1.5),
+                              border: BorderSide(
+                                color: AppTheme.error.withValues(alpha: 0.18),
+                                width: 1.5,
+                              ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
@@ -264,11 +291,12 @@ class OverviewTab extends StatelessWidget {
                                   Center(
                                     child: Text(
                                       CurrencyFormatter.format(pendingPay),
-                                      style: theme.textTheme.headlineMedium?.copyWith(
-                                        color: AppTheme.error,
-                                        fontWeight: FontWeight.w800,
-                                        fontSize: 18,
-                                      ),
+                                      style: theme.textTheme.headlineMedium
+                                          ?.copyWith(
+                                            color: AppTheme.error,
+                                            fontWeight: FontWeight.w800,
+                                            fontSize: 18,
+                                          ),
                                     ),
                                   ),
                                 ],
@@ -279,7 +307,10 @@ class OverviewTab extends StatelessWidget {
                           Expanded(
                             child: GlassCard(
                               color: AppTheme.success.withValues(alpha: 0.06),
-                              border: BorderSide(color: AppTheme.success.withValues(alpha: 0.18), width: 1.5),
+                              border: BorderSide(
+                                color: AppTheme.success.withValues(alpha: 0.18),
+                                width: 1.5,
+                              ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
@@ -295,11 +326,12 @@ class OverviewTab extends StatelessWidget {
                                   Center(
                                     child: Text(
                                       CurrencyFormatter.format(pendingReceive),
-                                      style: theme.textTheme.headlineMedium?.copyWith(
-                                        color: AppTheme.success,
-                                        fontWeight: FontWeight.w800,
-                                        fontSize: 18,
-                                      ),
+                                      style: theme.textTheme.headlineMedium
+                                          ?.copyWith(
+                                            color: AppTheme.success,
+                                            fontWeight: FontWeight.w800,
+                                            fontSize: 18,
+                                          ),
                                     ),
                                   ),
                                 ],
@@ -314,24 +346,49 @@ class OverviewTab extends StatelessWidget {
                     const SizedBox(height: 20),
                     GlassCard(
                       onTap: () {
+                        final subscription = context
+                            .read<SubscriptionBloc>()
+                            .state
+                            .subscription;
+                        if (!SubscriptionAccess.canAccessReports(
+                          subscription,
+                        )) {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const SubscriptionPage(),
+                            ),
+                          );
+                          return;
+                        }
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (_) => BusinessReportsScreen(business: business),
+                            builder: (_) =>
+                                BusinessReportsScreen(business: business),
                           ),
                         );
                       },
                       color: AppTheme.primaryColor.withValues(alpha: 0.08),
-                      border: BorderSide(color: AppTheme.primaryColor.withValues(alpha: 0.25), width: 1.5),
+                      border: BorderSide(
+                        color: AppTheme.primaryColor.withValues(alpha: 0.25),
+                        width: 1.5,
+                      ),
                       child: Row(
                         children: [
                           Container(
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: AppTheme.primaryColor.withValues(alpha: 0.15),
+                              color: AppTheme.primaryColor.withValues(
+                                alpha: 0.15,
+                              ),
                               borderRadius: BorderRadius.circular(12),
                             ),
-                            child: const Icon(Icons.analytics_rounded, color: AppTheme.primaryColor, size: 28),
+                            child: const Icon(
+                              Icons.analytics_rounded,
+                              color: AppTheme.primaryColor,
+                              size: 28,
+                            ),
                           ),
                           const SizedBox(width: 14),
                           Expanded(
@@ -349,7 +406,10 @@ class OverviewTab extends StatelessWidget {
                                     ),
                                     const SizedBox(width: 8),
                                     Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 6,
+                                        vertical: 2,
+                                      ),
                                       decoration: BoxDecoration(
                                         color: AppTheme.primaryColor,
                                         borderRadius: BorderRadius.circular(4),
@@ -373,7 +433,11 @@ class OverviewTab extends StatelessWidget {
                               ],
                             ),
                           ),
-                          const Icon(Icons.arrow_forward_ios_rounded, size: 16, color: AppTheme.primaryColor),
+                          const Icon(
+                            Icons.arrow_forward_ios_rounded,
+                            size: 16,
+                            color: AppTheme.primaryColor,
+                          ),
                         ],
                       ),
                     ),

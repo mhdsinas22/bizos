@@ -1,3 +1,4 @@
+import 'package:bizos/core/utils/currency_formatter.dart';
 import 'package:flutter/material.dart';
 import 'package:bizos/core/utils/app_logger.dart';
 import 'package:bizos/features/invoice_settings/domain/entities/invoice_settings_entity.dart';
@@ -22,6 +23,10 @@ class InvoiceLivePreviewWidget extends StatelessWidget {
       }
     } catch (_) {}
     return const Color(0xFF2563EB);
+  }
+
+  static String _formatMoney(num amount) {
+    return CurrencyFormatter.format(amount);
   }
 
   @override
@@ -125,16 +130,16 @@ class InvoiceLivePreviewWidget extends StatelessWidget {
                 _buildItemRow(
                   'Professional Service / Product A',
                   '2',
-                  '₹4,000.00',
-                  '₹8,000.00',
+                  _formatMoney(4000),
+                  _formatMoney(8000),
                   isDark,
                 ),
                 const SizedBox(height: 4),
                 _buildItemRow(
                   'Consultation & Setup Fee B',
                   '1',
-                  '₹2,000.00',
-                  '₹2,000.00',
+                  _formatMoney(2000),
+                  _formatMoney(2000),
                   isDark,
                 ),
                 const Divider(height: 20),
@@ -822,15 +827,11 @@ class InvoiceLivePreviewWidget extends StatelessWidget {
           ),
           child: Column(
             children: [
-              _buildSummaryRow(
-                'Subtotal:',
-                '₹${totalAmount.toStringAsFixed(2)}',
-                isDark,
-              ),
+              _buildSummaryRow('Subtotal:', _formatMoney(totalAmount), isDark),
               if (settings.showTax)
                 _buildSummaryRow(
                   'Tax (18% GST):',
-                  '₹${taxAmount.toStringAsFixed(2)}',
+                  _formatMoney(taxAmount),
                   isDark,
                 ),
               const Divider(height: 12),
@@ -842,7 +843,7 @@ class InvoiceLivePreviewWidget extends StatelessWidget {
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                   ),
                   Text(
-                    '₹${grandTotal.toStringAsFixed(2)}',
+                    _formatMoney(grandTotal),
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 15,

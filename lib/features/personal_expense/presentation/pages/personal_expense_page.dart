@@ -15,6 +15,8 @@ import 'package:bizos/features/personal_expense/presentation/widgets/analytics/e
 import 'package:bizos/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:bizos/features/money_management/presentation/bloc/money_management_state.dart';
 import 'package:bizos/features/money_management/presentation/bloc/personal_money_management_bloc.dart';
+import 'package:bizos/features/subscription/presentation/bloc/subscription_bloc.dart';
+import 'package:bizos/features/subscription/presentation/pages/subscription_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -113,6 +115,8 @@ class _PersonalExpensePageState extends State<PersonalExpensePage> {
   Widget build(BuildContext context) {
     context.watch<CurrencyBloc>();
     final theme = Theme.of(context);
+    final subscription = context.read<SubscriptionBloc>().state.subscription;
+    final isPremium = subscription?.hasPremiumAccess ?? false;
 
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
@@ -351,21 +355,51 @@ class _PersonalExpensePageState extends State<PersonalExpensePage> {
                     padding: const EdgeInsets.symmetric(horizontal: 16.0),
                     sliver: SliverToBoxAdapter(
                       child: OutlinedButton.icon(
-                        onPressed: () => _openExportPdfModal(context),
+                        onPressed: () {
+                          if (isPremium) {
+                            _openExportPdfModal(context);
+                          } else {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const SubscriptionPage(),
+                              ),
+                            );
+                          }
+                        },
                         icon: const Icon(
                           Icons.picture_as_pdf,
                           color: AppTheme.primaryColor,
                           size: 20,
                         ),
-                        label: const Text(
-                          'Export Personal Expense PDF Report',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: AppTheme.primaryColor,
-                          ),
+                        label: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Flexible(
+                              child: Text(
+                                'Export Personal Expense PDF Report',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: AppTheme.primaryColor,
+                                ),
+                              ),
+                            ),
+                            if (!isPremium) ...[
+                              const SizedBox(width: 8),
+                              const Icon(
+                                Icons.lock_outline_rounded,
+                                size: 17,
+                                color: AppTheme.error,
+                              ),
+                              const SizedBox(width: 4),
+                            ],
+                          ],
                         ),
                         style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 12,
+                            horizontal: 14,
+                          ),
                           side: BorderSide(
                             color: AppTheme.primaryColor.withValues(alpha: 0.5),
                           ),
@@ -376,7 +410,6 @@ class _PersonalExpensePageState extends State<PersonalExpensePage> {
                       ),
                     ),
                   ),
-
                   const SliverToBoxAdapter(child: SizedBox(height: 12)),
 
                   // Filter Chips

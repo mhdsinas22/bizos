@@ -211,9 +211,7 @@ class PerformanceMetricCard extends StatelessWidget {
               right: 0,
               bottom: 0,
               height: 52,
-              child: CustomPaint(
-                painter: CardWavePainter(color: themeColor),
-              ),
+              child: CustomPaint(painter: CardWavePainter(color: themeColor)),
             ),
 
             // Card content
@@ -236,11 +234,7 @@ class PerformanceMetricCard extends StatelessWidget {
                           ),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: Icon(
-                          icon,
-                          color: themeColor,
-                          size: 16,
-                        ),
+                        child: Icon(icon, color: themeColor, size: 16),
                       ),
                       Container(
                         width: 22,

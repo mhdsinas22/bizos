@@ -13,6 +13,22 @@ class LoginRequested extends AuthEvent {
   String get userId => email;
 }
 
+class RegisterRequested extends AuthEvent {
+  final String name;
+  final String email;
+  final String phone;
+  final String password;
+
+  RegisterRequested({
+    required String name,
+    required String email,
+    required String phone,
+    required this.password,
+  }) : name = name.trim(),
+       email = email.trim().toLowerCase(),
+       phone = phone.trim();
+}
+
 class LogoutRequested extends AuthEvent {}
 
 class CheckAuthStatus extends AuthEvent {}

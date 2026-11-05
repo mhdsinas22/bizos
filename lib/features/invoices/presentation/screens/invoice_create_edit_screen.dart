@@ -1086,16 +1086,16 @@ class _InvoiceCreateEditScreenState extends State<InvoiceCreateEditScreen> {
                           Icons.keyboard_arrow_down_rounded,
                           size: 18,
                         ),
-                        items: const [
+                        items: [
                           DropdownMenuItem(
                             value: 'flat',
                             child: Text(
-                              'Flat (₹)',
-                              style: TextStyle(fontSize: 13),
+                              'Flat (${CurrencyFormatter.currencySymbol})',
+                              style: const TextStyle(fontSize: 13),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                          DropdownMenuItem(
+                          const DropdownMenuItem(
                             value: 'percentage',
                             child: Text(
                               'Percent (%)',
@@ -1163,9 +1163,19 @@ class _InvoiceCreateEditScreenState extends State<InvoiceCreateEditScreen> {
                     decimal: true,
                   ),
                   decoration: InputDecoration(
-                    labelText: 'Initial Payment (₹)',
+                    labelText:
+                        'Initial Payment (${CurrencyFormatter.currencySymbol})',
                     hintText: '0',
-                    prefixIcon: const Icon(Icons.payments_outlined),
+                    prefixIcon: Center(
+                      widthFactor: 1.0,
+                      child: Text(
+                        CurrencyFormatter.currencySymbol,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),

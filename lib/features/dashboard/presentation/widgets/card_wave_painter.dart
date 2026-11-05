@@ -18,14 +18,14 @@ class CardWavePainter extends CustomPainter {
     final fillPath = Path();
     fillPath.moveTo(0, h * 0.72);
     fillPath.cubicTo(
-      w * 0.28, h * 0.90,
-      w * 0.48, h * 0.68,
-      w * 0.74, h * 0.52,
+      w * 0.28,
+      h * 0.90,
+      w * 0.48,
+      h * 0.68,
+      w * 0.74,
+      h * 0.52,
     );
-    fillPath.quadraticBezierTo(
-      w * 0.88, h * 0.44,
-      w, h * 0.50,
-    );
+    fillPath.quadraticBezierTo(w * 0.88, h * 0.44, w, h * 0.50);
     fillPath.lineTo(w, h);
     fillPath.lineTo(0, h);
     fillPath.close();
@@ -34,10 +34,7 @@ class CardWavePainter extends CustomPainter {
       ..shader = LinearGradient(
         begin: Alignment.bottomCenter,
         end: Alignment.topCenter,
-        colors: [
-          color.withValues(alpha: 0.22),
-          color.withValues(alpha: 0.0),
-        ],
+        colors: [color.withValues(alpha: 0.22), color.withValues(alpha: 0.0)],
       ).createShader(Rect.fromLTWH(0, h * 0.4, w, h * 0.6))
       ..style = PaintingStyle.fill;
 
@@ -47,14 +44,14 @@ class CardWavePainter extends CustomPainter {
     final crestPath = Path();
     crestPath.moveTo(0, h * 0.72);
     crestPath.cubicTo(
-      w * 0.28, h * 0.90,
-      w * 0.48, h * 0.68,
-      w * 0.74, h * 0.52,
+      w * 0.28,
+      h * 0.90,
+      w * 0.48,
+      h * 0.68,
+      w * 0.74,
+      h * 0.52,
     );
-    crestPath.quadraticBezierTo(
-      w * 0.88, h * 0.44,
-      w, h * 0.50,
-    );
+    crestPath.quadraticBezierTo(w * 0.88, h * 0.44, w, h * 0.50);
 
     final strokePaint = Paint()
       ..color = color.withValues(alpha: 0.38)

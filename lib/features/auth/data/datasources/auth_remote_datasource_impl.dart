@@ -67,6 +67,225 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
+  Future<UserModel> registerWithEmailAndPassword({
+    required String name,
+    required String email,
+    required String phone,
+    required String password,
+  }) async {
+    final trimmedName = name.trim();
+    final normalizedEmail = email.trim().toLowerCase();
+    final trimmedPhone = phone.trim();
+
+    if (trimmedName.isEmpty) {
+      throw AppAuthException('Please enter your full name.');
+    }
+    if (normalizedEmail.isEmpty) {
+      throw AppAuthException('Please enter your email.');
+    }
+    final emailRegex = RegExp(
+      r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
+    );
+    if (!emailRegex.hasMatch(normalizedEmail)) {
+      throw AppAuthException('Please enter a valid email address.');
+    }
+    if (trimmedPhone.isEmpty) {
+      throw AppAuthException('Please enter your phone number.');
+    }
+    final phoneFormatRegex = RegExp(r'^\+?[\d\s\-()]+$');
+    final phoneDigitsOnly = trimmedPhone.replaceAll(RegExp(r'\D'), '');
+    if (!phoneFormatRegex.hasMatch(trimmedPhone) ||
+        phoneDigitsOnly.length < 7 ||
+        phoneDigitsOnly.length > 15) {
+      throw AppAuthException('Phone number must be between 7 and 15 digits.');
+    }
+    if (password.length < 6) {
+      throw WeakPasswordException('Password must be at least 6 characters.');
+    }
+
+    Session? session;
+    User? authUser;
+
+    // Safe retry handling: if the previous registration attempt succeeded in
+    // Supabase Auth for this exact email (so an active session already exists)
+    // but profile creation failed transiently, reuse the authenticated session
+    // instead of attempting to create a duplicate Auth user.
+    final activeSession = supabase.auth.currentSession;
+    final activeUser = supabase.auth.currentUser;
+    if (activeSession != null &&
+        !activeSession.isExpired &&
+        activeUser != null &&
+        activeUser.id.isNotEmpty &&
+        activeSession.user.id == activeUser.id &&
+        activeUser.email?.trim().toLowerCase() == normalizedEmail) {
+      session = activeSession;
+      authUser = activeUser;
+    } else {
+      try {
+        final authResponse = await supabase.auth
+            .signUp(
+              email: normalizedEmail,
+              password: password,
+              data: {
+                'full_name': trimmedName,
+                'name': trimmedName,
+                'phone': trimmedPhone,
+              },
+            )
+            .timeout(
+              const Duration(seconds: 15),
+              onTimeout: () {
+                throw ServerException(
+                  'Server is taking too long to respond. Please try again.',
+                );
+              },
+            );
+
+        authUser = authResponse.user ?? supabase.auth.currentUser;
+        session = authResponse.session ?? supabase.auth.currentSession;
+      } on AuthException catch (e) {
+        AppLogger.error('Supabase signUp AuthException: ${e.message}');
+        final msg = e.message.toLowerCase();
+        final code = (e.code ?? '').toLowerCase();
+        if (code == 'user_already_exists' ||
+            code == 'email_exists' ||
+            msg.contains('already registered') ||
+            msg.contains('already exists') ||
+            msg.contains('user already registered')) {
+          throw EmailAlreadyInUseException();
+        }
+        if (code == 'weak_password' ||
+            msg.contains('password should be') ||
+            msg.contains('weak password') ||
+            (msg.contains('password') && msg.contains('character'))) {
+          throw WeakPasswordException();
+        }
+        if (code == 'validation_failed' ||
+            (msg.contains('invalid') && msg.contains('email'))) {
+          throw AppAuthException('Please enter a valid email address.');
+        }
+        throw AppAuthException(
+          e.message.isNotEmpty
+              ? e.message
+              : 'Unable to create your account. Please try again.',
+        );
+      } on AppAuthException {
+        rethrow;
+      } catch (e) {
+        AppLogger.error('Supabase signUp error: $e');
+        final errorStr = e.toString().toLowerCase();
+        if (errorStr.contains('socketexception') ||
+            errorStr.contains('clientexception') ||
+            errorStr.contains('failed host lookup') ||
+            errorStr.contains('network') ||
+            errorStr.contains('connection')) {
+          throw NetworkException();
+        } else if (errorStr.contains('timeout')) {
+          throw ServerException(
+            'Server is taking too long to respond. Please try again.',
+          );
+        }
+        throw ServerException(
+          'Unable to create your account. Please try again.',
+        );
+      }
+    }
+
+    if (authUser == null || authUser.id.isEmpty) {
+      throw ServerException('Unable to create your account. Please try again.');
+    }
+
+    // When email enumeration protection is active on Supabase and the email
+    // is already registered, signUp returns an obfuscated user with empty identities.
+    if (authUser.identities != null && authUser.identities!.isEmpty) {
+      throw EmailAlreadyInUseException();
+    }
+
+    // Verify a valid authenticated session exists before treating the user as
+    // authenticated or attempting RLS-protected profile creation.
+    if (session == null || session.user.id != authUser.id) {
+      throw EmailConfirmationRequiredException();
+    }
+
+    final verifiedAuthUserId = session.user.id;
+
+    try {
+      // Check if a profile already exists for this authenticated UUID (safe retry)
+      final existingProfile = await getUserProfileByAuthId(verifiedAuthUserId);
+      if (existingProfile != null) {
+        final status = existingProfile['status']?.toString().toLowerCase();
+        final isActive = existingProfile['is_active'];
+        if (status == 'inactive' || isActive == false) {
+          await signOut();
+          throw AccountInactiveException();
+        }
+        return UserModel.fromJson(existingProfile);
+      }
+
+      final response = await supabase
+          .from('users')
+          .insert({
+            'name': trimmedName,
+            'email': normalizedEmail,
+            'phone': trimmedPhone,
+            'auth_user_id': verifiedAuthUserId,
+            'role': 'owner',
+            'currency_code': 'INR',
+          })
+          .select()
+          .single()
+          .timeout(
+            const Duration(seconds: 15),
+            onTimeout: () {
+              throw ServerException(
+                'Server is taking too long to respond. Please try again.',
+              );
+            },
+          );
+
+      final profile = Map<String, dynamic>.from(response);
+      await _attachStaffPermissions(profile);
+      return UserModel.fromJson(profile);
+    } on PostgrestException catch (e) {
+      AppLogger.error(
+        'PostgrestException in registerWithEmailAndPassword (${e.code}): ${e.message}',
+      );
+      if (e.code == '23505') {
+        final existing = await getUserProfileByAuthId(verifiedAuthUserId);
+        if (existing != null) {
+          return UserModel.fromJson(existing);
+        }
+        throw EmailAlreadyInUseException();
+      }
+      if (e.code == '42501') {
+        throw AppAuthException(
+          'Permission denied while creating your profile. Please try again.',
+        );
+      }
+      throw ServerException('Unable to create your account. Please try again.');
+    } on AppAuthException {
+      rethrow;
+    } catch (e) {
+      AppLogger.error(
+        'Error in registerWithEmailAndPassword profile creation: $e',
+      );
+      final errorStr = e.toString().toLowerCase();
+      if (errorStr.contains('socketexception') ||
+          errorStr.contains('clientexception') ||
+          errorStr.contains('failed host lookup') ||
+          errorStr.contains('network') ||
+          errorStr.contains('connection')) {
+        throw NetworkException();
+      } else if (errorStr.contains('timeout')) {
+        throw ServerException(
+          'Server is taking too long to respond. Please try again.',
+        );
+      }
+      throw ServerException('Unable to create your account. Please try again.');
+    }
+  }
+
+  @override
   Future<Map<String, dynamic>?> getUserProfileByAuthId(
     String authUserId,
   ) async {

@@ -42,7 +42,7 @@ class _TimelineBottomSheetWidgetState extends State<TimelineBottomSheetWidget> {
     );
     final text =
         'Event: $typeTitle\n'
-        'Amount: ₹${widget.historyItem.amount.toStringAsFixed(2)}\n'
+        'Amount: ${CurrencyFormatter.format(widget.historyItem.amount)}\n'
         'Method: ${widget.historyItem.paymentMethod ?? 'N/A'}\n'
         'Date: ${DateFormat('dd MMM yyyy, hh:mm a').format(widget.historyItem.createdAt.toLocal())}\n'
         'Description: $eventDesc';
@@ -75,7 +75,9 @@ class _TimelineBottomSheetWidgetState extends State<TimelineBottomSheetWidget> {
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
-                    decoration: const InputDecoration(labelText: 'Amount (₹)'),
+                    decoration: InputDecoration(
+                      labelText: 'Amount (${CurrencyFormatter.currencySymbol})',
+                    ),
                   ),
                 const SizedBox(height: 12),
                 TextField(

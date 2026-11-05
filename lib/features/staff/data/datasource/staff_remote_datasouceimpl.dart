@@ -29,7 +29,8 @@ class StaffRemoteDatasourceImpl implements StaffRemoteDatasource {
         }
       }
 
-      final msg = details['message'] ??
+      final msg =
+          details['message'] ??
           details['msg'] ??
           details['details'] ??
           details['error_description'];

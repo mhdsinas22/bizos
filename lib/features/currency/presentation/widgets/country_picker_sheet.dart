@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bizos/core/theme/app_theme.dart';
+import 'package:bizos/core/utils/currency_formatter.dart';
 import 'package:bizos/features/currency/domain/entities/country_entity.dart';
 import 'package:bizos/features/currency/presentation/bloc/currency_bloc.dart';
 import 'package:bizos/features/currency/presentation/bloc/currency_event.dart';
@@ -108,9 +109,12 @@ class _CountryPickerSheetState extends State<CountryPickerSheet> {
               ),
               const SizedBox(height: 12),
               ...country.currencyCodes.map((code) {
+                final flag = CurrencyFormatter.getCurrencyFlag(code);
+                final symbol = CurrencyFormatter.getCurrencySymbol(code);
                 return ListTile(
+                  leading: Text(flag, style: const TextStyle(fontSize: 22)),
                   title: Text(
-                    code,
+                    '$code ($symbol)',
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                   trailing: const Icon(
@@ -276,7 +280,12 @@ class _CountryPickerSheetState extends State<CountryPickerSheet> {
                       itemBuilder: (context, index) {
                         final country = countries[index];
                         final currenciesText = country.currencyCodes.isNotEmpty
-                            ? country.currencyCodes.join(', ')
+                            ? country.currencyCodes
+                                  .map(
+                                    (c) =>
+                                        '$c (${CurrencyFormatter.getCurrencySymbol(c)})',
+                                  )
+                                  .join(', ')
                             : 'No fiat currency';
 
                         return ListTile(

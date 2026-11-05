@@ -30,7 +30,8 @@ class BusinessModulePageWrapper extends StatelessWidget {
         ),
         title: Text(
           title,
-          style: theme.appBarTheme.titleTextStyle ??
+          style:
+              theme.appBarTheme.titleTextStyle ??
               TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w700,

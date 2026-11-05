@@ -22,6 +22,14 @@ class _MockAuthRepo implements AuthRepository {
   Future<UserModel> login(String email, String password) async => user;
 
   @override
+  Future<UserModel> register({
+    required String name,
+    required String email,
+    required String phone,
+    required String password,
+  }) async => user.copyWith(name: name, email: email, phone: phone);
+
+  @override
   Future<void> logout() async {}
 
   @override
@@ -98,6 +106,47 @@ void main() {
       expect(eur!.countryCodes.length, greaterThan(20));
       expect(eur.countryNames, contains('France'));
       expect(eur.countryNames, contains('Germany'));
+    });
+
+    test('Resolves correct official flags and sovereign primary countries', () {
+      final inr = localDataSource.getCurrencyByCode('INR');
+      expect(inr!.primaryFlag, '🇮🇳');
+      expect(inr.countryNames.first, 'India');
+
+      final usd = localDataSource.getCurrencyByCode('USD');
+      expect(usd!.primaryFlag, '🇺🇸');
+      expect(usd.countryNames.first, 'United States');
+
+      final eur = localDataSource.getCurrencyByCode('EUR');
+      expect(eur!.primaryFlag, '🇪🇺');
+
+      final gbp = localDataSource.getCurrencyByCode('GBP');
+      expect(gbp!.primaryFlag, '🇬🇧');
+      expect(gbp.countryNames.first, 'United Kingdom');
+
+      final aed = localDataSource.getCurrencyByCode('AED');
+      expect(aed!.primaryFlag, '🇦🇪');
+      expect(aed.symbol, 'د.إ');
+
+      final sar = localDataSource.getCurrencyByCode('SAR');
+      expect(sar!.primaryFlag, '🇸🇦');
+      expect(sar.symbol, 'ر.س');
+
+      final cad = localDataSource.getCurrencyByCode('CAD');
+      expect(cad!.primaryFlag, '🇨🇦');
+
+      final aud = localDataSource.getCurrencyByCode('AUD');
+      expect(aud!.primaryFlag, '🇦🇺');
+
+      final sgd = localDataSource.getCurrencyByCode('SGD');
+      expect(sgd!.primaryFlag, '🇸🇬');
+
+      final chf = localDataSource.getCurrencyByCode('CHF');
+      expect(chf!.primaryFlag, '🇨🇭');
+
+      final jpy = localDataSource.getCurrencyByCode('JPY');
+      expect(jpy!.primaryFlag, '🇯🇵');
+      expect(jpy.symbol, '¥');
     });
 
     test('Search by currency name, ISO code, symbol, and country name', () {
@@ -188,6 +237,32 @@ void main() {
       CurrencyFormatter.setCurrencyCode('INR');
       final formatted = CurrencyFormatter.format(100.5678, decimalDigits: 0);
       expect(formatted, isNot(contains('.')));
+    });
+
+    test('CurrencyFormatter currencyFlag reflects active currency', () {
+      CurrencyFormatter.setCurrencyCode('INR');
+      expect(CurrencyFormatter.currencyFlag, '🇮🇳');
+      expect(CurrencyFormatter.currencySymbol, '₹');
+
+      CurrencyFormatter.setCurrencyCode('USD');
+      expect(CurrencyFormatter.currencyFlag, '🇺🇸');
+      expect(CurrencyFormatter.currencySymbol, '\$');
+
+      CurrencyFormatter.setCurrencyCode('EUR');
+      expect(CurrencyFormatter.currencyFlag, '🇪🇺');
+      expect(CurrencyFormatter.currencySymbol, '€');
+
+      CurrencyFormatter.setCurrencyCode('AED');
+      expect(CurrencyFormatter.currencyFlag, '🇦🇪');
+      expect(CurrencyFormatter.currencySymbol, 'د.إ');
+    });
+
+    test('Formats amount with flag using formatWithFlag', () {
+      CurrencyFormatter.setCurrencyCode('USD');
+      final formatted = CurrencyFormatter.formatWithFlag(100);
+      expect(formatted, contains('🇺🇸'));
+      expect(formatted, contains('\$'));
+      expect(formatted, contains('100.00'));
     });
   });
 

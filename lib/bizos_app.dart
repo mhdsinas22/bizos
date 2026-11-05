@@ -54,6 +54,8 @@ import 'package:bizos/features/staff/data/datasource/staff_remote_datasouceimpl.
 import 'package:bizos/features/dashboard/data/datasource/dashboard_remote_datasoucre_impl.dart';
 import 'package:bizos/features/business/domain/repo/business_repository.dart';
 import 'package:bizos/features/business/data/repositories/business_repository_impl.dart';
+import 'package:bizos/features/subscription/presentation/bloc/subscription_bloc.dart';
+import 'package:bizos/features/subscription/presentation/bloc/subscription_event.dart';
 import 'package:bizos/features/task/data/datasource/task_remote_datasource_impl.dart';
 import 'package:bizos/features/task/presentation/bloc/task_bloc.dart';
 import 'package:bizos/features/task/domain/repositories/task_repository.dart';
@@ -74,7 +76,7 @@ import 'package:bizos/features/reports/data/datasource/report_remote_datasourcei
 import 'package:bizos/features/reports/domain/repo/report_repository.dart';
 import 'package:bizos/features/reports/data/repo/report_repository_impl.dart';
 import 'package:bizos/features/auth/presentation/bloc/auth_bloc.dart';
-import 'package:bizos/features/business/bloc/business_bloc.dart';
+import 'package:bizos/features/business/presentation/bloc/business_bloc.dart';
 import 'package:bizos/features/staff/presentation/bloc/staff_bloc.dart';
 import 'package:bizos/features/personal_expense/data/datasource/personal_expense_remote_datasource.dart';
 import 'package:bizos/features/personal_expense/domain/repository/personal_expense_repository.dart';
@@ -446,6 +448,10 @@ class BizosApp extends StatelessWidget {
             ),
           ),
           BlocProvider(create: (context) => getIt<ShortcutBloc>()),
+          BlocProvider(
+            create: (context) =>
+                getIt<SubscriptionBloc>()..add(LoadSubscriptionEvent()),
+          ),
         ],
         child: BlocBuilder<ThemeBloc, ThemeState>(
           builder: (context, themeState) {

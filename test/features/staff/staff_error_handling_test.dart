@@ -59,7 +59,7 @@ void main() {
 
     test('extracts nested error message from Map', () {
       final data = {
-        'error': {'message': 'Email address is invalid.'}
+        'error': {'message': 'Email address is invalid.'},
       };
       expect(
         StaffRemoteDatasourceImpl.extractErrorMessage(data),
@@ -160,10 +160,7 @@ void main() {
         staffBloc.add(FetchStaffEvent('owner-1'));
         await expectLater(
           staffBloc.stream,
-          emitsInOrder([
-            isA<StaffLoading>(),
-            isA<StaffLoaded>(),
-          ]),
+          emitsInOrder([isA<StaffLoading>(), isA<StaffLoaded>()]),
         );
 
         // Now create staff fails - should emit StaffError then restore StaffLoaded

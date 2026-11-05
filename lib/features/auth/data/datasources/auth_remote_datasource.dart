@@ -12,6 +12,14 @@ abstract class AuthRemoteDataSource {
     required String password,
   });
 
+  // Supabase Auth email/password registration + public.users profile creation
+  Future<UserModel> registerWithEmailAndPassword({
+    required String name,
+    required String email,
+    required String phone,
+    required String password,
+  });
+
   // User profile resolution via auth_user_id
   Future<Map<String, dynamic>?> getUserProfileByAuthId(String authUserId);
 

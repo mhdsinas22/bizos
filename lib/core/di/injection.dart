@@ -2,6 +2,7 @@ import 'package:bizos/features/auth/presentation/di/auth_injection.dart';
 import 'package:bizos/features/currency/presentation/di/currency_injection.dart';
 import 'package:bizos/features/notifications/presentation/di/notification_injection.dart';
 import 'package:bizos/features/shortcut/presentation/di/shortcut_injection.dart';
+import 'package:bizos/features/subscription/presentation/di/subscription_injection.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
@@ -23,4 +24,5 @@ Future<void> setupDependencies() async {
   registerAuthDependencies(getIt);
   registerNotificationDependinces(getIt);
   registerCurrencyDependencies(getIt);
+  registerSubscriptionDependencies(getIt);
 }

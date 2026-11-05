@@ -30,6 +30,9 @@ import 'package:bizos/features/money_management/presentation/bloc/money_manageme
 import 'package:bizos/features/money_management/presentation/pages/money_management_dashboard.dart';
 import 'package:bizos/features/products_services/presentation/bloc/product_service_bloc.dart';
 import 'package:bizos/features/products_services/presentation/screens/product_service_list_screen.dart';
+import 'package:bizos/features/subscription/domain/enities/subscription_access.dart';
+import 'package:bizos/features/subscription/presentation/bloc/subscription_bloc.dart';
+import 'package:bizos/features/subscription/presentation/pages/subscription_page.dart';
 import 'package:bizos/features/task/presentation/bloc/business_task_bloc.dart';
 import 'package:bizos/features/task/presentation/bloc/business_task_event.dart';
 import 'package:bizos/features/task/presentation/bloc/business_task_state.dart';
@@ -119,6 +122,15 @@ class _BusinessDetailScreenState extends State<BusinessDetailScreen> {
     final canEditBusiness =
         user.isOwner ||
         user.hasPermission('edit_business', businessId: widget.business.id);
+
+    final subscription = context.watch<SubscriptionBloc>().state.subscription;
+    final canAccessStaff = SubscriptionAccess.canAccessStaffManagement(
+      subscription,
+    );
+    final canAccessOverview = SubscriptionAccess.canAccessBusinessOverview(
+      subscription,
+    );
+    final canAccessReports = SubscriptionAccess.canAccessReports(subscription);
 
     // Watch states for real-time counts and metrics
     final financeState = context.watch<FinanceBloc>().state;
@@ -281,10 +293,11 @@ class _BusinessDetailScreenState extends State<BusinessDetailScreen> {
         accentColor: const Color(0xFF8B5CF6),
         title: 'P&L Reports',
         description: 'View profit & loss reports and analytics',
-        isEnabled: hasFinanceAccess,
-        onTap: () => _navigateTo(
-          ProfitAndLossTab(businessId: widget.business.id, user: user),
-        ),
+        onTap: () {
+          _navigateTo(
+            ProfitAndLossTab(businessId: widget.business.id, user: user),
+          );
+        },
       ),
 
       // 8. Staff Management
@@ -294,8 +307,17 @@ class _BusinessDetailScreenState extends State<BusinessDetailScreen> {
         accentColor: const Color(0xFF0EA5E9),
         title: user.isOwner ? 'Staff Management' : 'Staff Overview',
         description: 'Manage your staff and access',
-        onTap: () =>
-            _navigateTo(StaffTab(user: user, businessId: widget.business.id)),
+        isEnabled: canAccessStaff,
+        onTap: () {
+          if (!canAccessStaff) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const SubscriptionPage()),
+            );
+            return;
+          }
+          _navigateTo(StaffTab(user: user, businessId: widget.business.id));
+        },
       ),
     ];
 
@@ -348,7 +370,10 @@ class _BusinessDetailScreenState extends State<BusinessDetailScreen> {
                             value: 'money_mgmt',
                             child: Row(
                               children: [
-                                Icon(Icons.account_balance_wallet_outlined, size: 18),
+                                Icon(
+                                  Icons.account_balance_wallet_outlined,
+                                  size: 18,
+                                ),
                                 SizedBox(width: 10),
                                 Text('Money Management'),
                               ],
@@ -404,6 +429,15 @@ class _BusinessDetailScreenState extends State<BusinessDetailScreen> {
                             ),
                           );
                         } else if (value == 'reports') {
+                          if (!canAccessReports) {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const SubscriptionPage(),
+                              ),
+                            );
+                            return;
+                          }
                           _navigateTo(
                             BusinessReportsScreen(business: widget.business),
                           );
@@ -421,7 +455,25 @@ class _BusinessDetailScreenState extends State<BusinessDetailScreen> {
                       totalExpenses: totalExpenses,
                       netProfit: netProfit,
                       totalInvoices: totalInvoices,
+                      isLocked: !canAccessOverview,
+                      onLockedTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const SubscriptionPage(),
+                          ),
+                        );
+                      },
                       onOverviewTap: () {
+                        if (!canAccessOverview) {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const SubscriptionPage(),
+                            ),
+                          );
+                          return;
+                        }
                         if (user.isOwner) {
                           _navigateTo(
                             BusinessReportsScreen(business: widget.business),
@@ -436,28 +488,61 @@ class _BusinessDetailScreenState extends State<BusinessDetailScreen> {
                         }
                       },
                       onRevenueTap: hasFinanceAccess
-                          ? () => _navigateTo(
-                              IncomeTab(
-                                businessId: widget.business.id,
-                                user: user,
-                              ),
-                            )
+                          ? () {
+                              if (!canAccessOverview) {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const SubscriptionPage(),
+                                  ),
+                                );
+                                return;
+                              }
+                              _navigateTo(
+                                IncomeTab(
+                                  businessId: widget.business.id,
+                                  user: user,
+                                ),
+                              );
+                            }
                           : null,
                       onExpensesTap: hasFinanceAccess
-                          ? () => _navigateTo(
-                              ExpenseTab(
-                                businessId: widget.business.id,
-                                user: user,
-                              ),
-                            )
+                          ? () {
+                              if (!canAccessOverview) {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const SubscriptionPage(),
+                                  ),
+                                );
+                                return;
+                              }
+                              _navigateTo(
+                                ExpenseTab(
+                                  businessId: widget.business.id,
+                                  user: user,
+                                ),
+                              );
+                            }
                           : null,
                       onProfitTap: hasFinanceAccess
-                          ? () => _navigateTo(
-                              ProfitAndLossTab(
-                                businessId: widget.business.id,
-                                user: user,
-                              ),
-                            )
+                          ? () {
+                              if (!canAccessOverview) {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const SubscriptionPage(),
+                                  ),
+                                );
+                                return;
+                              }
+                              _navigateTo(
+                                ProfitAndLossTab(
+                                  businessId: widget.business.id,
+                                  user: user,
+                                ),
+                              );
+                            }
                           : null,
                       onInvoicesTap: () => _navigateTo(
                         InvoiceListScreen(businessId: widget.business.id),
@@ -486,4 +571,3 @@ class _BusinessDetailScreenState extends State<BusinessDetailScreen> {
   bool isDark(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark;
 }
-

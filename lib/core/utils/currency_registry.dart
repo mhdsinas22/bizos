@@ -1,0 +1,298 @@
+/// Centralized registry providing authoritative sovereign country flag emojis,
+/// official currency symbols, and country-to-currency mappings for world currencies.
+class CurrencyRegistry {
+  /// Canonical flag emojis for world currencies.
+  /// Guarantees that supranational and multi-territory currencies (e.g. EUR, USD, GBP, INR)
+  /// display their true official sovereign flag rather than an arbitrary alphabetical territory.
+  static const Map<String, String> canonicalFlags = {
+    'EUR': '🇪🇺',
+    'USD': '🇺🇸',
+    'GBP': '🇬🇧',
+    'INR': '🇮🇳',
+    'AUD': '🇦🇺',
+    'CAD': '🇨🇦',
+    'NZD': '🇳🇿',
+    'SGD': '🇸🇬',
+    'CHF': '🇨🇭',
+    'DKK': '🇩🇰',
+    'NOK': '🇳🇴',
+    'SEK': '🇸🇪',
+    'ZAR': '🇿🇦',
+    'ILS': '🇮🇱',
+    'MAD': '🇲🇦',
+    'JPY': '🇯🇵',
+    'CNY': '🇨🇳',
+    'HKD': '🇭🇰',
+    'TWD': '🇹🇼',
+    'KRW': '🇰🇷',
+    'AED': '🇦🇪',
+    'SAR': '🇸🇦',
+    'QAR': '🇶🇦',
+    'KWD': '🇰🇼',
+    'BHD': '🇧🇭',
+    'OMR': '🇴🇲',
+    'JOD': '🇯🇴',
+    'EGP': '🇪🇬',
+    'TRY': '🇹🇷',
+    'BRL': '🇧🇷',
+    'MXN': '🇲🇽',
+    'IDR': '🇮🇩',
+    'MYR': '🇲🇾',
+    'THB': '🇹🇭',
+    'PHP': '🇵🇭',
+    'VND': '🇻🇳',
+    'PKR': '🇵🇰',
+    'BDT': '🇧🇩',
+    'LKR': '🇱🇰',
+    'NPR': '🇳🇵',
+    'NGN': '🇳🇬',
+    'KES': '🇰🇪',
+    'GHS': '🇬🇭',
+    'TZS': '🇹🇿',
+    'UGX': '🇺🇬',
+    'RWF': '🇷🇼',
+    'ZMW': '🇿🇲',
+    'BWP': '🇧🇼',
+    'MUR': '🇲🇺',
+    'SCR': '🇸🇨',
+    'MVR': '🇲🇻',
+    'AFN': '🇦🇫',
+    'IRR': '🇮🇷',
+    'SYP': '🇸🇾',
+    'YER': '🇾🇪',
+    'KZT': '🇰🇿',
+    'UZS': '🇺🇿',
+    'KGS': '🇰🇬',
+    'TJS': '🇹🇯',
+    'TMT': '🇹🇲',
+    'MNT': '🇲🇳',
+    'MMK': '🇲🇲',
+    'KHR': '🇰🇭',
+    'LAK': '🇱🇦',
+    'BND': '🇧🇳',
+    'MOP': '🇲🇴',
+    'GEL': '🇬🇪',
+    'AMD': '🇦🇲',
+    'AZN': '🇦🇿',
+    'MDL': '🇲🇩',
+    'BYN': '🇧🇾',
+    'ALL': '🇦🇱',
+    'BAM': '🇧🇦',
+    'MKD': '🇲🇰',
+    'RSD': '🇷🇸',
+    'UAH': '🇺🇦',
+    'PLN': '🇵🇱',
+    'CZK': '🇨🇿',
+    'HUF': '🇭🇺',
+    'RON': '🇷🇴',
+    'BGN': '🇧🇬',
+    'ISK': '🇮🇸',
+    'CLP': '🇨🇱',
+    'COP': '🇨🇴',
+    'PEN': '🇵🇪',
+    'ARS': '🇦🇷',
+    'UYU': '🇺🇾',
+    'PYG': '🇵🇾',
+    'BOB': '🇧🇴',
+    'CRC': '🇨🇷',
+    'GTQ': '🇬🇹',
+    'HNL': '🇭🇳',
+    'NIO': '🇳🇮',
+    'DOP': '🇩🇴',
+    'JMD': '🇯🇲',
+    'TTD': '🇹🇹',
+    'FJD': '🇫🇯',
+    'XCD': '🇦🇬',
+    'XAF': '🇨🇲',
+    'XOF': '🇸🇳',
+    'XPF': '🇵🇫',
+  };
+
+  /// Primary sovereign ISO 3166-1 alpha-2 country codes for currencies.
+  static const Map<String, String> canonicalPrimaryCountry = {
+    'USD': 'US',
+    'EUR': 'FR',
+    'GBP': 'GB',
+    'INR': 'IN',
+    'CAD': 'CA',
+    'AUD': 'AU',
+    'NZD': 'NZ',
+    'SGD': 'SG',
+    'CHF': 'CH',
+    'DKK': 'DK',
+    'NOK': 'NO',
+    'SEK': 'SE',
+    'ZAR': 'ZA',
+    'ILS': 'IL',
+    'MAD': 'MA',
+    'JPY': 'JP',
+    'CNY': 'CN',
+    'HKD': 'HK',
+    'TWD': 'TW',
+    'KRW': 'KR',
+    'AED': 'AE',
+    'SAR': 'SA',
+    'QAR': 'QA',
+    'KWD': 'KW',
+    'BHD': 'BH',
+    'OMR': 'OM',
+    'JOD': 'JO',
+    'EGP': 'EG',
+    'TRY': 'TR',
+    'BRL': 'BR',
+    'MXN': 'MX',
+    'IDR': 'ID',
+    'MYR': 'MY',
+    'THB': 'TH',
+    'PHP': 'PH',
+    'VND': 'VN',
+    'PKR': 'PK',
+    'BDT': 'BD',
+    'LKR': 'LK',
+    'NPR': 'NP',
+    'NGN': 'NG',
+    'KES': 'KE',
+    'GHS': 'GH',
+    'XCD': 'AG',
+    'XAF': 'CM',
+    'XOF': 'SN',
+    'XPF': 'PF',
+  };
+
+  /// Clean, standard authentic symbols for world currencies.
+  static const Map<String, String> canonicalSymbols = {
+    'INR': '₹',
+    'USD': '\$',
+    'EUR': '€',
+    'GBP': '£',
+    'AED': 'د.إ',
+    'SAR': 'ر.س',
+    'JPY': '¥',
+    'CNY': '¥',
+    'CAD': 'CA\$',
+    'AUD': 'A\$',
+    'SGD': 'S\$',
+    'CHF': 'CHF',
+    'KWD': 'د.ك',
+    'QAR': 'ر.ق',
+    'BHD': '.د.ب',
+    'OMR': 'ر.ع.',
+    'NZD': 'NZ\$',
+    'ZAR': 'R',
+    'RUB': '₽',
+    'BRL': 'R\$',
+    'KRW': '₩',
+    'TRY': '₺',
+    'SEK': 'kr',
+    'NOK': 'kr',
+    'DKK': 'kr.',
+    'PLN': 'zł',
+    'THB': '฿',
+    'IDR': 'Rp',
+    'MYR': 'RM',
+    'PHP': '₱',
+    'VND': '₫',
+    'PKR': '₨',
+    'BDT': '৳',
+    'LKR': 'Rs',
+    'NPR': 'रू',
+    'EGP': 'E£',
+    'NGN': '₦',
+    'KES': 'KSh',
+    'GHS': 'GH₵',
+    'MXN': 'Mex\$',
+    'ILS': '₪',
+    'HKD': 'HK\$',
+    'TWD': 'NT\$',
+    'HUF': 'Ft',
+    'CZK': 'Kč',
+    'RON': 'lei',
+    'BGN': 'лв',
+    'ISK': 'kr',
+    'UAH': '₴',
+    'KZT': '₸',
+    'JOD': 'د.ا',
+    'LBP': 'ل.ل',
+    'IQD': 'د.ع',
+    'MAD': 'د.م.',
+    'DZD': 'د.ج',
+    'TND': 'د.ت',
+    'LYD': 'ل.د',
+    'ETB': 'Br',
+    'TZS': 'TSh',
+    'UGX': 'USh',
+    'RWF': 'FRw',
+    'ZMW': 'K',
+    'BWP': 'P',
+    'MUR': '₨',
+    'MVR': 'Rf',
+    'AFN': '؋',
+    'IRR': '﷼',
+    'SYP': '£S',
+    'YER': '﷼',
+    'UZS': "so'm",
+    'MNT': '₮',
+    'MMK': 'K',
+    'KHR': '៛',
+    'LAK': '₭',
+    'BND': 'B\$',
+    'GEL': '₾',
+    'AMD': '֏',
+    'AZN': '₼',
+    'ALL': 'L',
+    'BAM': 'KM',
+    'RSD': 'дин.',
+    'CRC': '₡',
+    'GTQ': 'Q',
+    'HNL': 'L',
+    'NIO': 'C\$',
+    'DOP': 'RD\$',
+    'JMD': 'J\$',
+    'TTD': 'TT\$',
+    'FJD': 'FJ\$',
+  };
+
+  /// Converts a 2-letter ISO 3166-1 alpha-2 country code into an emoji flag.
+  static String flagFromCountryCode(String countryCode) {
+    final clean = countryCode.trim().toUpperCase();
+    if (clean.length != 2) return '🌐';
+    final firstChar = clean.codeUnitAt(0);
+    final secondChar = clean.codeUnitAt(1);
+    if (firstChar < 65 ||
+        firstChar > 90 ||
+        secondChar < 65 ||
+        secondChar > 90) {
+      return '🌐';
+    }
+    return String.fromCharCodes([
+      0x1F1E6 + (firstChar - 65),
+      0x1F1E6 + (secondChar - 65),
+    ]);
+  }
+
+  /// Resolves the primary flag emoji for a given 3-letter currency code.
+  static String getFlag(String currencyCode) {
+    final code = currencyCode.trim().toUpperCase();
+    if (canonicalFlags.containsKey(code)) {
+      return canonicalFlags[code]!;
+    }
+    if (canonicalPrimaryCountry.containsKey(code)) {
+      return flagFromCountryCode(canonicalPrimaryCountry[code]!);
+    }
+    if (code.length >= 2) {
+      final prefix = code.substring(0, 2);
+      return flagFromCountryCode(prefix);
+    }
+    return '🌐';
+  }
+
+  /// Resolves the authentic symbol for a given 3-letter currency code.
+  static String getSymbol(String currencyCode, {String? fallback}) {
+    final code = currencyCode.trim().toUpperCase();
+    if (canonicalSymbols.containsKey(code)) {
+      return canonicalSymbols[code]!;
+    }
+    return fallback ?? code;
+  }
+}
+

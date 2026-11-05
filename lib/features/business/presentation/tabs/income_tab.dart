@@ -157,9 +157,7 @@ class _IncomeTabState extends State<IncomeTab> {
 
     return Scaffold(
       appBar: widget.showAppBar
-          ? AppBar(
-              title: const Text('Income Tracking'),
-            )
+          ? AppBar(title: const Text('Income Tracking'))
           : null,
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showIncomeForm(),
@@ -260,7 +258,9 @@ class _IncomeTabState extends State<IncomeTab> {
                     itemCount: list.length,
                     itemBuilder: (context, index) {
                       final inc = list[index];
-                      final methodIcon = PaymentMethodHelper.getIcon(inc.paymentMethod);
+                      final methodIcon = PaymentMethodHelper.getIcon(
+                        inc.paymentMethod,
+                      );
 
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 8.0),
@@ -286,7 +286,8 @@ class _IncomeTabState extends State<IncomeTab> {
                                 const SizedBox(width: 16),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Row(
                                         children: [
@@ -307,8 +308,10 @@ class _IncomeTabState extends State<IncomeTab> {
                                               vertical: 2,
                                             ),
                                             decoration: BoxDecoration(
-                                              color: AppTheme.success.withValues(alpha: 0.1),
-                                              borderRadius: BorderRadius.circular(6),
+                                              color: AppTheme.success
+                                                  .withValues(alpha: 0.1),
+                                              borderRadius:
+                                                  BorderRadius.circular(6),
                                             ),
                                             child: Row(
                                               mainAxisSize: MainAxisSize.min,
@@ -367,7 +370,10 @@ class _IncomeTabState extends State<IncomeTab> {
                                 ),
                                 const SizedBox(width: 8),
                                 IconButton(
-                                  icon: const Icon(Icons.edit_outlined, size: 18),
+                                  icon: const Icon(
+                                    Icons.edit_outlined,
+                                    size: 18,
+                                  ),
                                   onPressed: () => _showIncomeForm(income: inc),
                                 ),
                                 IconButton(

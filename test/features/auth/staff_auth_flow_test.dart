@@ -5,7 +5,7 @@ import 'package:bizos/features/auth/domain/repositories/auth_repository.dart';
 import 'package:bizos/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:bizos/features/auth/presentation/bloc/auth_event.dart';
 import 'package:bizos/features/auth/presentation/bloc/auth_state.dart';
-import 'package:bizos/features/business/bloc/business_bloc.dart';
+import 'package:bizos/features/business/presentation/bloc/business_bloc.dart';
 import 'package:bizos/features/business/data/models/business_model.dart';
 import 'package:bizos/features/business/domain/repo/business_repository.dart';
 import 'package:bizos/features/notifications/domain/repositories/notification_repository.dart';

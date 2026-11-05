@@ -1,4 +1,5 @@
 import 'package:bizos/core/theme/app_theme.dart';
+import 'package:bizos/core/utils/currency_formatter.dart';
 import 'package:bizos/core/widgets/custom_button.dart';
 import 'package:flutter/material.dart';
 
@@ -60,8 +61,12 @@ class _AddPaymentModalState extends State<AddPaymentModal> {
     final isReceive = widget.transactionType == 'receive';
 
     final titleText = isReceive ? 'Record Collection' : 'Record Payment';
-    final amountLabelText = isReceive ? 'Collection Amount (₹)' : 'Payment Amount (₹)';
-    final notesLabelText = isReceive ? 'Collection Notes (Optional)' : 'Payment Notes (Optional)';
+    final amountLabelText = isReceive
+        ? 'Collection Amount (${CurrencyFormatter.currencySymbol})'
+        : 'Payment Amount (${CurrencyFormatter.currencySymbol})';
+    final notesLabelText = isReceive
+        ? 'Collection Notes (Optional)'
+        : 'Payment Notes (Optional)';
     final buttonText = isReceive ? 'Record Collection' : 'Record Payment';
 
     return Padding(
@@ -107,9 +112,16 @@ class _AddPaymentModalState extends State<AddPaymentModal> {
                 decoration: InputDecoration(
                   labelText: amountLabelText,
                   hintText: 'Enter amount (e.g. 2000)',
-                  prefixIcon: const Icon(
-                    Icons.currency_rupee,
-                    color: AppTheme.success,
+                  prefixIcon: Center(
+                    widthFactor: 1.0,
+                    child: Text(
+                      CurrencyFormatter.currencySymbol,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18,
+                        color: AppTheme.success,
+                      ),
+                    ),
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -124,7 +136,9 @@ class _AddPaymentModalState extends State<AddPaymentModal> {
                 ),
                 validator: (val) {
                   if (val == null || val.trim().isEmpty) {
-                    return isReceive ? 'Enter collection amount' : 'Enter payment amount';
+                    return isReceive
+                        ? 'Enter collection amount'
+                        : 'Enter payment amount';
                   }
                   final parsed = double.tryParse(val);
                   if (parsed == null || parsed <= 0) {

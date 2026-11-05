@@ -56,8 +56,9 @@ class StaffBloc extends Bloc<StaffEvent, StaffState> {
       final currentState = state;
       if (currentState is StaffLoaded) {
         try {
-          final businesses =
-              await staffRepository.getStaffBusinesses(event.staffId);
+          final businesses = await staffRepository.getStaffBusinesses(
+            event.staffId,
+          );
           emit(StaffLoaded(currentState.staffList, businesses));
         } catch (e) {
           emit(StaffError(_cleanErrorMessage(e)));
@@ -98,4 +99,3 @@ class StaffBloc extends Bloc<StaffEvent, StaffState> {
     return msg;
   }
 }
-
