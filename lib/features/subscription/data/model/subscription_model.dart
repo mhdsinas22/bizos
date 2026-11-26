@@ -18,16 +18,16 @@ class SubscriptionModel extends Subscription {
 
   factory SubscriptionModel.fromJson(Map<String, dynamic> json) {
     return SubscriptionModel(
-      id: json['id'],
-      userId: json["user_id"],
+      id: json['id'] ?? "",
+      userId: json["user_id"] ?? "",
       plan: _parsePlan(json["plan"]),
       billingCycle: _parseBillingCycle(json["billing_cycle"]),
       status: _parseStatus(json['status']),
-      provider: json["provider"],
-      providerSubId: json['provider_subscription_id'],
+      provider: json["provider"] ?? "",
+      providerSubId: json['provider_subscription_id'] ?? "",
       startedAt: _parseDate(json['started_at']),
       expiresAt: _parseDate(json['expires_at']),
-      cancelAtperiodEnd: json['cancel_at period_end'],
+      cancelAtperiodEnd: json['cancel_at period_end'] ?? false,
       createdAt: _parseDate(json["created_at"]),
       updatedAt: _parseDate(json["updated_at"]),
     );

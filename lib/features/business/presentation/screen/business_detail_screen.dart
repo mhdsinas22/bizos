@@ -69,8 +69,12 @@ class _BusinessDetailScreenState extends State<BusinessDetailScreen> {
     );
   }
 
-  void _navigateTo(Widget screen) {
-    Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+  Future<void> _navigateTo(Widget screen) async {
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+    if (!mounted) return;
+    final bizId = widget.business.id;
+    context.read<FinanceBloc>().add(FetchFinanceDataEvent(bizId));
+    context.read<InvoiceBloc>().add(FetchInvoicesEvent(businessId: bizId));
   }
 
   void _showEditBusinessSheet() {

@@ -7,6 +7,8 @@ import 'package:bizos/core/widgets/glass_card.dart';
 import 'package:bizos/core/widgets/empty_state.dart';
 import 'package:bizos/core/widgets/skeleton_loader.dart';
 import 'package:bizos/core/widgets/error_state.dart';
+import 'package:bizos/features/finance/presentation/bloc/finance_bloc.dart';
+import 'package:bizos/features/finance/presentation/bloc/finance_event.dart';
 import 'package:bizos/features/invoices/domain/entities/invoice_entity.dart';
 import 'package:bizos/features/invoices/presentation/bloc/invoice_bloc.dart';
 import 'package:bizos/features/invoices/presentation/screens/invoice_create_edit_screen.dart';
@@ -180,6 +182,9 @@ class _InvoiceListScreenState extends State<InvoiceListScreen>
               child: BlocConsumer<InvoiceBloc, InvoiceState>(
                 listener: (context, state) {
                   if (state is InvoiceActionSuccess) {
+                    context.read<FinanceBloc>().add(
+                      FetchFinanceDataEvent(widget.businessId),
+                    );
                     ScaffoldMessenger.of(
                       context,
                     ).showSnackBar(SnackBar(content: Text(state.message)));

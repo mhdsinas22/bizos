@@ -33,6 +33,12 @@ class _ProfitAndLossTabState extends State<ProfitAndLossTab> {
   DateTime? _endDate;
   String _filterLabel = 'All Time';
 
+  @override
+  void initState() {
+    super.initState();
+    context.read<FinanceBloc>().add(FetchFinanceDataEvent(widget.businessId));
+  }
+
   void _openDateFilterSheet() async {
     final result = await showModalBottomSheet<DateFilterResult>(
       context: context,

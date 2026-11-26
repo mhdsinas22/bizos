@@ -121,6 +121,7 @@ class InvoiceModel extends InvoiceEntity {
           ? customerId
           : null,
       'invoice_number': invoiceNumber,
+      'sequence_number': sequenceNumber,
       'invoice_date': invoiceDate.toIso8601String().split('T')[0],
       'subtotal': subtotal,
       'discount_amount': discountAmount,

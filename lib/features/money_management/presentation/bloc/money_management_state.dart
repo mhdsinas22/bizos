@@ -25,24 +25,28 @@ class TransactionsLoaded extends MoneyManagementState {
   List<MoneyTransactionEntity> get receiveTransactions =>
       transactions.where((t) => t.transactionType == 'receive').toList();
 
+  static bool _isPendingStatus(MoneyTransactionEntity t) {
+    final s = t.status.trim().toLowerCase();
+    return (s == 'pending' || s == 'partial' || s == 'partially_paid') &&
+        t.balanceAmount > 0;
+  }
+
   // Total Pending Amount to Pay
   double get totalPendingPay => payTransactions
-      .where((t) => t.status.toLowerCase() == 'pending')
+      .where(_isPendingStatus)
       .fold(0.0, (sum, t) => sum + t.balanceAmount);
 
   // Total Pending Amount to Receive
   double get totalPendingReceive => receiveTransactions
-      .where((t) => t.status.toLowerCase() == 'pending')
+      .where(_isPendingStatus)
       .fold(0.0, (sum, t) => sum + t.balanceAmount);
 
   // Total Pending Records count to Pay
-  int get pendingPayCount =>
-      payTransactions.where((t) => t.status.toLowerCase() == 'pending').length;
+  int get pendingPayCount => payTransactions.where(_isPendingStatus).length;
 
   // Total Pending Records count to Receive
-  int get pendingReceiveCount => receiveTransactions
-      .where((t) => t.status.toLowerCase() == 'pending')
-      .length;
+  int get pendingReceiveCount =>
+      receiveTransactions.where(_isPendingStatus).length;
 
   @override
   List<Object?> get props => [

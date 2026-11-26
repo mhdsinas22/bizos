@@ -23,28 +23,28 @@ class DashboardRemoteDatasourceImpl implements DashboardRemoteDatasource {
       monthlySummary: {},
     );
     if (currentuserid.trim().isEmpty) return emptyData;
-    AppLogger.debug("currentuser:-$currentuserid");
+    AppLogger.info("currentuser:=>$currentuserid");
     // 1. Fetch total businesses
     // Fetch user profile to determine role
     final userResponse = await supabaseClient
         .from('users')
-        .select('role')
-        .eq('id', currentuserid)
+        .select('*')
+        .eq('auth_user_id', currentuserid)
         .maybeSingle();
 
     final role = (userResponse?['role'] as String?)?.toLowerCase() ?? 'owner';
-
+    final ownerId = userResponse?['id'].toString();
     List<dynamic> bizResponse = [];
     if (role == 'owner') {
       bizResponse = await supabaseClient
           .from('businesses')
           .select()
-          .eq("owner_id", currentuserid);
+          .eq("owner_id", ownerId ?? "");
     } else {
       final assignedResponse = await supabaseClient
           .from('staff_businesses')
           .select('business_id')
-          .eq('staff_id', currentuserid);
+          .eq('staff_id', ownerId ?? "");
       final businessIds = assignedResponse
           .map((row) => row['business_id'] as String)
           .where((id) => id.trim().isNotEmpty)

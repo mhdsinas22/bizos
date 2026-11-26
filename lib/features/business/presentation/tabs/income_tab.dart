@@ -42,6 +42,12 @@ class _IncomeTabState extends State<IncomeTab> {
   String _filterLabel = 'All Time';
 
   @override
+  void initState() {
+    super.initState();
+    context.read<FinanceBloc>().add(FetchFinanceDataEvent(widget.businessId));
+  }
+
+  @override
   void dispose() {
     _searchController.dispose();
     super.dispose();

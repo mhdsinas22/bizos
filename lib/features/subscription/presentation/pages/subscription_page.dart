@@ -10,10 +10,9 @@ import 'package:bizos/features/subscription/presentation/widgets/billing_period_
 import 'package:bizos/features/subscription/presentation/widgets/compare_features_card.dart';
 import 'package:bizos/features/subscription/presentation/widgets/current_plan_card.dart';
 import 'package:bizos/features/subscription/presentation/widgets/plan_feature_item.dart';
-import 'package:bizos/features/subscription/presentation/widgets/premium_crown_illustration.dart';
 import 'package:bizos/features/subscription/presentation/widgets/premium_hero_section.dart';
 import 'package:bizos/features/subscription/presentation/widgets/subscription_header.dart';
-import 'package:bizos/features/subscription/presentation/widgets/subscription_plan_card.dart';
+import 'package:bizos/features/subscription/presentation/widgets/subscription_plans_layout.dart';
 import 'package:bizos/features/subscription/presentation/widgets/subscription_shimmer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -70,6 +69,17 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
     }
   }
 
+  void _handleUpgradePressed() {
+    final billingCycle = _selectedCycle == BillingCycle.monthly
+        ? 'monthly'
+        : 'yearly';
+    debugPrint('Upgrade clicked: $billingCycle');
+
+    context.read<SubscriptionBloc>().add(
+      PurchaseSubscriptionEvent(billingCycle: billingCycle),
+    );
+  }
+
   void _openCompareFeatures(BuildContext context) {
     if (widget.onCompareFeaturesPressed != null) {
       widget.onCompareFeaturesPressed!();
@@ -92,7 +102,10 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      context.read<SubscriptionBloc>().add(LoadSubscriptionEvent());
+      final bloc = context.read<SubscriptionBloc>();
+
+      bloc.add(const LoadSubscriptionEvent());
+      bloc.add(const LoadStoreProductsEvent());
     });
   }
 
@@ -197,8 +210,13 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
                                     premiumPeriodLabel: premiumPeriodLabel,
                                     premiumBillingCaption:
                                         premiumBillingCaption,
-                                    onUpgradePressed:
-                                        widget.onUpgradePressed ?? () {},
+                                    onUpgradePressed: () {
+                                      if (widget.onUpgradePressed != null) {
+                                        widget.onUpgradePressed!();
+                                      } else {
+                                        _handleUpgradePressed();
+                                      }
+                                    },
                                   ),
                                   const SizedBox(height: 20),
                                   CompareFeaturesCard(
@@ -237,89 +255,6 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// Responsive layout for the Free and Premium plan cards.
-///
-/// - On mobile viewports (< 560px available width), stacks cards vertically
-///   so each card has comfortable full width for prices, buttons, and features.
-/// - On wider tablet/desktop layouts (>= 560px available width), displays
-///   both cards side by side with equal width and height.
-class SubscriptionPlansLayout extends StatelessWidget {
-  final bool isPremiumActive;
-  final String premiumPriceText;
-  final String premiumPeriodLabel;
-  final String premiumBillingCaption;
-  final VoidCallback? onUpgradePressed;
-
-  const SubscriptionPlansLayout({
-    super.key,
-    required this.isPremiumActive,
-    required this.premiumPriceText,
-    required this.premiumPeriodLabel,
-    required this.premiumBillingCaption,
-    this.onUpgradePressed,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final freeCard = SubscriptionPlanCard(
-      planName: 'Free',
-      planSubtitle: 'For individuals',
-      priceText: '₹0',
-      periodLabel: '/ month',
-      billingCaption: 'Perfect for getting started.',
-      buttonLabel: isPremiumActive ? 'Included' : 'Current Plan',
-      isHighlighted: false,
-      isCurrentPlan: !isPremiumActive,
-      icon: const Icon(
-        Icons.storefront_rounded,
-        size: 22,
-        color: Color(0xFF5FB31D),
-      ),
-      features: SubscriptionPage.freePlanFeatures,
-      onActionPressed: null,
-    );
-
-    final premiumCard = SubscriptionPlanCard(
-      planName: 'Premium',
-      planSubtitle: 'For growing businesses',
-      priceText: premiumPriceText,
-      periodLabel: premiumPeriodLabel,
-      billingCaption: premiumBillingCaption,
-      buttonLabel: isPremiumActive ? 'Current Plan' : 'Upgrade to Premium',
-      isHighlighted: true,
-      isCurrentPlan: isPremiumActive,
-      badgeText: 'Best Value',
-      icon: const CrownBadgeIcon(size: 22, color: Color(0xFF5FB31D)),
-      features: SubscriptionPage.premiumPlanFeatures,
-      onActionPressed: isPremiumActive ? null : onUpgradePressed,
-    );
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final useSideBySideLayout = constraints.maxWidth >= 560;
-
-        if (!useSideBySideLayout) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [freeCard, const SizedBox(height: 16), premiumCard],
-          );
-        }
-
-        return IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(child: freeCard),
-              const SizedBox(width: 16),
-              Expanded(child: premiumCard),
-            ],
-          ),
-        );
-      },
     );
   }
 }

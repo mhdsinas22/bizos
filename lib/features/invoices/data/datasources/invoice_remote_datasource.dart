@@ -43,8 +43,11 @@ class InvoiceRemoteDatasourceImpl implements InvoiceRemoteDatasource {
     String businessId, {
     String? prefix,
   }) async {
+    String pPrefix = (prefix != null && prefix.trim().isNotEmpty)
+        ? prefix.trim()
+        : 'INV-';
+
     try {
-      final pPrefix = prefix ?? 'INV-';
       final response = await supabaseClient.rpc(
         'generate_next_invoice_number',
         params: {'p_business_id': businessId, 'p_prefix': pPrefix},
@@ -53,19 +56,51 @@ class InvoiceRemoteDatasourceImpl implements InvoiceRemoteDatasource {
       if (response is Map) {
         return Map<String, dynamic>.from(response);
       }
+    } catch (_) {
+      // Fallback to direct query if RPC fails
+    }
 
-      // Fallback in-app counter query if RPC not yet deployed
-      final maxRes = await supabaseClient
+    try {
+      if (prefix == null || prefix.trim().isEmpty) {
+        final settingsRes = await supabaseClient
+            .from('invoice_settings')
+            .select('invoice_prefix')
+            .eq('business_id', businessId)
+            .maybeSingle();
+        final configuredPrefix =
+            (settingsRes?['invoice_prefix'] as String?)?.trim() ?? '';
+        if (configuredPrefix.isNotEmpty) {
+          pPrefix = configuredPrefix;
+        }
+      }
+
+      final rows = await supabaseClient
           .from('invoices')
-          .select('sequence_number')
-          .eq('business_id', businessId)
-          .order('sequence_number', ascending: false)
-          .limit(1)
-          .maybeSingle();
+          .select('sequence_number, invoice_number')
+          .eq('business_id', businessId);
 
-      final nextSeq = (maxRes != null && maxRes['sequence_number'] != null)
-          ? ((maxRes['sequence_number'] as num).toInt() + 1)
-          : 1;
+      final list = rows as List<dynamic>;
+      int maxSeq = list.length;
+      final trailingDigitsRegex = RegExp(r'(\d{1,6})$');
+      final allDigitsLongRegex = RegExp(r'^\d{7,}$');
+
+      for (final item in list) {
+        if (item is Map<String, dynamic>) {
+          final seqVal = (item['sequence_number'] as num?)?.toInt() ?? 0;
+          if (seqVal > maxSeq) maxSeq = seqVal;
+
+          final invStr = (item['invoice_number'] as String?)?.trim() ?? '';
+          if (!allDigitsLongRegex.hasMatch(invStr)) {
+            final match = trailingDigitsRegex.firstMatch(invStr);
+            if (match != null) {
+              final parsed = int.tryParse(match.group(1)!) ?? 0;
+              if (parsed > maxSeq) maxSeq = parsed;
+            }
+          }
+        }
+      }
+
+      final nextSeq = maxSeq + 1;
       final invNum = '$pPrefix${nextSeq.toString().padLeft(4, '0')}';
 
       return {'sequence_number': nextSeq, 'invoice_number': invNum};
@@ -73,7 +108,7 @@ class InvoiceRemoteDatasourceImpl implements InvoiceRemoteDatasource {
       // Safe fallback calculation
       return {
         'sequence_number': 1,
-        'invoice_number': '${prefix ?? 'INV-'}0001',
+        'invoice_number': '${pPrefix}0001',
       };
     }
   }
@@ -163,6 +198,9 @@ class InvoiceRemoteDatasourceImpl implements InvoiceRemoteDatasource {
           .single();
 
       final invoiceId = createdInvoice['id'] as String;
+      final savedInvoiceNumber =
+          (createdInvoice['invoice_number'] as String?) ??
+          invoice.invoiceNumber;
 
       // Insert line items
       if (items.isNotEmpty) {
@@ -184,7 +222,7 @@ class InvoiceRemoteDatasourceImpl implements InvoiceRemoteDatasource {
           paidAmount: invoice.paidAmount,
           balanceAmount: invoice.balanceAmount,
           dueDate: invoice.dueDate,
-          notes: 'Invoice #${invoice.invoiceNumber}',
+          notes: 'Invoice #$savedInvoiceNumber',
         );
       }
 
@@ -287,9 +325,7 @@ class InvoiceRemoteDatasourceImpl implements InvoiceRemoteDatasource {
           .eq('person_name', customerName)
           .maybeSingle();
 
-      final statusStr = balanceAmount <= 0
-          ? 'Completed'
-          : (paidAmount > 0 ? 'Partial' : 'Pending');
+      final statusStr = balanceAmount <= 0 ? 'Completed' : 'Pending';
 
       if (existing != null) {
         final existingId = existing['id'] as String;

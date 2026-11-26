@@ -47,6 +47,12 @@ class InvoicePaymentModel extends InvoicePaymentEntity {
     if (id.trim().isNotEmpty) {
       map['id'] = id;
     }
+    if (businessId.trim().isNotEmpty) {
+      map['business_id'] = businessId;
+    }
+    if (incomeId != null && incomeId!.trim().isNotEmpty) {
+      map['income_id'] = incomeId;
+    }
     if (createdByUserId != null && createdByUserId!.isNotEmpty) {
       map['created_by'] = createdByUserId;
     }

@@ -237,15 +237,28 @@ class _TransactionListPageState extends State<TransactionListPage> {
             tx.phone.toLowerCase().contains(query) ||
             tx.notes.toLowerCase().contains(query);
 
+        final txStatusLower = tx.status.toLowerCase();
+        final normalizedStatus =
+            (txStatusLower == 'partial' || txStatusLower == 'partially_paid')
+            ? 'pending'
+            : txStatusLower;
         final matchesStatus =
             _statusFilter == 'All' ||
-            tx.status.toLowerCase() == _statusFilter.toLowerCase();
+            normalizedStatus == _statusFilter.toLowerCase();
 
         return matchesSearch && matchesStatus;
       }).toList();
       filteredList.sort((a, b) {
-        final aIsPending = a.status.toLowerCase() == 'pending';
-        final bIsPending = b.status.toLowerCase() == 'pending';
+        final aStatus = a.status.toLowerCase();
+        final bStatus = b.status.toLowerCase();
+        final aIsPending =
+            aStatus == 'pending' ||
+            aStatus == 'partial' ||
+            aStatus == 'partially_paid';
+        final bIsPending =
+            bStatus == 'pending' ||
+            bStatus == 'partial' ||
+            bStatus == 'partially_paid';
 
         if (aIsPending && !bIsPending) {
           return -1; // 'a' (Pending) primary aayi mukhalil varum
@@ -351,7 +364,11 @@ class _TransactionListPageState extends State<TransactionListPage> {
                       separatorBuilder: (_, e) => const SizedBox(height: 12),
                       itemBuilder: (context, index) {
                         final tx = filteredList[index];
-                        final isPending = tx.status.toLowerCase() == 'pending';
+                        final txStatusLower = tx.status.toLowerCase();
+                        final isPending =
+                            txStatusLower == 'pending' ||
+                            txStatusLower == 'partial' ||
+                            txStatusLower == 'partially_paid';
 
                         return GlassCard(
                           onTap: () => _navigateToDetails(context, tx),

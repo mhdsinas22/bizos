@@ -15,3 +15,18 @@ class LoadSubscriptionEvent extends SubscriptionEvent {
 class RefreshSubscriptionEvent extends SubscriptionEvent {
   const RefreshSubscriptionEvent();
 }
+
+class LoadStoreProductsEvent extends SubscriptionEvent {
+  const LoadStoreProductsEvent();
+}
+
+class PurchaseSubscriptionEvent extends SubscriptionEvent {
+  final String billingCycle;
+  const PurchaseSubscriptionEvent({required this.billingCycle});
+  @override
+  List<Object?> get props => [billingCycle];
+}
+
+class RestorePurchasesEvent extends SubscriptionEvent {
+  const RestorePurchasesEvent();
+}

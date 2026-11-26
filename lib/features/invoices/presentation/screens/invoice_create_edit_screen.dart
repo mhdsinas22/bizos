@@ -35,6 +35,7 @@ class _InvoiceCreateEditScreenState extends State<InvoiceCreateEditScreen> {
 
   CustomerEntity? _selectedCustomer;
   late TextEditingController _invoiceNumberController;
+  int _sequenceNumber = 1;
   DateTime _invoiceDate = DateTime.now();
   DateTime? _dueDate;
 
@@ -84,6 +85,7 @@ class _InvoiceCreateEditScreenState extends State<InvoiceCreateEditScreen> {
 
   void _populateFields(InvoiceEntity inv) {
     _invoiceNumberController.text = inv.invoiceNumber;
+    _sequenceNumber = inv.sequenceNumber;
     _invoiceDate = inv.invoiceDate;
     _dueDate = inv.dueDate;
     _status = inv.status;
@@ -215,6 +217,7 @@ class _InvoiceCreateEditScreenState extends State<InvoiceCreateEditScreen> {
       customerAddressSnapshot: _selectedCustomer!.address,
       customerGstinSnapshot: _selectedCustomer!.gstin,
       invoiceNumber: _invoiceNumberController.text.trim(),
+      sequenceNumber: _sequenceNumber,
       invoiceDate: _invoiceDate,
       dueDate: _dueDate,
       status: finalStatus,
@@ -255,6 +258,7 @@ class _InvoiceCreateEditScreenState extends State<InvoiceCreateEditScreen> {
       listener: (context, state) {
         if (state is NextInvoiceNumberGenerated && !isEdit) {
           _invoiceNumberController.text = state.invoiceNumber;
+          _sequenceNumber = state.sequenceNumber;
         } else if (state is InvoiceActionSuccess) {
           ScaffoldMessenger.of(
             context,

@@ -5,6 +5,8 @@ import 'package:bizos/core/utils/currency_formatter.dart';
 import 'package:bizos/core/utils/invoice_pdf_generator.dart';
 import 'package:bizos/core/widgets/glass_card.dart';
 import 'package:bizos/core/widgets/skeleton_loader.dart';
+import 'package:bizos/features/finance/presentation/bloc/finance_bloc.dart';
+import 'package:bizos/features/finance/presentation/bloc/finance_event.dart';
 import 'package:bizos/features/invoice_payments/presentation/bloc/invoice_payment_bloc.dart';
 import 'package:bizos/features/invoice_payments/presentation/widgets/record_payment_dialog.dart';
 import 'package:bizos/features/invoice_settings/domain/entities/invoice_settings_entity.dart';
@@ -312,7 +314,23 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
               ),
               const SizedBox(height: 10),
 
-              BlocBuilder<InvoicePaymentBloc, InvoicePaymentState>(
+              BlocConsumer<InvoicePaymentBloc, InvoicePaymentState>(
+                listener: (context, payState) {
+                  if (payState is InvoicePaymentSuccess) {
+                    context.read<InvoiceBloc>().add(
+                      FetchInvoiceDetailsEvent(currentInvoice.id),
+                    );
+                    context.read<InvoiceBloc>().add(
+                      FetchInvoicesEvent(businessId: currentInvoice.businessId),
+                    );
+                    context.read<FinanceBloc>().add(
+                      FetchFinanceDataEvent(currentInvoice.businessId),
+                    );
+                    ScaffoldMessenger.of(
+                      context,
+                    ).showSnackBar(SnackBar(content: Text(payState.message)));
+                  }
+                },
                 builder: (context, payState) {
                   if (payState is InvoicePaymentLoading) {
                     return const SkeletonListLoader(

@@ -23,12 +23,12 @@ import 'package:flutter_test/flutter_test.dart';
 class _FakeSubscriptionBloc extends Bloc<SubscriptionEvent, SubscriptionState>
     implements SubscriptionBloc {
   _FakeSubscriptionBloc({required Subscription? subscription})
-      : super(
-          SubscriptionState(
-            status: SubscriptionStateStatus.loaded,
-            subscription: subscription,
-          ),
-        ) {
+    : super(
+        SubscriptionState(
+          status: SubscriptionStateStatus.loaded,
+          subscription: subscription,
+        ),
+      ) {
     on<SubscriptionEvent>((event, emit) {});
   }
 

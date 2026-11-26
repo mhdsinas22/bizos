@@ -45,7 +45,7 @@ class InvoicePaymentRemoteDatasourceImpl
       // 1. Fetch current invoice details to calculate new paid and balance amounts
       final invoiceRes = await supabaseClient
           .from('invoices')
-          .select()
+          .select('*, customers(name)')
           .eq('id', payment.invoiceId)
           .single();
 
@@ -58,8 +58,13 @@ class InvoicePaymentRemoteDatasourceImpl
       final currentBalance =
           (invoiceRes['balance_amount'] as num?)?.toDouble() ?? grandTotal;
       final invNumber = invoiceRes['invoice_number'] as String? ?? '';
+      final customerMap = invoiceRes['customers'] is Map
+          ? (invoiceRes['customers'] as Map<String, dynamic>)
+          : null;
       final customerName =
-          invoiceRes['customer_name_snapshot'] as String? ?? '';
+          customerMap?['name'] as String? ??
+          invoiceRes['customer_name_snapshot'] as String? ??
+          '';
 
       // Validate payment amount does not exceed current outstanding balance
       if (payment.amount <= 0) {
@@ -83,15 +88,22 @@ class InvoicePaymentRemoteDatasourceImpl
       // 2. Create entry in incomes table for actual cash income received
       String? incomeId;
       try {
-        final incomeData = {
+        final descSuffix = customerName.trim().isNotEmpty
+            ? ' (${customerName.trim()})'
+            : '';
+        final incomeData = <String, dynamic>{
           'business_id': payment.businessId,
+          'invoice_id': payment.invoiceId,
           'amount': payment.amount,
           'category': 'Invoice Payment',
           'payment_method': payment.paymentMethod,
-          'description': 'Payment for Invoice #$invNumber ($customerName)',
-          'income_date': payment.paymentDate.toIso8601String(),
-          'created_by_user_id': payment.createdByUserId,
+          'description': 'Payment for Invoice #$invNumber$descSuffix',
+          'income_date': payment.paymentDate.toIso8601String().split('T')[0],
         };
+        if (payment.createdByUserId != null &&
+            payment.createdByUserId!.trim().isNotEmpty) {
+          incomeData['created_by_user_id'] = payment.createdByUserId;
+        }
         final incRes = await supabaseClient
             .from('incomes')
             .insert(incomeData)
@@ -100,7 +112,7 @@ class InvoicePaymentRemoteDatasourceImpl
 
         incomeId = incRes['id'] as String?;
       } catch (_) {
-        // Fallback if incomes insert fails
+        // Fallback if incomes insert fails (DB trigger on invoice_payments will create it)
       }
 
       // 3. Insert payment record
@@ -226,9 +238,7 @@ class InvoicePaymentRemoteDatasourceImpl
         final currentPaid =
             (existing['paid_amount'] as num?)?.toDouble() ?? 0.0;
         final updatedPaid = currentPaid + paymentAmount;
-        final statusStr = newBalance <= 0
-            ? 'Completed'
-            : (updatedPaid > 0 ? 'Partial' : 'Pending');
+        final statusStr = newBalance <= 0 ? 'Completed' : 'Pending';
 
         await supabaseClient
             .from('business_money_transactions')

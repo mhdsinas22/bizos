@@ -39,13 +39,13 @@ class InvoiceSettingsRemoteDatasourceImpl
       try {
         final bizResponse = await supabaseClient
             .from('businesses')
-            .select('name, phone, address')
+            .select('business_name, phone_number, address')
             .eq('id', businessId)
             .maybeSingle();
 
         if (bizResponse != null) {
-          bizName = bizResponse['name'] as String? ?? '';
-          bizPhone = bizResponse['phone'] as String? ?? '';
+          bizName = bizResponse['business_name'] as String? ?? '';
+          bizPhone = bizResponse['phone_number'] as String? ?? '';
           bizAddress = bizResponse['address'] as String? ?? '';
         }
       } catch (_) {
