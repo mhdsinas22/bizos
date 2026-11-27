@@ -1,34 +1,54 @@
 import 'package:bizos/core/theme/app_theme.dart';
 import 'package:bizos/core/widgets/glass_card.dart';
 import 'package:bizos/features/auth/data/models/user_model.dart';
+import 'package:bizos/features/business_members/domain/entities/business_permission_entity.dart';
+import 'package:bizos/features/business_members/presentation/screens/business_members_screen.dart';
 import 'package:bizos/features/staff/presentation/screens/staff_list_view.dart';
 import 'package:flutter/material.dart';
 
 class StaffTab extends StatelessWidget {
   final UserModel user;
   final String? businessId;
+  final String? businessName;
   final bool showAppBar;
 
   const StaffTab({
     super.key,
     required this.user,
     this.businessId,
+    this.businessName,
     this.showAppBar = true,
   });
 
   @override
   Widget build(BuildContext context) {
-    if (user.isOwner) {
-      // Owner gets the full staff panel directly within the business view
+    final canManageThisBusinessTeam = businessId != null
+        ? (user.isBusinessOwner(businessId) ||
+              user.canManageTeam(businessId: businessId))
+        : user.isOwner;
+
+    if (canManageThisBusinessTeam) {
+      if (businessId != null) {
+        return BusinessMembersScreen(
+          businessId: businessId!,
+          businessName: businessName ?? 'Business Team',
+          showAppBar: showAppBar,
+        );
+      }
       return StaffListView(businessId: businessId, showAppBar: showAppBar);
     }
 
-    // Staff gets a nice card telling them what roles they have
+    final isFullAccess = user.hasFullAccessForBusiness(businessId);
+    final roleInBusiness = businessId != null
+        ? (user.businessRoles[businessId!] ?? user.role)
+        : user.role;
+
+    // Staff / Invited member gets a clear summary of their role, access level, and active permissions
     final content = SingleChildScrollView(
       padding: const EdgeInsets.all(20.0),
       child: Column(
         children: [
-          const SizedBox(height: 24),
+          const SizedBox(height: 16),
           GlassCard(
             padding: const EdgeInsets.all(24),
             child: Column(
@@ -49,31 +69,30 @@ class StaffTab extends StatelessWidget {
                     context,
                   ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
                 ),
-                Text('Role: ${user.role}'),
+                const SizedBox(height: 4),
+                Text(
+                  'Role: ${roleInBusiness.toUpperCase()} • ${isFullAccess ? 'Full Access' : 'Custom Access'}',
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
                 const SizedBox(height: 12),
                 const Divider(),
                 const SizedBox(height: 12),
                 const Text(
-                  'Your System Permissions:',
+                  'Your Active Business Permissions:',
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 12),
-                _buildPermissionRow(
-                  context,
-                  'View Tasks',
-                  user.hasPermission('view_tasks', businessId: businessId),
-                ),
-                const SizedBox(height: 8),
-                _buildPermissionRow(
-                  context,
-                  'Create Tasks',
-                  user.hasPermission('add_tasks', businessId: businessId),
-                ),
-                const SizedBox(height: 8),
-                _buildPermissionRow(
-                  context,
-                  'View Accounts & Financials',
-                  user.hasPermission('view_accounts', businessId: businessId),
+                ...BusinessPermissionCatalog.groups.expand(
+                  (g) => g.permissions.map(
+                    (perm) => Padding(
+                      padding: const EdgeInsets.only(bottom: 8.0),
+                      child: _buildPermissionRow(
+                        context,
+                        perm.title,
+                        user.hasPermission(perm.key, businessId: businessId),
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -84,7 +103,7 @@ class StaffTab extends StatelessWidget {
 
     return showAppBar
         ? Scaffold(
-            appBar: AppBar(title: const Text('Staff Overview')),
+            appBar: AppBar(title: const Text('My Access & Permissions')),
             body: content,
           )
         : content;
@@ -94,7 +113,7 @@ class StaffTab extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(title),
+        Expanded(child: Text(title)),
         Icon(
           active ? Icons.check_circle_outline : Icons.cancel_outlined,
           color: active ? AppTheme.success : Theme.of(context).disabledColor,

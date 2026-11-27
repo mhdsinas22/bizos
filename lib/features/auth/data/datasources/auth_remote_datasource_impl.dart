@@ -457,23 +457,124 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
   Future<void> _attachStaffPermissions(Map<String, dynamic> userMap) async {
     try {
-      AppLogger.info("user map id: ${userMap['id'].toString()}");
-      final permsResponse = await supabase
-          .from('staff_permissions')
-          .select()
-          .eq('user_id', userMap['id'])
-          .timeout(const Duration(seconds: 10));
+      final userUuid = userMap['id']?.toString() ?? '';
+      if (userUuid.isEmpty) return;
 
       final bizPerms = <String, List<String>>{};
-      for (var row in permsResponse) {
-        final bizId = row['business_id']?.toString() ?? '';
-        if (bizId.isEmpty) continue;
+      final bizRoles = <String, String>{};
+      final bizAccessLevels = <String, String>{};
 
-        final perms = <String>[];
-        if (row['can_view_tasks'] == true) perms.add('view_tasks');
-        if (row['can_add_tasks'] == true) perms.add('add_tasks');
-        if (row['can_view_accounts'] == true) perms.add('view_accounts');
-        bizPerms[bizId] = perms;
+      // 1. Primary: Load memberships & granular permissions from business_members + business_member_permissions
+      try {
+        final membersResponse = await supabase
+            .from('business_members')
+            .select('id, business_id, role, access_level, status, business_member_permissions(permission_key, is_allowed)')
+            .eq('user_id', userUuid)
+            .eq('status', 'active')
+            .timeout(const Duration(seconds: 10));
+
+        for (final row in (membersResponse as List<dynamic>)) {
+          final map = row as Map<String, dynamic>;
+          final bizId = map['business_id']?.toString() ?? '';
+          if (bizId.isEmpty) continue;
+
+          final role = map['role']?.toString() ?? 'member';
+          final accessLevel = map['access_level']?.toString() ?? 'custom_access';
+          bizRoles[bizId] = role;
+          bizAccessLevels[bizId] = accessLevel;
+
+          if (role.toLowerCase() == 'owner' || accessLevel.toLowerCase() == 'full_access') {
+            bizPerms[bizId] = <String>[
+              'all',
+              'view_dashboard',
+              'view_tasks',
+              'add_tasks',
+              'edit_tasks',
+              'delete_tasks',
+              'view_accounts',
+              'view_invoices',
+              'create_invoices',
+              'edit_invoices',
+              'delete_invoices',
+              'manage_payments',
+              'manage_invoice_settings',
+              'view_customers',
+              'create_customers',
+              'edit_customers',
+              'delete_customers',
+              'manage_customers',
+              'view_products',
+              'create_products',
+              'edit_products',
+              'delete_products',
+              'manage_products',
+              'view_income',
+              'create_income',
+              'edit_income',
+              'delete_income',
+              'view_expenses',
+              'create_expenses',
+              'edit_expenses',
+              'delete_expenses',
+              'manage_money_transactions',
+              'manage_categories',
+              'view_reports',
+              'export_reports',
+              'view_staff',
+              'add_staff',
+              'edit_staff',
+              'remove_staff',
+              'manage_staff_permissions',
+              'invite_business_members',
+              'view_business_settings',
+              'edit_business_settings',
+            ];
+          } else {
+            final perms = <String>[];
+            final rawPerms = map['business_member_permissions'];
+            if (rawPerms is List) {
+              for (final p in rawPerms) {
+                if (p is Map && p['is_allowed'] == true) {
+                  final key = p['permission_key']?.toString() ?? '';
+                  if (key.isNotEmpty) perms.add(key);
+                }
+              }
+            }
+            bizPerms[bizId] = perms;
+          }
+        }
+      } catch (e) {
+        AppLogger.warning("business_members lookup fallback: $e");
+      }
+
+      // 2. Fallback / Supplement: Legacy staff_permissions table
+      try {
+        final permsResponse = await supabase
+            .from('staff_permissions')
+            .select()
+            .eq('user_id', userUuid)
+            .timeout(const Duration(seconds: 10));
+
+        for (var row in permsResponse) {
+          final bizId = row['business_id']?.toString() ?? '';
+          if (bizId.isEmpty) continue;
+          if (bizPerms.containsKey(bizId) && bizPerms[bizId]!.isNotEmpty) {
+            continue;
+          }
+
+          final perms = <String>[];
+          if (row['can_view_tasks'] == true) perms.add('view_tasks');
+          if (row['can_add_tasks'] == true) perms.add('add_tasks');
+          if (row['can_view_accounts'] == true) perms.add('view_accounts');
+          bizPerms[bizId] = perms;
+          bizRoles.putIfAbsent(bizId, () => 'staff');
+          bizAccessLevels.putIfAbsent(
+            bizId,
+            () => row['access_level']?.toString() ?? 'custom_access',
+          );
+        }
+      } catch (e) {
+        AppLogger.warning("staff_permissions error: $e");
       }
 
       final flatPerms = <String>{};
@@ -483,9 +584,10 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
       userMap['permissions'] = flatPerms.toList();
       userMap['businessPermissions'] = bizPerms;
+      userMap['businessRoles'] = bizRoles;
+      userMap['businessAccessLevels'] = bizAccessLevels;
     } catch (e) {
-      AppLogger.error("staff_permissions error: ${e.toString()}");
-      // If staff_permissions query fails, continue without permissions
+      AppLogger.error("_attachStaffPermissions error: ${e.toString()}");
     }
   }
 

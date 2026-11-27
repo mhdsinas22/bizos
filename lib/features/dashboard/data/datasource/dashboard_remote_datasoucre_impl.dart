@@ -34,31 +34,81 @@ class DashboardRemoteDatasourceImpl implements DashboardRemoteDatasource {
 
     final role = (userResponse?['role'] as String?)?.toLowerCase() ?? 'owner';
     final ownerId = userResponse?['id'].toString();
-    List<dynamic> bizResponse = [];
-    if (role == 'owner') {
-      bizResponse = await supabaseClient
+    final Map<String, Map<String, dynamic>> bizMap = {};
+    final Set<String> memberBizIds = {};
+    final Set<String> revokedBizIds = {};
+
+    if (role == 'owner' && ownerId != null && ownerId.isNotEmpty) {
+      final owned = await supabaseClient
           .from('businesses')
           .select()
-          .eq("owner_id", ownerId ?? "");
-    } else {
-      final assignedResponse = await supabaseClient
-          .from('staff_businesses')
-          .select('business_id')
-          .eq('staff_id', ownerId ?? "");
-      final businessIds = assignedResponse
-          .map((row) => row['business_id'] as String)
-          .where((id) => id.trim().isNotEmpty)
-          .toList();
-      if (businessIds.isNotEmpty) {
-        bizResponse = await supabaseClient
-            .from('businesses')
-            .select()
-            .inFilter('id', businessIds);
+          .eq("owner_id", ownerId);
+      for (final row in (owned as List<dynamic>)) {
+        final m = Map<String, dynamic>.from(row as Map);
+        bizMap[m['id'].toString()] = m;
       }
     }
 
-    final totalBusinesses = bizResponse.length;
-    final businessIds = bizResponse
+    if (ownerId != null && ownerId.isNotEmpty) {
+      try {
+        final membersResp = await supabaseClient
+            .from('business_members')
+            .select('business_id, status')
+            .eq('user_id', ownerId);
+        for (final row in (membersResp as List<dynamic>)) {
+          final bId = row['business_id']?.toString() ?? '';
+          final st = row['status']?.toString() ?? '';
+          if (bId.isEmpty) continue;
+          if (st == 'active') {
+            memberBizIds.add(bId);
+          } else if (st == 'removed' || st == 'inactive') {
+            revokedBizIds.add(bId);
+          }
+        }
+      } catch (_) {}
+
+      try {
+        final assignedResponse = await supabaseClient
+            .from('staff_businesses')
+            .select('business_id')
+            .eq('staff_id', ownerId);
+        for (final row in (assignedResponse as List<dynamic>)) {
+          final bId = row['business_id']?.toString() ?? '';
+          if (bId.trim().isNotEmpty && !revokedBizIds.contains(bId)) {
+            memberBizIds.add(bId);
+          }
+        }
+      } catch (_) {}
+
+      final missingIds = memberBizIds
+          .where((id) => !bizMap.containsKey(id))
+          .toList();
+      if (missingIds.isNotEmpty) {
+        final assignedBiz = await supabaseClient
+            .from('businesses')
+            .select()
+            .inFilter('id', missingIds);
+        for (final row in (assignedBiz as List<dynamic>)) {
+          final m = Map<String, dynamic>.from(row as Map);
+          bizMap[m['id'].toString()] = m;
+        }
+      }
+    }
+
+    final List<dynamic> bizResponse = bizMap.values.toList();
+
+    // Filter businesses for Main Dashboard: only include businesses where show_in_dashboard is true (Yes)
+    final List<dynamic> dashboardBusinesses =
+        (businessId != null && businessId.trim().isNotEmpty)
+        ? bizResponse
+              .where((e) => e['id']?.toString() == businessId.trim())
+              .toList()
+        : bizResponse
+              .where((e) => (e['show_in_dashboard'] as bool?) ?? true)
+              .toList();
+
+    final totalBusinesses = dashboardBusinesses.length;
+    final businessIds = dashboardBusinesses
         .map((e) => e['id']?.toString() ?? '')
         .where((id) => id.trim().isNotEmpty)
         .toSet()

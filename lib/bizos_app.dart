@@ -111,6 +111,10 @@ import 'package:bizos/features/activity/data/repositories/activity_repository_im
 import 'package:bizos/features/activity/domain/usecases/get_activities.dart';
 import 'package:bizos/features/activity/presentation/bloc/activity_bloc.dart';
 import 'package:bizos/features/activity/presentation/bloc/activity_event.dart';
+import 'package:bizos/features/business_members/data/datasources/business_member_remote_datasource.dart';
+import 'package:bizos/features/business_members/data/repositories/business_member_repository_impl.dart';
+import 'package:bizos/features/business_members/domain/repositories/business_member_repository.dart';
+import 'package:bizos/features/business_members/presentation/bloc/business_member_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -180,6 +184,9 @@ class BizosApp extends StatelessWidget {
     final invoicePaymentDatasource = InvoicePaymentRemoteDatasourceImpl(
       supabaseClient: supabaseClient,
     );
+    final businessMemberDatasource = BusinessMemberRemoteDatasourceImpl(
+      supabaseClient: supabaseClient,
+    );
 
     final geminiModel = GenerativeModel(
       model: 'gemini-2.0-flash',
@@ -238,6 +245,10 @@ class BizosApp extends StatelessWidget {
       staffRemoteDatasource: staffDatasource,
       activityRepository: activityRepo,
     );
+    final businessMemberRepo = BusinessMemberRepositoryImpl(
+      remoteDatasource: businessMemberDatasource,
+      activityRepository: activityRepo,
+    );
     final dashboardRepo = DashboardRepositoryImpl(
       dashboardRemoteDatasource: dashboardDatasource,
     );
@@ -289,6 +300,9 @@ class BizosApp extends StatelessWidget {
         RepositoryProvider<IncomeRepository>(create: (_) => incomeRepo),
         RepositoryProvider<ExpenseRepository>(create: (_) => expenseRepo),
         RepositoryProvider<StaffRepository>(create: (_) => staffRepo),
+        RepositoryProvider<BusinessMemberRepository>(
+          create: (_) => businessMemberRepo,
+        ),
         RepositoryProvider<DashboardRepository>(create: (_) => dashboardRepo),
         RepositoryProvider<ReportRepository>(create: (_) => reportRepo),
         RepositoryProvider<PersonalExpenseRepository>(
@@ -369,6 +383,11 @@ class BizosApp extends StatelessWidget {
           ),
           BlocProvider<StaffBloc>(
             create: (context) => StaffBloc(context.read<StaffRepository>()),
+          ),
+          BlocProvider<BusinessMemberBloc>(
+            create: (context) => BusinessMemberBloc(
+              repository: context.read<BusinessMemberRepository>(),
+            ),
           ),
           BlocProvider<PersonalExpenseBloc>(
             create: (context) => PersonalExpenseBloc(

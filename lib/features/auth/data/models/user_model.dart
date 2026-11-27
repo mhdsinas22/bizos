@@ -17,7 +17,10 @@ class UserModel extends UserEntity {
     List<String>? permissions,
     List<String>? customPermissions,
     super.businessPermissions = const {},
+    super.businessRoles = const {},
+    super.businessAccessLevels = const {},
     super.currencyCode = 'INR',
+    super.avatarUrl,
   }) : super(
          userid: userid ?? userId ?? '',
          customPermissions: customPermissions ?? permissions ?? const [],
@@ -39,6 +42,22 @@ class UserModel extends UserEntity {
       });
     }
 
+    Map<String, String> bizRoles = {};
+    if (json['businessRoles'] is Map) {
+      final map = json['businessRoles'] as Map;
+      map.forEach((k, v) {
+        bizRoles[k.toString()] = v?.toString() ?? 'member';
+      });
+    }
+
+    Map<String, String> bizAccessLevels = {};
+    if (json['businessAccessLevels'] is Map) {
+      final map = json['businessAccessLevels'] as Map;
+      map.forEach((k, v) {
+        bizAccessLevels[k.toString()] = v?.toString() ?? 'custom_access';
+      });
+    }
+
     final rawCurrency = json['currency_code'] ?? json['currencyCode'];
     final currencyCode =
         (rawCurrency != null && rawCurrency.toString().trim().isNotEmpty)
@@ -57,7 +76,10 @@ class UserModel extends UserEntity {
       password: json['password']?.toString() ?? '',
       customPermissions: custPerms,
       businessPermissions: bizPerms,
+      businessRoles: bizRoles,
+      businessAccessLevels: bizAccessLevels,
       currencyCode: currencyCode,
+      avatarUrl: json['avatar_url']?.toString(),
     );
   }
 
@@ -81,7 +103,10 @@ class UserModel extends UserEntity {
       'auth_user_id': authUserId,
       'customPermissions': customPermissions,
       'businessPermissions': businessPermissions,
+      'businessRoles': businessRoles,
+      'businessAccessLevels': businessAccessLevels,
       'currency_code': currencyCode,
+      'avatar_url': avatarUrl,
     };
     if (includePassword && password.isNotEmpty) {
       map['password'] = password;
@@ -106,7 +131,10 @@ class UserModel extends UserEntity {
     String? password,
     List<String>? customPermissions,
     Map<String, List<String>>? businessPermissions,
+    Map<String, String>? businessRoles,
+    Map<String, String>? businessAccessLevels,
     String? currencyCode,
+    String? avatarUrl,
   }) {
     return UserModel(
       id: id ?? this.id,
@@ -121,7 +149,10 @@ class UserModel extends UserEntity {
       password: password ?? this.password,
       customPermissions: customPermissions ?? this.customPermissions,
       businessPermissions: businessPermissions ?? this.businessPermissions,
+      businessRoles: businessRoles ?? this.businessRoles,
+      businessAccessLevels: businessAccessLevels ?? this.businessAccessLevels,
       currencyCode: currencyCode ?? this.currencyCode,
+      avatarUrl: avatarUrl ?? this.avatarUrl,
     );
   }
 }

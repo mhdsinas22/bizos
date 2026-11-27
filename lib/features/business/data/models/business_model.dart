@@ -6,6 +6,7 @@ class BusinessModel {
   final String address;
   final String notes;
   final String ownerId;
+  final bool showInDashboard;
 
   BusinessModel({
     required this.id,
@@ -15,6 +16,7 @@ class BusinessModel {
     required this.address,
     required this.notes,
     required this.ownerId,
+    this.showInDashboard = true,
   });
 
   Map<String, dynamic> toMap() {
@@ -26,18 +28,23 @@ class BusinessModel {
       'address': address,
       'notes': notes,
       'ownerId': ownerId,
+      'show_in_dashboard': showInDashboard,
     };
   }
 
   factory BusinessModel.fromMap(Map<String, dynamic> map) {
     return BusinessModel(
       id: map['id'] ?? '',
-      name: map['name'] ?? '',
-      type: map['type'] ?? '',
-      phone: map['phone'] ?? '',
+      name: map['name'] ?? map['business_name'] ?? '',
+      type: map['type'] ?? map['business_type'] ?? '',
+      phone: map['phone'] ?? map['phone_number'] ?? '',
       address: map['address'] ?? '',
       notes: map['notes'] ?? '',
-      ownerId: map['ownerId'] ?? '',
+      ownerId: map['ownerId'] ?? map['owner_id'] ?? '',
+      showInDashboard:
+          (map['show_in_dashboard'] as bool?) ??
+          (map['showInDashboard'] as bool?) ??
+          true,
     );
   }
 
@@ -49,6 +56,7 @@ class BusinessModel {
     String? address,
     String? notes,
     String? ownerId,
+    bool? showInDashboard,
   }) {
     return BusinessModel(
       id: id ?? this.id,
@@ -58,6 +66,7 @@ class BusinessModel {
       address: address ?? this.address,
       notes: notes ?? this.notes,
       ownerId: ownerId ?? this.ownerId,
+      showInDashboard: showInDashboard ?? this.showInDashboard,
     );
   }
 

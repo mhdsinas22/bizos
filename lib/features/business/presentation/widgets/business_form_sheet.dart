@@ -28,6 +28,7 @@ class _BusinessFormSheetState extends State<BusinessFormSheet> {
   final _phoneController = TextEditingController();
   final _addressController = TextEditingController();
   final _notesController = TextEditingController();
+  bool _showInDashboard = true;
 
   @override
   void initState() {
@@ -38,6 +39,7 @@ class _BusinessFormSheetState extends State<BusinessFormSheet> {
       _phoneController.text = widget.business!.phone;
       _addressController.text = widget.business!.address;
       _notesController.text = widget.business!.notes;
+      _showInDashboard = widget.business!.showInDashboard;
     }
   }
 
@@ -65,6 +67,7 @@ class _BusinessFormSheetState extends State<BusinessFormSheet> {
           address: _addressController.text.trim(),
           notes: _notesController.text.trim(),
           ownerId: authState.user.authUserId,
+          showInDashboard: _showInDashboard,
         );
 
         if (isEditing) {
@@ -173,6 +176,53 @@ class _BusinessFormSheetState extends State<BusinessFormSheet> {
                   hint: 'Optional notes...',
                   prefixIcon: Icons.description_outlined,
                   maxLines: 3,
+                ),
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: theme.cardColor,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: theme.dividerColor.withValues(alpha: 0.2),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.dashboard_customize_outlined, size: 20),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Show Data in Main Dashboard',
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            Text(
+                              _showInDashboard
+                                  ? 'Yes — included in Main Dashboard totals'
+                                  : 'No — hidden from Main Dashboard totals',
+                              style: theme.textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                      Switch.adaptive(
+                        value: _showInDashboard,
+                        onChanged: (val) {
+                          setState(() {
+                            _showInDashboard = val;
+                          });
+                        },
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 24),
                 CustomButton(

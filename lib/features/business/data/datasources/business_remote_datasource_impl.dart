@@ -32,41 +32,79 @@ class BusinessRemoteDatasourceImpl implements BusinessRemoteDatasource {
     final String userUuid = userResponse['id'] as String;
     final String role = (userResponse['role'] as String).toLowerCase();
 
-    List<Map<String, dynamic>> businessesData = [];
+    final Map<String, Map<String, dynamic>> businessesById = {};
+    final Set<String> memberBusinessIds = {};
+    final Set<String> revokedBusinessIds = {};
 
+    // 1. Fetch businesses directly owned by this user
     if (role == 'owner') {
-      // Owner fetches all businesses they own
-      businessesData = await supabaseClient
+      final ownedData = await supabaseClient
           .from('businesses')
           .select()
           .eq('owner_id', userUuid);
-    } else {
-      // Staff fetches only businesses they are assigned to
+      for (final row in (ownedData as List<dynamic>)) {
+        final map = Map<String, dynamic>.from(row as Map);
+        businessesById[map['id'] as String] = map;
+      }
+    }
+
+    // 2. Fetch active memberships from business_members (supports both owners invited to other businesses and staff)
+    try {
+      final memberRows = await supabaseClient
+          .from('business_members')
+          .select('business_id, status')
+          .eq('user_id', userUuid);
+      for (final row in (memberRows as List<dynamic>)) {
+        final bId = row['business_id']?.toString() ?? '';
+        final status = row['status']?.toString() ?? '';
+        if (bId.isEmpty) continue;
+        if (status == 'active') {
+          memberBusinessIds.add(bId);
+        } else if (status == 'removed' || status == 'inactive') {
+          revokedBusinessIds.add(bId);
+        }
+      }
+    } catch (_) {}
+
+    // 3. Also check legacy staff_businesses table (excluding explicitly removed memberships)
+    try {
       final assignedResponse = await supabaseClient
           .from('staff_businesses')
           .select('business_id')
           .eq('staff_id', userUuid);
+      for (final row in (assignedResponse as List<dynamic>)) {
+        final bId = row['business_id']?.toString() ?? '';
+        if (bId.isNotEmpty && !revokedBusinessIds.contains(bId)) {
+          memberBusinessIds.add(bId);
+        }
+      }
+    } catch (_) {}
 
-      final businessIds = assignedResponse
-          .map((row) => row['business_id'] as String)
-          .toList();
-      if (businessIds.isNotEmpty) {
-        businessesData = await supabaseClient
-            .from('businesses')
-            .select()
-            .inFilter('id', businessIds);
+    final missingIds = memberBusinessIds
+        .where((id) => !businessesById.containsKey(id))
+        .toList();
+
+    if (missingIds.isNotEmpty) {
+      final memberBusinesses = await supabaseClient
+          .from('businesses')
+          .select()
+          .inFilter('id', missingIds);
+      for (final row in (memberBusinesses as List<dynamic>)) {
+        final map = Map<String, dynamic>.from(row as Map);
+        businessesById[map['id'] as String] = map;
       }
     }
 
-    return businessesData.map((row) {
+    return businessesById.values.map((row) {
       return BusinessModel(
         id: row['id'] as String,
-        name: row['business_name'] as String,
-        type: row['business_type'] as String,
-        phone: row['phone_number'] as String,
-        address: row['address'] as String,
-        notes: row['notes'] ?? '',
-        ownerId: userStringId, // Return userStringId to keep model consistent
+        name: (row['business_name'] as String?) ?? '',
+        type: (row['business_type'] as String?) ?? '',
+        phone: (row['phone_number'] as String?) ?? '',
+        address: (row['address'] as String?) ?? '',
+        notes: (row['notes'] as String?) ?? '',
+        ownerId: (row['owner_id'] as String?) ?? userStringId,
+        showInDashboard: (row['show_in_dashboard'] as bool?) ?? true,
       );
     }).toList();
   }
@@ -95,6 +133,7 @@ class BusinessRemoteDatasourceImpl implements BusinessRemoteDatasource {
       'address': business.address,
       'notes': business.notes,
       'owner_id': ownerUuid,
+      'show_in_dashboard': business.showInDashboard,
     });
 
     // 2. Automatically grant permissions to all existing staff members belonging to this owner for this business
@@ -132,6 +171,7 @@ class BusinessRemoteDatasourceImpl implements BusinessRemoteDatasource {
           'phone_number': business.phone,
           'address': business.address,
           'notes': business.notes,
+          'show_in_dashboard': business.showInDashboard,
         })
         .eq('id', business.id);
   }

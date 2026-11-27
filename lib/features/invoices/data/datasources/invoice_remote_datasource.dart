@@ -106,10 +106,7 @@ class InvoiceRemoteDatasourceImpl implements InvoiceRemoteDatasource {
       return {'sequence_number': nextSeq, 'invoice_number': invNum};
     } catch (e) {
       // Safe fallback calculation
-      return {
-        'sequence_number': 1,
-        'invoice_number': '${pPrefix}0001',
-      };
+      return {'sequence_number': 1, 'invoice_number': '${pPrefix}0001'};
     }
   }
 

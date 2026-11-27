@@ -10,6 +10,10 @@ class BusinessBloc extends Bloc<BusinessEvent, BusinessState> {
   BusinessBloc(this.businessRepository) : super(BusinessInitial()) {
     on<FetchBusinessesEvent>((event, emit) async {
       AppLogger.info("FetchBusinessesEvent");
+      for (int i = 1; i < 10; i++) {
+        print("BUssiness event");
+      }
+
       emit(BusinessLoading());
       try {
         final businesses = await businessRepository.getBusinesses(

@@ -6,6 +6,7 @@ import 'package:bizos/core/widgets/responsive_layout.dart';
 import 'package:bizos/core/widgets/skeleton_loader.dart';
 import 'package:bizos/features/auth/data/models/user_model.dart';
 import 'package:bizos/features/business/domain/repo/business_repository.dart';
+import 'package:bizos/features/business/presentation/bloc/business_bloc.dart';
 import 'package:bizos/features/dashboard/data/datasource/dashboard_remote_datasource.dart';
 import 'package:bizos/features/dashboard/domain/repo/dashboard_repository.dart';
 import 'package:bizos/features/dashboard/presentation/widgets/dashboard_hero_card.dart';
@@ -13,6 +14,7 @@ import 'package:bizos/features/dashboard/presentation/widgets/financial_chart_ca
 import 'package:bizos/features/dashboard/presentation/widgets/overall_performance_section.dart';
 import 'package:bizos/features/dashboard/presentation/widgets/pending_tasks_card.dart';
 import 'package:bizos/features/dashboard/presentation/widgets/this_month_section.dart';
+import 'package:bizos/features/business_members/presentation/widgets/pending_invitations_banner.dart';
 
 /// The primary content view for the Dashboard tab.
 /// Fetches real Supabase metrics and renders:
@@ -29,6 +31,8 @@ class DashboardView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Watch BusinessBloc so toggling "Dashboard Data: Yes / No" on any business immediately refreshes Main Dashboard
+    context.watch<BusinessBloc>();
     final dashboardRepo = context.read<DashboardRepository>();
     final businessRepo = context.read<BusinessRepository>();
 
@@ -86,6 +90,9 @@ class DashboardView extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // Pending Business Invitations Alert Banner
+                  const PendingInvitationsBanner(),
+
                   // A. Welcome / Hero Section
                   DashboardHeroCard(userName: user.name),
                   const SizedBox(height: 22),

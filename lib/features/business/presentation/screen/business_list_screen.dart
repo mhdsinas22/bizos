@@ -15,6 +15,7 @@ import 'package:bizos/core/widgets/error_state.dart';
 import 'package:bizos/core/widgets/skeleton_loader.dart';
 import 'package:bizos/features/business/data/models/business_model.dart';
 import 'package:bizos/features/business/presentation/screen/business_detail_screen.dart';
+import 'package:bizos/features/business_members/presentation/widgets/pending_invitations_banner.dart';
 
 class BusinessListScreen extends StatefulWidget {
   const BusinessListScreen({super.key});
@@ -205,19 +206,27 @@ class _BusinessListScreenState extends State<BusinessListScreen> {
               child: list.isEmpty
                   ? SingleChildScrollView(
                       physics: const AlwaysScrollableScrollPhysics(),
-                      child: Container(
-                        height: MediaQuery.of(context).size.height * 0.7,
-                        alignment: Alignment.center,
-                        child: EmptyState(
-                          icon: Icons.storefront_rounded,
-                          title: 'No Businesses Registered',
-                          message: isOwner
-                              ? 'Create your first business to manage operations and finances.'
-                              : 'Your owner has not assigned any businesses yet.',
-                          actionLabel: isOwner ? 'Add Business' : null,
-                          onActionPressed: isOwner
-                              ? () => _showBusinessForm()
-                              : null,
+                      child: Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Column(
+                          children: [
+                            const PendingInvitationsBanner(),
+                            Container(
+                              height: MediaQuery.of(context).size.height * 0.62,
+                              alignment: Alignment.center,
+                              child: EmptyState(
+                                icon: Icons.storefront_rounded,
+                                title: 'No Businesses Registered',
+                                message: isOwner
+                                    ? 'Create your first business to manage operations and finances.'
+                                    : 'Your owner has not assigned any businesses yet.',
+                                actionLabel: isOwner ? 'Add Business' : null,
+                                onActionPressed: isOwner
+                                    ? () => _showBusinessForm()
+                                    : null,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     )
@@ -232,6 +241,7 @@ class _BusinessListScreenState extends State<BusinessListScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
+                                const PendingInvitationsBanner(),
                                 Text(
                                   'Your Businesses',
                                   style: theme.textTheme.titleLarge?.copyWith(
@@ -446,66 +456,87 @@ class _BusinessListScreenState extends State<BusinessListScreen> {
                           ],
                         ),
                       ),
-                      // Options Menu
-                      if (isOwner)
-                        SizedBox(
-                          height: 32,
-                          width: 32,
-                          child: PopupMenuButton<String>(
-                            icon: Icon(
-                              Icons.more_horiz_rounded,
-                              size: 20,
-                              color: isDark ? Colors.white54 : Colors.black54,
-                            ),
-                            padding: EdgeInsets.zero,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            onSelected: (val) {
-                              if (val == 'edit') {
-                                _showBusinessForm(business: biz);
-                              }
-                              if (val == 'delete') {
-                                _confirmDelete(biz);
-                              }
-                            },
-                            itemBuilder: (_) => [
-                              const PopupMenuItem(
-                                value: 'edit',
-                                child: Row(
-                                  children: [
-                                    Icon(Icons.edit_outlined, size: 18),
-                                    SizedBox(width: 10),
-                                    Text(
-                                      'Edit',
-                                      style: TextStyle(fontSize: 14),
-                                    ),
-                                  ],
-                                ),
+                      // Options Menu (only primary owner or user with edit_business_settings can edit, only primary owner can delete)
+                      Builder(
+                        builder: (context) {
+                          final authState = context.read<AuthBloc>().state;
+                          final currentUser = authState is Authenticated
+                              ? authState.user
+                              : null;
+                          final isThisBizOwner =
+                              currentUser != null &&
+                              (currentUser.isBusinessOwner(biz.id) ||
+                                  biz.ownerId == currentUser.id ||
+                                  biz.ownerId == currentUser.authUserId);
+                          final canEditThisBiz =
+                              isThisBizOwner ||
+                              (currentUser?.hasPermission(
+                                    'edit_business_settings',
+                                    businessId: biz.id,
+                                  ) ??
+                                  false);
+                          if (!canEditThisBiz) return const SizedBox.shrink();
+                          return SizedBox(
+                            height: 32,
+                            width: 32,
+                            child: PopupMenuButton<String>(
+                              icon: Icon(
+                                Icons.more_horiz_rounded,
+                                size: 20,
+                                color: isDark ? Colors.white54 : Colors.black54,
                               ),
-                              const PopupMenuItem(
-                                value: 'delete',
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      Icons.delete_outline_rounded,
-                                      size: 18,
-                                      color: AppTheme.error,
-                                    ),
-                                    SizedBox(width: 10),
-                                    Text(
-                                      'Delete',
-                                      style: TextStyle(
-                                        color: AppTheme.error,
-                                        fontSize: 14,
+                              padding: EdgeInsets.zero,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              onSelected: (val) {
+                                if (val == 'edit') {
+                                  _showBusinessForm(business: biz);
+                                }
+                                if (val == 'delete' && isThisBizOwner) {
+                                  _confirmDelete(biz);
+                                }
+                              },
+                              itemBuilder: (_) => [
+                                const PopupMenuItem(
+                                  value: 'edit',
+                                  child: Row(
+                                    children: [
+                                      Icon(Icons.edit_outlined, size: 18),
+                                      SizedBox(width: 10),
+                                      Text(
+                                        'Edit',
+                                        style: TextStyle(fontSize: 14),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
-                              ),
-                            ],
-                          ),
-                        ),
+                                if (isThisBizOwner)
+                                  const PopupMenuItem(
+                                    value: 'delete',
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          Icons.delete_outline_rounded,
+                                          size: 18,
+                                          color: AppTheme.error,
+                                        ),
+                                        SizedBox(width: 10),
+                                        Text(
+                                          'Delete',
+                                          style: TextStyle(
+                                            color: AppTheme.error,
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
                     ],
                   ),
                   const SizedBox(height: 16),

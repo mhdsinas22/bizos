@@ -44,7 +44,7 @@ android {
 signingConfigs {
     create("release") {
         keyAlias = keystoreProperties["keyAlias"] as String
-        keyPassword = keystoreProperties["keyPassword"] as String
+        keyPassword = keystoreProperties["storePassword"] as String
         storeFile = file(keystoreProperties["storeFile"] as String)
         storePassword = keystoreProperties["storePassword"] as String
     }

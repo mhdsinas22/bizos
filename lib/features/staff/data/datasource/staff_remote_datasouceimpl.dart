@@ -258,6 +258,75 @@ class StaffRemoteDatasourceImpl implements StaffRemoteDatasource {
           .toList();
 
       await supabaseClient.from('staff_permissions').insert(permInserts);
+
+      // 7. Keep business_members and business_member_permissions in sync
+      for (final bId in selectedBusinessIds) {
+        try {
+          final memberRow = await supabaseClient
+              .from('business_members')
+              .upsert({
+                'business_id': bId,
+                'user_id': userUuid,
+                'role': 'staff',
+                'access_level': 'custom',
+                'status': 'active',
+                'updated_at': DateTime.now().toIso8601String(),
+              }, onConflict: 'business_id,user_id')
+              .select('id')
+              .maybeSingle();
+
+          final memberId = memberRow?['id']?.toString();
+          if (memberId != null && memberId.isNotEmpty) {
+            final syncPerms = <Map<String, dynamic>>[
+              {
+                'business_member_id': memberId,
+                'permission_key': 'view_dashboard',
+                'is_allowed': true,
+              },
+              {
+                'business_member_id': memberId,
+                'permission_key': 'view_tasks',
+                'is_allowed': viewTasks,
+              },
+              {
+                'business_member_id': memberId,
+                'permission_key': 'add_tasks',
+                'is_allowed': addTasks,
+              },
+              {
+                'business_member_id': memberId,
+                'permission_key': 'edit_tasks',
+                'is_allowed': addTasks,
+              },
+              {
+                'business_member_id': memberId,
+                'permission_key': 'view_accounts',
+                'is_allowed': viewAccounts,
+              },
+              {
+                'business_member_id': memberId,
+                'permission_key': 'view_income',
+                'is_allowed': viewAccounts,
+              },
+              {
+                'business_member_id': memberId,
+                'permission_key': 'view_expenses',
+                'is_allowed': viewAccounts,
+              },
+            ];
+            await supabaseClient
+                .from('business_member_permissions')
+                .upsert(
+                  syncPerms,
+                  onConflict: 'business_member_id,permission_key',
+                );
+          }
+        } catch (syncErr) {
+          AppLogger.warning(
+            'Non-fatal warning syncing business_members for staff $userUuid: $syncErr',
+          );
+        }
+      }
     }
   }
 
@@ -308,6 +377,7 @@ class StaffRemoteDatasourceImpl implements StaffRemoteDatasource {
 
   @override
   Future<List<UserModel>> getStaffByBusiness(String businessId) async {
+    AppLogger.warning("Get stafff by BUssiness Id;-$businessId");
     final response = await supabaseClient
         .from('staff_businesses')
         .select('staff_id')

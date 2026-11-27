@@ -46,7 +46,7 @@ class _StaffFormSheetState extends State<StaffFormSheet> {
   void initState() {
     super.initState();
     final authState = context.read<AuthBloc>().state;
-    final currentUserId = authState.user?.id ?? '';
+    final currentUserId = authState.user?.authUserId ?? '';
     context.read<BusinessBloc>().add(FetchBusinessesEvent(currentUserId));
     _nameController.addListener(_clearErrorIfAny);
     _emailController.addListener(_clearErrorIfAny);
@@ -449,9 +449,6 @@ class _StaffFormSheetState extends State<StaffFormSheet> {
                       const SizedBox(height: 8),
                       BlocBuilder<BusinessBloc, BusinessState>(
                         builder: (context, state) {
-                          AppLogger.debug(
-                            "Current State = ${state.runtimeType}",
-                          );
                           if (state is BusinessError) {
                             return Text(
                               state.message,
