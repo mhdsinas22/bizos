@@ -468,7 +468,9 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       try {
         final membersResponse = await supabase
             .from('business_members')
-            .select('id, business_id, role, access_level, status, business_member_permissions(permission_key, is_allowed)')
+            .select(
+              'id, business_id, role, access_level, status, business_member_permissions(permission_key, is_allowed)',
+            )
             .eq('user_id', userUuid)
             .eq('status', 'active')
             .timeout(const Duration(seconds: 10));
@@ -479,11 +481,13 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
           if (bizId.isEmpty) continue;
 
           final role = map['role']?.toString() ?? 'member';
-          final accessLevel = map['access_level']?.toString() ?? 'custom_access';
+          final accessLevel =
+              map['access_level']?.toString() ?? 'custom_access';
           bizRoles[bizId] = role;
           bizAccessLevels[bizId] = accessLevel;
 
-          if (role.toLowerCase() == 'owner' || accessLevel.toLowerCase() == 'full_access') {
+          if (role.toLowerCase() == 'owner' ||
+              accessLevel.toLowerCase() == 'full_access') {
             bizPerms[bizId] = <String>[
               'all',
               'view_dashboard',

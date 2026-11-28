@@ -345,7 +345,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         ),
       );
     } on GoogleSignInCancelledException catch (e) {
-      AppLogger.info('Google Sign-In cancelled by user.');
+      AppLogger.info('Google Sign-In cancelled by user.:-${e.toString()}');
       emit(AuthError(e.message));
     } on AppAuthException catch (e) {
       AppLogger.error('Google Sign-In AuthException: ${e.message}');

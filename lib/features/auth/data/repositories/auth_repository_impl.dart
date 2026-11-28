@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:bizos/features/auth/domain/entities/google_registration_info.dart';
@@ -259,190 +260,104 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<UserModel?> checkAuthStatus() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
+    final prefs = await SharedPreferences.getInstance();
 
-      if (AuthConfig.useSupabaseAuth) {
-        var session = authRemoteDataSource.currentSession;
+    if (!AuthConfig.useSupabaseAuth) {
+      final userJson = prefs.getString(_userKey);
+      if (userJson == null) return null;
 
-        AppLogger.info(
-          'CHECK AUTH STATUS - SESSION EXISTS: ${session != null}',
+      final cachedMap = jsonDecode(userJson) as Map<String, dynamic>;
+      final password = cachedMap['password'];
+      if (password is String && password.isNotEmpty) {
+        cachedMap['password'] = '';
+        await prefs.setString(_userKey, jsonEncode(cachedMap));
+      }
+
+      return UserModel.fromJson(cachedMap);
+    }
+
+    final initialSession = authRemoteDataSource.currentSession;
+    if (initialSession == null) return null;
+
+    final authUserId = initialSession.user.id;
+    final cachedUser = await _getCachedUser(prefs, authUserId);
+
+    bool hasSameSession() {
+      return authRemoteDataSource.currentSession?.user.id == authUserId;
+    }
+
+    UserModel? restoreCachedUser() {
+      if (!hasSameSession()) return null;
+
+      // Keep cached access tied to the restored Supabase account.
+      if (cachedUser?.authUserId == authUserId) return cachedUser;
+
+      throw NetworkException();
+    }
+
+    if (!hasSameSession()) return null;
+
+    if (_isSessionExpiredOrClose(initialSession)) {
+      try {
+        await authRemoteDataSource.refreshSession().timeout(
+          const Duration(seconds: 3),
         );
-        AppLogger.info(
-          'CHECK AUTH STATUS - SESSION EXPIRED: ${session?.isExpired}',
-        );
+      } on AuthException catch (error) {
+        const rejectedSessionCodes = {
+          'refresh_token_not_found',
+          'refresh_token_already_used',
+          'session_not_found',
+          'session_expired',
+        };
 
-        // 1. If there is no Supabase session
-        if (session == null) {
-          final cachedUser = await _getCachedUser(prefs);
-          if (cachedUser == null) {
-            return null;
+        if (rejectedSessionCodes.contains(error.code)) {
+          if (hasSameSession()) {
+            await logout();
           }
-          // If session is null but cache exists, user is signed out
-          await prefs.remove(_userKey);
-          return null;
-        }
-
-        // 2. If session access token is expired or close to expiring (within 60s)
-        if (_isSessionExpiredOrClose(session)) {
-          AppLogger.info(
-            'Supabase access token is expired or close to expiring. Refreshing session...',
-          );
-          try {
-            final authResponse = await authRemoteDataSource.refreshSession();
-            session =
-                authResponse.session ?? authRemoteDataSource.currentSession;
-            AppLogger.info(
-              'Session refreshed successfully. New session isExpired: ${session?.isExpired}',
-            );
-          } on AuthException catch (e) {
-            AppLogger.error(
-              'Session refresh failed with Supabase AuthException: ${e.message}',
-            );
-            final msg = e.message.toLowerCase();
-            final isPermanent =
-                msg.contains('invalid') ||
-                msg.contains('revoked') ||
-                msg.contains('expired') ||
-                msg.contains('grant') ||
-                msg.contains('not found');
-            if (isPermanent) {
-              await authRemoteDataSource.signOut();
-              await prefs.remove(_userKey);
-              throw SessionExpiredException(
-                'Your session has expired. Please log in again.',
-              );
-            }
-            final cached = await _getCachedUser(prefs, session?.user.id);
-            if (cached != null) return cached;
-            throw SessionExpiredException(
-              'Your session has expired. Please log in again.',
-            );
-          } on AppAuthException catch (e) {
-            AppLogger.error(
-              'Session refresh failed with AuthException: ${e.message}',
-            );
-            final msg = e.message.toLowerCase();
-            final isPermanent =
-                msg.contains('invalid') ||
-                msg.contains('revoked') ||
-                msg.contains('expired') ||
-                msg.contains('grant') ||
-                msg.contains('not found');
-            if (isPermanent) {
-              await authRemoteDataSource.signOut();
-              await prefs.remove(_userKey);
-              throw SessionExpiredException(
-                'Your session has expired. Please log in again.',
-              );
-            }
-            // Non-permanent auth error: fall back to cached user for offline/temporary resilience
-            final cached = await _getCachedUser(prefs, session?.user.id);
-            if (cached != null) return cached;
-            throw SessionExpiredException(
-              'Your session has expired. Please log in again.',
-            );
-          } catch (e) {
-            final errStr = e.toString().toLowerCase();
-            final isPermanent =
-                errStr.contains('invalid_grant') ||
-                errStr.contains('refresh token') ||
-                errStr.contains('revoked') ||
-                errStr.contains('session expired');
-            if (isPermanent) {
-              await authRemoteDataSource.signOut();
-              await prefs.remove(_userKey);
-              throw SessionExpiredException(
-                'Your session has expired. Please log in again.',
-              );
-            }
-            AppLogger.warning(
-              'Session refresh encountered non-fatal error (e.g. offline): $e',
-            );
-            // Temporary network failure: DO NOT LOG OUT!
-            // Fall back to cached user so user is not logged out during offline/poor network
-            final cached = await _getCachedUser(prefs, session?.user.id);
-            if (cached != null) {
-              return cached;
-            }
-          }
-        }
-
-        if (session == null || _isSessionExpiredOrClose(session)) {
-          final cached = await _getCachedUser(prefs, session?.user.id);
-          if (cached != null) {
-            return cached;
-          }
-          await authRemoteDataSource.signOut();
-          await prefs.remove(_userKey);
           throw SessionExpiredException(
             'Your session has expired. Please log in again.',
           );
         }
 
-        // 3. Verify user profile and account active status
-        try {
-          final profile = await authRemoteDataSource.getUserProfileByAuthId(
-            session.user.id,
-          );
-
-          if (profile != null) {
-            final status = profile['status']?.toString().toLowerCase();
-            final isActive = profile['is_active'];
-            if (status == 'inactive' || isActive == false) {
-              await authRemoteDataSource.signOut();
-              await prefs.remove(_userKey);
-              throw AccountInactiveException();
-            }
-
-            final userModel = UserModel.fromJson(profile);
-            await prefs.setString(
-              _userKey,
-              jsonEncode(userModel.toJson(includePassword: false)),
-            );
-            return userModel;
-          } else {
-            // Profile missing remotely; check if local cached profile exists
-            final cached = await _getCachedUser(prefs, session.user.id);
-            if (cached != null) {
-              return cached;
-            }
-            await authRemoteDataSource.signOut();
-            await prefs.remove(_userKey);
-            return null;
-          }
-        } on AppAuthException {
-          rethrow;
-        } catch (e) {
-          AppLogger.warning(
-            'Network failure while checking profile; falling back to cached user: $e',
-          );
-          final cached = await _getCachedUser(prefs, session.user.id);
-          if (cached != null) {
-            return cached;
-          }
-          return null;
-        }
-      } else {
-        // Legacy flow
-        final userJson = prefs.getString(_userKey);
-        if (userJson == null) return null;
-        final cachedMap = jsonDecode(userJson) as Map<String, dynamic>;
-        // Strip cached plaintext password if previously stored
-        if (cachedMap.containsKey('password') &&
-            (cachedMap['password'] as String).isNotEmpty) {
-          cachedMap['password'] = '';
-          await prefs.setString(_userKey, jsonEncode(cachedMap));
-        }
-        return UserModel.fromJson(cachedMap);
+        AppLogger.warning('Session refresh failed: ${error.message}');
+        return restoreCachedUser();
+      } catch (error) {
+        AppLogger.warning('Session refresh could not complete: $error');
+        return restoreCachedUser();
       }
-    } on SessionExpiredException {
-      rethrow;
-    } on AppAuthException {
-      rethrow;
-    } catch (_) {
-      return null;
+
+      if (!hasSameSession()) return null;
+      if (authRemoteDataSource.currentSession?.isExpired == true) {
+        return restoreCachedUser();
+      }
     }
+
+    final profile = await (() async {
+      try {
+        return await authRemoteDataSource
+            .getUserProfileByAuthId(authUserId)
+            .timeout(const Duration(seconds: 3));
+      } catch (error) {
+        AppLogger.warning('Could not load the user profile: $error');
+        return null;
+      }
+    })();
+
+    if (!hasSameSession()) return null;
+    if (profile == null) return restoreCachedUser();
+
+    final status = profile['status']?.toString().toLowerCase();
+    if (status == 'inactive' || profile['is_active'] == false) {
+      await logout();
+      throw AccountInactiveException();
+    }
+
+    final user = UserModel.fromJson(profile);
+    await prefs.setString(
+      _userKey,
+      jsonEncode(user.toJson(includePassword: false)),
+    );
+    return user;
   }
 
   @override
