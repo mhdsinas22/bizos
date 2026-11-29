@@ -10,6 +10,7 @@ class PersonalExpenseModel extends PersonalExpenseEntity {
     super.paymentMethod = 'Cash',
     required super.description,
     required super.expenseDate,
+    super.expenseTime,
     required super.createdAt,
   });
 
@@ -39,6 +40,7 @@ class PersonalExpenseModel extends PersonalExpenseEntity {
       expenseDate: json['expense_date'] != null
           ? DateTime.parse(json['expense_date'] as String)
           : DateTime.now(),
+      expenseTime: json['expense_time'] as String?,
       createdAt: json['created_at'] != null
           ? DateTime.parse(json['created_at'] as String)
           : DateTime.now(),
@@ -54,6 +56,7 @@ class PersonalExpenseModel extends PersonalExpenseEntity {
       paymentMethod: entity.paymentMethod,
       description: entity.description,
       expenseDate: entity.expenseDate,
+      expenseTime: entity.expenseTime,
       createdAt: entity.createdAt,
     );
   }
@@ -66,6 +69,7 @@ class PersonalExpenseModel extends PersonalExpenseEntity {
     String? paymentMethod,
     String? description,
     DateTime? expenseDate,
+    String? expenseTime,
     DateTime? createdAt,
   }) {
     return PersonalExpenseModel(
@@ -76,6 +80,7 @@ class PersonalExpenseModel extends PersonalExpenseEntity {
       paymentMethod: paymentMethod ?? this.paymentMethod,
       description: description ?? this.description,
       expenseDate: expenseDate ?? this.expenseDate,
+      expenseTime: expenseTime ?? this.expenseTime,
       createdAt: createdAt ?? this.createdAt,
     );
   }

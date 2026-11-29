@@ -1,0 +1,3 @@
+Date,Time,Category,Amount,Currency,Description
+2025-05-01,09:00,Food,200,INR,Valid row
+2025-05-02,10:00,Travel,40,USD,Wrong currency

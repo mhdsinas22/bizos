@@ -79,6 +79,9 @@ import 'package:bizos/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:bizos/features/business/presentation/bloc/business_bloc.dart';
 import 'package:bizos/features/staff/presentation/bloc/staff_bloc.dart';
 import 'package:bizos/features/personal_expense/data/datasource/personal_expense_remote_datasource.dart';
+import 'package:bizos/features/personal_expense/data/datasource/personal_expense_import_remote_datasource.dart';
+import 'package:bizos/features/personal_expense/data/repository/personal_expense_import_repository_impl.dart';
+import 'package:bizos/features/personal_expense/domain/repository/personal_expense_import_repository.dart';
 import 'package:bizos/features/personal_expense/domain/repository/personal_expense_repository.dart';
 import 'package:bizos/features/personal_expense/data/repository/personal_expense_repository_impl.dart';
 import 'package:bizos/features/personal_expense/domain/usecases/add_personal_expense_usecase.dart';
@@ -258,6 +261,11 @@ class BizosApp extends StatelessWidget {
     final personalExpenseRepo = PersonalExpenseRepositoryImpl(
       remoteDataSource: personalExpenseDatasource,
     );
+    final personalExpenseImportRepo = PersonalExpenseImportRepositoryImpl(
+      remoteDataSource: PersonalExpenseImportRemoteDatasourceImpl(
+        supabaseClient: supabaseClient,
+      ),
+    );
     final moneyManagementRepo = MoneyManagementRepositoryImpl(
       remoteDatasource: moneyManagementDatasource,
       activityRepository: activityRepo,
@@ -307,6 +315,9 @@ class BizosApp extends StatelessWidget {
         RepositoryProvider<ReportRepository>(create: (_) => reportRepo),
         RepositoryProvider<PersonalExpenseRepository>(
           create: (_) => personalExpenseRepo,
+        ),
+        RepositoryProvider<PersonalExpenseImportRepository>(
+          create: (_) => personalExpenseImportRepo,
         ),
         RepositoryProvider<MoneyManagementRepository>(
           create: (_) => moneyManagementRepo,

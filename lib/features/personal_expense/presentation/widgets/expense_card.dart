@@ -86,7 +86,11 @@ class ExpenseCard extends StatelessWidget {
     final theme = Theme.of(context);
     final categoryColor = _getCategoryColor(expense.category);
     final formattedAmount = CurrencyFormatter.format(expense.amount);
-    final formattedDate = DateFormat.MMMd().format(expense.expenseDate);
+    final dateLabel = DateFormat.MMMd().format(expense.expenseDate);
+    final time = expense.expenseTime;
+    final formattedDate = (time != null && time.length >= 5)
+        ? '$dateLabel, ${time.substring(0, 5)}'
+        : dateLabel;
     final method = PaymentMethodHelper.sanitize(expense.paymentMethod);
     final methodIcon = PaymentMethodHelper.getIcon(method);
 

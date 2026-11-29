@@ -5,6 +5,7 @@ import 'package:bizos/features/personal_expense/domain/entities/personal_expense
 import 'package:bizos/features/personal_expense/presentation/bloc/personal_expense_bloc.dart';
 import 'package:bizos/features/personal_expense/presentation/bloc/personal_expense_event.dart';
 import 'package:bizos/features/personal_expense/presentation/bloc/personal_expense_state.dart';
+import 'package:bizos/features/personal_expense/presentation/pages/expense_import_page.dart';
 import 'package:bizos/features/personal_expense/presentation/widgets/add_expense_dialog.dart';
 import 'package:bizos/features/personal_expense/presentation/widgets/export_personal_expense_pdf_modal.dart';
 import 'package:bizos/features/personal_expense/presentation/widgets/expense_card.dart';
@@ -70,6 +71,7 @@ class _PersonalExpensePageState extends State<PersonalExpensePage> {
               paymentMethod: paymentMethod,
               description: description,
               expenseDate: date,
+              expenseTime: expense.expenseTime,
               createdAt: expense.createdAt,
             );
             setState(() {
@@ -394,6 +396,43 @@ class _PersonalExpensePageState extends State<PersonalExpensePage> {
                               const SizedBox(width: 4),
                             ],
                           ],
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 12,
+                            horizontal: 14,
+                          ),
+                          side: BorderSide(
+                            color: AppTheme.primaryColor.withValues(alpha: 0.5),
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SliverToBoxAdapter(child: SizedBox(height: 12)),
+
+                  // Import CSV Button
+                  SliverPadding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                    sliver: SliverToBoxAdapter(
+                      child: OutlinedButton.icon(
+                        onPressed: () => Navigator.of(
+                          context,
+                        ).push(ExpenseImportPage.route()),
+                        icon: const Icon(
+                          Icons.upload_file,
+                          color: AppTheme.primaryColor,
+                          size: 20,
+                        ),
+                        label: const Text(
+                          'Import Expenses from CSV',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: AppTheme.primaryColor,
+                          ),
                         ),
                         style: OutlinedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(

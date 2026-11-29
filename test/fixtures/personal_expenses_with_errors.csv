@@ -1,0 +1,7 @@
+Date,Time,Category,Amount,Currency,Description
+2025-04-01,09:00,Food,200,INR,Valid row
+2025-02-30,10:00,Food,100,INR,Invalid date
+2025-04-02,25:00,Travel,300,INR,Invalid time
+2025-04-03,11:00,,150,INR,Missing category
+2025-04-04,12:00,Shopping,-50,INR,Negative amount
+2025-04-05,13:00,Shopping,abc,INR,Text amount

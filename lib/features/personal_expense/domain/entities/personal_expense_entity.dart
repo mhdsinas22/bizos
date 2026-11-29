@@ -8,6 +8,10 @@ class PersonalExpenseEntity extends Equatable {
   final String paymentMethod;
   final String description;
   final DateTime expenseDate;
+
+  /// Optional time of day ("HH:mm:ss"). Set for imported expenses whose
+  /// source carried a time; manual expenses leave it null.
+  final String? expenseTime;
   final DateTime createdAt;
 
   const PersonalExpenseEntity({
@@ -18,6 +22,7 @@ class PersonalExpenseEntity extends Equatable {
     this.paymentMethod = 'Cash',
     required this.description,
     required this.expenseDate,
+    this.expenseTime,
     required this.createdAt,
   });
 
@@ -30,6 +35,7 @@ class PersonalExpenseEntity extends Equatable {
     paymentMethod,
     description,
     expenseDate,
+    expenseTime,
     createdAt,
   ];
 }
