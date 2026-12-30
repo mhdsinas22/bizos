@@ -77,6 +77,8 @@ import 'package:bizos/features/dashboard/data/repo/dashboard_repository_impl.dar
 import 'package:bizos/features/reports/data/datasource/report_remote_datasourceimpl.dart';
 import 'package:bizos/features/reports/domain/repo/report_repository.dart';
 import 'package:bizos/features/reports/data/repo/report_repository_impl.dart';
+import 'package:bizos/features/reports/domain/usecases/get_whole_business_analytics_usecase.dart';
+import 'package:bizos/features/reports/presentation/bloc/whole_business_analytics_bloc.dart';
 import 'package:bizos/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:bizos/features/auth/presentation/bloc/auth_state.dart' as app_auth;
 import 'package:bizos/features/personal_expense/presentation/bloc/personal_expense_event.dart';
@@ -446,6 +448,14 @@ class BizosApp extends StatelessWidget {
           BlocProvider<BusinessMemberBloc>(
             create: (context) => BusinessMemberBloc(
               repository: context.read<BusinessMemberRepository>(),
+            ),
+          ),
+          BlocProvider<WholeBusinessAnalyticsBloc>(
+            create: (context) => WholeBusinessAnalyticsBloc(
+              getWholeBusinessAnalyticsUseCase:
+                  GetWholeBusinessAnalyticsUseCase(
+                    context.read<ReportRepository>(),
+                  ),
             ),
           ),
           BlocProvider<PersonalExpenseBloc>(

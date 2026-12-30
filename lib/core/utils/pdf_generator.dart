@@ -4,6 +4,7 @@ import 'package:bizos/core/utils/report_pdf_renderers.dart';
 import 'package:bizos/features/business/data/models/business_model.dart';
 import 'package:bizos/features/finance/data/models/expense_model.dart';
 import 'package:bizos/features/finance/data/models/income_model.dart';
+import 'package:bizos/features/reports/domain/entities/whole_business_analytics_entity.dart';
 import 'package:bizos/features/reports/domain/models/business_analytics_models.dart';
 import 'package:bizos/features/reports/domain/services/business_analytics_engine.dart';
 import 'package:bizos/features/task/data/models/task_model.dart';
@@ -61,6 +62,7 @@ class PdfGenerator {
     DateTime? endDate,
     String? filterLabel,
     BusinessAnalyticsData? analyticsData,
+    List<BusinessPerformanceSummaryEntity>? businessBreakdown,
   }) async {
     final robotoRegular = await PdfGoogleFonts.robotoRegular();
     final robotoBold = await PdfGoogleFonts.robotoBold();
@@ -98,7 +100,7 @@ class PdfGenerator {
       case ReportType.incomeStatement:
         return _renderIncomeStatement(pdf, business, incomes, ownerName, start, end, filterLabel, analytics, now);
       case ReportType.profitLoss:
-        return _renderProfitLossStatement(pdf, business, incomes, expenses, ownerName, start, end, filterLabel, analytics, now);
+        return _renderProfitLossStatement(pdf, business, incomes, expenses, ownerName, start, end, filterLabel, analytics, now, businessBreakdown: businessBreakdown);
       case ReportType.salesReport:
         return _renderSalesReport(pdf, business, incomes, ownerName, start, end, filterLabel, analytics, now);
       case ReportType.purchaseReport:
@@ -116,7 +118,7 @@ class PdfGenerator {
       case ReportType.cashFlow:
         return _renderCashFlowStatement(pdf, business, incomes, expenses, ownerName, start, end, filterLabel, analytics, now);
       case ReportType.completeAnalytics:
-        return _renderCompleteBusinessAnalytics(pdf, business, incomes, expenses, tasks, ownerName, start, end, filterLabel, analytics, now);
+        return _renderCompleteBusinessAnalytics(pdf, business, incomes, expenses, tasks, ownerName, start, end, filterLabel, analytics, now, businessBreakdown: businessBreakdown);
     }
   }
 
@@ -415,8 +417,9 @@ class PdfGenerator {
     DateTime end,
     String? filterLabel,
     BusinessAnalyticsData analytics,
-    DateTime now,
-  ) {
+    DateTime now, {
+    List<BusinessPerformanceSummaryEntity>? businessBreakdown,
+  }) {
     final kpis = analytics.kpis;
     final isMultiMonth = filterLabel == 'This Year' ||
         filterLabel == 'Last Year' ||
@@ -482,6 +485,11 @@ class PdfGenerator {
 
           if (allTx.isEmpty)
             ReportPdfRenderers.buildEmptyStateNotice("No transactions found for the selected period."),
+
+          if (businessBreakdown != null && businessBreakdown.length > 1) ...[
+            ReportPdfRenderers.buildBusinessBreakdownSection(businessBreakdown),
+            pw.SizedBox(height: 14),
+          ],
 
           pw.Text('Financial Summary for Selected Period', style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold, color: ReportPdfRenderers.textDark)),
           pw.SizedBox(height: 6),
@@ -1341,8 +1349,9 @@ class PdfGenerator {
     DateTime end,
     String? filterLabel,
     BusinessAnalyticsData analytics,
-    DateTime now,
-  ) {
+    DateTime now, {
+    List<BusinessPerformanceSummaryEntity>? businessBreakdown,
+  }) {
     final kpis = analytics.kpis;
     final healthScore = analytics.healthScore;
 
@@ -1399,6 +1408,8 @@ class PdfGenerator {
               ),
             ],
           ),
+          if (businessBreakdown != null && businessBreakdown.length > 1)
+            ReportPdfRenderers.buildBusinessBreakdownSection(businessBreakdown),
           pw.SizedBox(height: 14),
           pw.Text('Complete Transaction Ledger Table', style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold, color: ReportPdfRenderers.textDark)),
           pw.SizedBox(height: 6),
@@ -1457,7 +1468,7 @@ class PdfGenerator {
       mimeType: 'application/pdf',
     );
     await SharePlus.instance.share(
-      ShareParams(files: [file], text: 'BizOS Business Intelligence Report'),
+      ShareParams(files: [file], text: 'Haptic One Business Intelligence Report'),
     );
   }
 

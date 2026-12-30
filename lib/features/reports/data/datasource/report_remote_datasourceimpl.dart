@@ -1,8 +1,8 @@
 import 'package:bizos/core/utils/app_logger.dart';
 import 'package:bizos/features/finance/data/models/expense_model.dart';
 import 'package:bizos/features/finance/data/models/income_model.dart';
-import 'package:bizos/features/task/data/models/task_model.dart';
 import 'package:bizos/features/reports/data/datasource/report_remote_datasource.dart';
+import 'package:bizos/features/task/data/models/task_model.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class ReportRemoteDatasourceImpl implements ReportRemoteDatasource {
@@ -18,13 +18,62 @@ class ReportRemoteDatasourceImpl implements ReportRemoteDatasource {
   }) async {
     final bId = businessId.trim();
     if (bId.isEmpty) return [];
-    AppLogger.info("📊 [ReportDatasource] Fetching Canonical Income Data for Business ID: '$bId' (Range: $startDate to $endDate)");
+    return getMultiBusinessIncomeReportData(
+      [bId],
+      startDate: startDate,
+      endDate: endDate,
+    );
+  }
+
+  @override
+  Future<List<ExpenseModel>> getExpenseReportData(
+    String businessId, {
+    DateTime? startDate,
+    DateTime? endDate,
+  }) async {
+    final bId = businessId.trim();
+    if (bId.isEmpty) return [];
+    return getMultiBusinessExpenseReportData(
+      [bId],
+      startDate: startDate,
+      endDate: endDate,
+    );
+  }
+
+  @override
+  Future<List<TaskModel>> getTaskReportData(String businessId) async {
+    final bId = businessId.trim();
+    if (bId.isEmpty) return [];
+    return getMultiBusinessTaskReportData([bId]);
+  }
+
+  @override
+  Future<List<IncomeModel>> getMultiBusinessIncomeReportData(
+    List<String> businessIds, {
+    DateTime? startDate,
+    DateTime? endDate,
+  }) async {
+    final cleanIds = businessIds
+        .map((id) => id.trim())
+        .where((id) => id.isNotEmpty)
+        .toSet()
+        .toList();
+    if (cleanIds.isEmpty) return [];
+
+    AppLogger.info(
+      "📊 [ReportDatasource] Fetching Canonical Income Data for ${cleanIds.length} Business(es) (Range: $startDate to $endDate)",
+    );
 
     try {
-      var query = supabaseClient
-          .from('incomes')
-          .select()
-          .eq('business_id', bId);
+      var query = cleanIds.length == 1
+          ? supabaseClient
+                .from('incomes')
+                .select()
+                .eq('business_id', cleanIds.first)
+          : supabaseClient
+                .from('incomes')
+                .select()
+                .inFilter('business_id', cleanIds);
 
       if (startDate != null) {
         query = query.gte('income_date', startDate.toIso8601String());
@@ -39,7 +88,9 @@ class ReportRemoteDatasourceImpl implements ReportRemoteDatasource {
           .map((row) => _fromIncomeRow(row as Map<String, dynamic>))
           .toList();
 
-      AppLogger.info("📊 [ReportDatasource] Loaded ${directIncomes.length} canonical income records from 'incomes'.");
+      AppLogger.info(
+        "📊 [ReportDatasource] Loaded ${directIncomes.length} canonical income records.",
+      );
       return directIncomes;
     } catch (e) {
       AppLogger.error("⚠️ [ReportDatasource] Error fetching 'incomes': $e");
@@ -48,20 +99,32 @@ class ReportRemoteDatasourceImpl implements ReportRemoteDatasource {
   }
 
   @override
-  Future<List<ExpenseModel>> getExpenseReportData(
-    String businessId, {
+  Future<List<ExpenseModel>> getMultiBusinessExpenseReportData(
+    List<String> businessIds, {
     DateTime? startDate,
     DateTime? endDate,
   }) async {
-    final bId = businessId.trim();
-    if (bId.isEmpty) return [];
-    AppLogger.info("📊 [ReportDatasource] Fetching Canonical Expense Data for Business ID: '$bId' (Range: $startDate to $endDate)");
+    final cleanIds = businessIds
+        .map((id) => id.trim())
+        .where((id) => id.isNotEmpty)
+        .toSet()
+        .toList();
+    if (cleanIds.isEmpty) return [];
+
+    AppLogger.info(
+      "📊 [ReportDatasource] Fetching Canonical Expense Data for ${cleanIds.length} Business(es) (Range: $startDate to $endDate)",
+    );
 
     try {
-      var query = supabaseClient
-          .from('expenses')
-          .select()
-          .eq('business_id', bId);
+      var query = cleanIds.length == 1
+          ? supabaseClient
+                .from('expenses')
+                .select()
+                .eq('business_id', cleanIds.first)
+          : supabaseClient
+                .from('expenses')
+                .select()
+                .inFilter('business_id', cleanIds);
 
       if (startDate != null) {
         query = query.gte('expense_date', startDate.toIso8601String());
@@ -76,7 +139,9 @@ class ReportRemoteDatasourceImpl implements ReportRemoteDatasource {
           .map((row) => _fromExpenseRow(row as Map<String, dynamic>))
           .toList();
 
-      AppLogger.info("📊 [ReportDatasource] Loaded ${directExpenses.length} canonical expense records from 'expenses'.");
+      AppLogger.info(
+        "📊 [ReportDatasource] Loaded ${directExpenses.length} canonical expense records.",
+      );
       return directExpenses;
     } catch (e) {
       AppLogger.error("⚠️ [ReportDatasource] Error fetching 'expenses': $e");
@@ -85,13 +150,26 @@ class ReportRemoteDatasourceImpl implements ReportRemoteDatasource {
   }
 
   @override
-  Future<List<TaskModel>> getTaskReportData(String businessId) async {
-    final bId = businessId.trim();
+  Future<List<TaskModel>> getMultiBusinessTaskReportData(
+    List<String> businessIds,
+  ) async {
+    final cleanIds = businessIds
+        .map((id) => id.trim())
+        .where((id) => id.isNotEmpty)
+        .toSet()
+        .toList();
+    if (cleanIds.isEmpty) return [];
+
     try {
-      final response = await supabaseClient
-          .from('tasks')
-          .select()
-          .eq('business_id', bId);
+      final response = cleanIds.length == 1
+          ? await supabaseClient
+                .from('tasks')
+                .select()
+                .eq('business_id', cleanIds.first)
+          : await supabaseClient
+                .from('tasks')
+                .select()
+                .inFilter('business_id', cleanIds);
 
       return (response as List<dynamic>)
           .map((row) => _fromTaskRow(row as Map<String, dynamic>))
@@ -113,18 +191,19 @@ class ReportRemoteDatasourceImpl implements ReportRemoteDatasource {
   TaskModel _fromTaskRow(Map<String, dynamic> row) {
     return TaskModel(
       id: row['id'] as String,
-      businessId: row['business_id'] as String,
-      title: row['title'] as String,
+      businessId: (row['business_id'] ?? '').toString(),
+      title: (row['title'] ?? '').toString(),
       description: row['description'] ?? '',
       priority: row['priority'] ?? 'Medium',
       dueDate: TaskModel.parseDueDate(row['due_date']),
-      isCompleted: (row['status'] as String).toLowerCase() == 'completed',
-      assignedto: row["assigned_to"]?.toString() ?? "",
+      isCompleted:
+          (row['status']?.toString() ?? '').toLowerCase() == 'completed',
+      assignedto: row['assigned_to']?.toString() ?? '',
       createdAt: row['created_at'] != null
           ? TaskModel.parseDueDate(row['created_at'])
           : DateTime.now(),
-      createdBy: row['created_by']?.toString() ?? "",
-      ownerId: row['owner_id']?.toString() ?? "",
+      createdBy: row['created_by']?.toString() ?? '',
+      ownerId: row['owner_id']?.toString() ?? '',
     );
   }
 }

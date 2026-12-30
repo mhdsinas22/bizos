@@ -1,4 +1,6 @@
+import 'package:bizos/core/utils/currency_formatter.dart';
 import 'package:bizos/features/business/data/models/business_model.dart';
+import 'package:bizos/features/reports/domain/entities/whole_business_analytics_entity.dart';
 import 'package:bizos/features/reports/domain/models/business_analytics_models.dart';
 import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
@@ -48,7 +50,7 @@ class ReportPdfRenderers {
                   borderRadius: pw.BorderRadius.circular(4),
                 ),
                 child: pw.Text(
-                  'BIZOS ERP',
+                  'HAPTIC ONE',
                   style: pw.TextStyle(
                     color: PdfColors.white,
                     fontWeight: pw.FontWeight.bold,
@@ -89,7 +91,7 @@ class ReportPdfRenderers {
         mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
         children: [
           pw.Text(
-            'Confidential $documentType | BizOS Enterprise Intelligence Engine',
+            'Confidential $documentType | Haptic One Enterprise Intelligence Engine',
             style: pw.TextStyle(fontSize: 8.5, color: textGrey),
           ),
           pw.Text(
@@ -333,6 +335,80 @@ class ReportPdfRenderers {
           ),
         ],
       ),
+    );
+  }
+
+  static pw.Widget buildBusinessBreakdownSection(
+    List<BusinessPerformanceSummaryEntity> summaries,
+  ) {
+    if (summaries.length <= 1) return pw.SizedBox.shrink();
+
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        pw.SizedBox(height: 14),
+        pw.Text(
+          'Consolidated Business-Wise Performance Breakdown',
+          style: pw.TextStyle(
+            fontSize: 12,
+            fontWeight: pw.FontWeight.bold,
+            color: textDark,
+          ),
+        ),
+        pw.SizedBox(height: 6),
+        pw.Table(
+          border: pw.TableBorder.all(color: borderColor, width: 0.5),
+          children: [
+            pw.TableRow(
+              decoration: pw.BoxDecoration(color: secondaryDark),
+              children: [
+                buildTableHeaderCell('Business Entity'),
+                buildTableHeaderCell('Revenue', alignRight: true),
+                buildTableHeaderCell('Expense', alignRight: true),
+                buildTableHeaderCell('Net Profit', alignRight: true),
+                buildTableHeaderCell('Margin %', alignRight: true),
+                buildTableHeaderCell('Rev Share', alignRight: true),
+              ],
+            ),
+            ...List.generate(summaries.length, (idx) {
+              final s = summaries[idx];
+              final isEven = idx % 2 == 0;
+              return pw.TableRow(
+                decoration: pw.BoxDecoration(
+                  color: isEven ? PdfColors.white : bgLight,
+                ),
+                children: [
+                  buildTableCell(s.business.name, isBold: true),
+                  buildTableCell(
+                    CurrencyFormatter.format(s.revenue),
+                    alignRight: true,
+                  ),
+                  buildTableCell(
+                    CurrencyFormatter.format(s.expense),
+                    alignRight: true,
+                    textColor: dangerColor,
+                  ),
+                  buildTableCell(
+                    CurrencyFormatter.format(s.netProfit),
+                    alignRight: true,
+                    isBold: true,
+                    textColor: s.isProfitable ? successColor : dangerColor,
+                  ),
+                  buildTableCell(
+                    '${s.profitMarginPct.toStringAsFixed(1)}%',
+                    alignRight: true,
+                  ),
+                  buildTableCell(
+                    '${s.revenueSharePct.toStringAsFixed(1)}%',
+                    alignRight: true,
+                    isBold: true,
+                  ),
+                ],
+              );
+            }),
+          ],
+        ),
+      ],
     );
   }
 }

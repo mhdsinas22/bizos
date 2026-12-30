@@ -75,7 +75,7 @@ class _BusinessReportPreviewScreenState
     try {
       final dateFormat = DateFormat('yyyy-MM-dd');
       final buffer = StringBuffer();
-      buffer.writeln('BIZOS ERP ENTERPRISE BUSINESS REPORT');
+      buffer.writeln('HAPTIC ONE ENTERPRISE BUSINESS REPORT');
       buffer.writeln('Business Name:,${widget.business.name}');
       buffer.writeln('Report Type:,${widget.reportTitle}');
       buffer.writeln(
