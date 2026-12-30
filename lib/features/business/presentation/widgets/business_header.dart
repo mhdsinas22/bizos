@@ -1,5 +1,5 @@
 import 'package:bizos/core/theme/app_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:bizos/features/business/data/models/business_model.dart';
 
 class BusinessHeader extends StatelessWidget {

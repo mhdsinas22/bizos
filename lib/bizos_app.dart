@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bizos/core/di/injection.dart';
 import 'package:bizos/core/utils/app_logger.dart';
 import 'package:bizos/features/attachments/data/datasources/attachment_remote_datasource_impl.dart';
@@ -76,6 +78,13 @@ import 'package:bizos/features/reports/data/datasource/report_remote_datasourcei
 import 'package:bizos/features/reports/domain/repo/report_repository.dart';
 import 'package:bizos/features/reports/data/repo/report_repository_impl.dart';
 import 'package:bizos/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:bizos/features/auth/presentation/bloc/auth_state.dart' as app_auth;
+import 'package:bizos/features/personal_expense/presentation/bloc/personal_expense_event.dart';
+import 'package:bizos/features/voice_expense/data/datasources/voice_expense_native_bridge.dart';
+import 'package:bizos/features/voice_expense/domain/usecases/parse_voice_expense_usecase.dart';
+import 'package:bizos/features/voice_expense/domain/usecases/save_voice_expense_usecase.dart';
+import 'package:bizos/features/voice_expense/presentation/bloc/voice_expense_bloc.dart';
+import 'package:bizos/features/voice_expense/presentation/pages/voice_expense_assistant_page.dart';
 import 'package:bizos/features/business/presentation/bloc/business_bloc.dart';
 import 'package:bizos/features/staff/presentation/bloc/staff_bloc.dart';
 import 'package:bizos/features/personal_expense/data/datasource/personal_expense_remote_datasource.dart';
@@ -118,7 +127,7 @@ import 'package:bizos/features/business_members/data/datasources/business_member
 import 'package:bizos/features/business_members/data/repositories/business_member_repository_impl.dart';
 import 'package:bizos/features/business_members/domain/repositories/business_member_repository.dart';
 import 'package:bizos/features/business_members/presentation/bloc/business_member_bloc.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
@@ -258,9 +267,11 @@ class BizosApp extends StatelessWidget {
     final reportRepo = ReportRepositoryImpl(
       reportRemoteDatasource: reportDatasource,
     );
-    final personalExpenseRepo = PersonalExpenseRepositoryImpl(
-      remoteDataSource: personalExpenseDatasource,
-    );
+    final personalExpenseRepo = getIt.isRegistered<PersonalExpenseRepository>()
+        ? getIt<PersonalExpenseRepository>()
+        : PersonalExpenseRepositoryImpl(
+            remoteDataSource: personalExpenseDatasource,
+          );
     final personalExpenseImportRepo = PersonalExpenseImportRepositoryImpl(
       remoteDataSource: PersonalExpenseImportRemoteDatasourceImpl(
         supabaseClient: supabaseClient,
@@ -482,11 +493,24 @@ class BizosApp extends StatelessWidget {
             create: (context) =>
                 getIt<SubscriptionBloc>()..add(LoadSubscriptionEvent()),
           ),
+          BlocProvider<VoiceExpenseBloc>(
+            create: (context) {
+              if (getIt.isRegistered<VoiceExpenseBloc>()) {
+                return getIt<VoiceExpenseBloc>();
+              }
+              final repo = context.read<PersonalExpenseRepository>();
+              return VoiceExpenseBloc(
+                repository: repo,
+                parseUseCase: ParseVoiceExpenseUseCase(repository: repo),
+                saveUseCase: SaveVoiceExpenseUseCase(repository: repo),
+              );
+            },
+          ),
         ],
         child: BlocBuilder<ThemeBloc, ThemeState>(
           builder: (context, themeState) {
             return MaterialApp(
-              title: 'Haptic',
+              title: 'Haptic One',
               navigatorKey: appNavigatorKey,
               debugShowCheckedModeBanner: false,
               theme: AppTheme.lightTheme,
@@ -516,15 +540,20 @@ class _AppStartupFlowState extends State<AppStartupFlow>
     ShortcutConstants.methodChannelName,
   );
 
+  Map<String, dynamic>? _pendingVoiceLaunch;
+  StreamSubscription<String>? _nativeSaveSubscription;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _setupShortcutBridgeListener();
+    _setupVoiceExpenseBridge();
   }
 
   @override
   void dispose() {
+    _nativeSaveSubscription?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -593,8 +622,60 @@ class _AppStartupFlowState extends State<AppStartupFlow>
         .catchError((_) {});
   }
 
+  void _setupVoiceExpenseBridge() {
+    if (!getIt.isRegistered<VoiceExpenseNativeBridge>()) return;
+    final bridge = getIt<VoiceExpenseNativeBridge>();
+    bridge.initialize();
+    bridge.setVoiceLaunchHandler(_handleVoiceLaunchPayload);
+    _nativeSaveSubscription?.cancel();
+    _nativeSaveSubscription = bridge.expenseSavedStream.listen((userId) {
+      if (mounted && userId.isNotEmpty) {
+        context.read<PersonalExpenseBloc>().add(LoadPersonalExpenses(userId));
+      }
+    });
+    bridge.getPendingVoiceLaunch().then((payload) {
+      if (payload != null && payload.isNotEmpty && mounted) {
+        _handleVoiceLaunchPayload(payload);
+      }
+    });
+  }
+
+  void _handleVoiceLaunchPayload(Map<String, dynamic> payload) {
+    if (!mounted) return;
+    final authState = context.read<AuthBloc>().state;
+    if (authState is! app_auth.AuthAuthenticated) {
+      _pendingVoiceLaunch = payload;
+      return;
+    }
+    _openVoiceExpensePage(payload);
+  }
+
+  void _openVoiceExpensePage(Map<String, dynamic> payload) {
+    final query = (payload['query'] as String? ?? '').trim();
+    final autoListen = payload['autoListen'] == true || query.isEmpty;
+    appNavigatorKey.currentState?.push(
+      VoiceExpenseAssistantPage.route(
+        initialUtterance: query.isEmpty ? null : query,
+        autoListenOnOpen: autoListen,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return const SplashScreen();
+    return BlocListener<AuthBloc, app_auth.AuthState>(
+      listener: (context, authState) {
+        if (authState is app_auth.AuthAuthenticated) {
+          final pending = _pendingVoiceLaunch;
+          if (pending != null) {
+            _pendingVoiceLaunch = null;
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) _openVoiceExpensePage(pending);
+            });
+          }
+        }
+      },
+      child: const SplashScreen(),
+    );
   }
 }

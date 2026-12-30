@@ -1,6 +1,6 @@
 import 'package:bizos/core/theme/app_theme.dart';
 import 'package:bizos/features/subscription/presentation/widgets/premium_crown_illustration.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Compact horizontal card displaying the user's current subscription status.
 /// Designed to communicate active plan context clearly without consuming

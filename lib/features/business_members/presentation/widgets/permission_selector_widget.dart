@@ -1,6 +1,6 @@
 import 'package:bizos/core/theme/app_theme.dart';
 import 'package:bizos/features/business_members/domain/entities/business_permission_entity.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class PermissionSelectorWidget extends StatelessWidget {
   final String accessLevel; // 'full' or 'custom'

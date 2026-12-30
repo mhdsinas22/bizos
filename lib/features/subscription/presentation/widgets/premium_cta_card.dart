@@ -1,6 +1,6 @@
 import 'package:bizos/core/theme/app_theme.dart';
 import 'package:bizos/features/subscription/presentation/widgets/premium_crown_illustration.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Bottom promotional CTA card displayed on the Compare Features screen.
 class PremiumCtaCard extends StatelessWidget {

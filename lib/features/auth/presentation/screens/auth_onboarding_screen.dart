@@ -15,7 +15,7 @@ import 'package:bizos/features/auth/presentation/widgets/auth_divider.dart';
 import 'package:bizos/features/auth/presentation/widgets/google_auth_button.dart';
 import 'package:bizos/features/dashboard/presentation/screens/main_dashboard_screen.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class AuthOnboardingScreen extends StatefulWidget {

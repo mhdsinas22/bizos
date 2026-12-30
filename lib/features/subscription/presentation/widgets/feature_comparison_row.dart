@@ -1,5 +1,5 @@
 import 'package:bizos/core/theme/app_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Represents how a feature is offered in a given plan (included check,
 /// not-included cross, or custom text label such as "1 business" / "Unlimited").

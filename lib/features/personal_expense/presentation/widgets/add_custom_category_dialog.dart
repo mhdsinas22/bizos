@@ -5,7 +5,7 @@ import 'package:bizos/features/personal_expense/domain/entities/personal_expense
 import 'package:bizos/features/personal_expense/presentation/bloc/personal_expense_category_bloc.dart';
 import 'package:bizos/features/personal_expense/presentation/bloc/personal_expense_category_event.dart';
 import 'package:bizos/features/personal_expense/presentation/bloc/personal_expense_category_state.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class AddCustomCategoryDialog extends StatefulWidget {

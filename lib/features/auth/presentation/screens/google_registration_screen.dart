@@ -12,7 +12,7 @@ import 'package:bizos/features/auth/presentation/widgets/auth_background_scaffol
 import 'package:bizos/features/auth/presentation/widgets/auth_brand_header.dart';
 import 'package:bizos/features/auth/presentation/widgets/google_auth_button.dart';
 import 'package:bizos/features/dashboard/presentation/screens/main_dashboard_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class GoogleRegistrationScreen extends StatefulWidget {
@@ -182,7 +182,7 @@ class _GoogleRegistrationScreenState extends State<GoogleRegistrationScreen> {
             ScaffoldMessenger.of(context).hideCurrentSnackBar();
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
-                content: Text('Registration complete! Welcome to Haptic.'),
+                content: Text('Registration complete! Welcome to Haptic One.'),
                 backgroundColor: AppTheme.success,
                 behavior: SnackBarBehavior.floating,
                 duration: Duration(seconds: 3),

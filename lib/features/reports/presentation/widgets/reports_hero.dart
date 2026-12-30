@@ -1,5 +1,5 @@
 import 'package:bizos/core/constants/app_images.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:bizos/core/theme/app_theme.dart';
 
 /// Hero banner for the Reporting Console matching the Haptic design reference.

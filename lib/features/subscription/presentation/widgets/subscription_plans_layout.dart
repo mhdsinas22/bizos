@@ -1,7 +1,7 @@
 import 'package:bizos/features/subscription/presentation/pages/subscription_page.dart';
 import 'package:bizos/features/subscription/presentation/widgets/premium_crown_illustration.dart';
 import 'package:bizos/features/subscription/presentation/widgets/subscription_plan_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Responsive layout for the Free and Premium plan cards.
 ///

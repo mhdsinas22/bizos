@@ -1,6 +1,6 @@
 import 'package:bizos/core/constants/app_images.dart';
 import 'package:bizos/core/theme/app_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AuthBrandHeader extends StatelessWidget {
   final double logoSize;
@@ -64,7 +64,7 @@ class AuthBrandHeader extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         Text(
-          'Haptic',
+          'Haptic One',
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: brandFontSize,

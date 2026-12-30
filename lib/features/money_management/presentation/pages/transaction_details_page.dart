@@ -24,7 +24,7 @@ import 'package:bizos/features/money_management/presentation/widgets/history_ske
 import 'package:bizos/features/money_management/presentation/widgets/timeline_bottom_sheet_widget.dart';
 import 'package:bizos/features/money_management/presentation/widgets/timeline_card_widget.dart';
 import 'package:bizos/core/utils/transaction_statement_pdf_generator.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
@@ -52,8 +52,8 @@ class _TransactionDetailsPageState extends State<TransactionDetailsPage> {
   late MoneyTransactionEntity _currentTransaction;
 
   List<String> get _filters => TransactionEventMapper.getFilterOptions(
-        transactionType: _currentTransaction.transactionType,
-      );
+    transactionType: _currentTransaction.transactionType,
+  );
 
   @override
   void initState() {
@@ -97,7 +97,9 @@ class _TransactionDetailsPageState extends State<TransactionDetailsPage> {
         transactionId: _currentTransaction.id,
         isPersonal: widget.isPersonal,
         isRefresh: isRefresh,
-        filterEventType: TransactionEventMapper.mapFilterToEventType(_selectedFilter),
+        filterEventType: TransactionEventMapper.mapFilterToEventType(
+          _selectedFilter,
+        ),
         searchQuery: _searchController.text.trim(),
         ascending: _ascending,
       ),
@@ -137,7 +139,7 @@ class _TransactionDetailsPageState extends State<TransactionDetailsPage> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Generating Haptic PDF Statement...'),
+          content: Text('Generating Haptic One PDF Statement...'),
           duration: Duration(seconds: 1),
         ),
       );
@@ -148,7 +150,7 @@ class _TransactionDetailsPageState extends State<TransactionDetailsPage> {
       );
 
       final filename =
-          'Haptic_Statement_${_currentTransaction.personName.replaceAll(' ', '_')}.pdf';
+          'Haptic_One_Statement_${_currentTransaction.personName.replaceAll(' ', '_')}.pdf';
 
       await TransactionStatementPdfGenerator.sharePdf(pdfBytes, filename);
     } catch (e) {
@@ -174,7 +176,7 @@ class _TransactionDetailsPageState extends State<TransactionDetailsPage> {
       );
 
       final filename =
-          'Haptic_Statement_${_currentTransaction.personName.replaceAll(' ', '_')}.pdf';
+          'Haptic_One_Statement_${_currentTransaction.personName.replaceAll(' ', '_')}.pdf';
 
       await TransactionStatementPdfGenerator.printPdf(pdfBytes, filename);
     } catch (e) {
@@ -211,22 +213,30 @@ class _TransactionDetailsPageState extends State<TransactionDetailsPage> {
             const SizedBox(height: 16),
             Text(
               'Share Transaction Statement',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
             ListTile(
-              leading: const Icon(Icons.picture_as_pdf, color: Color(0xFF75B809)),
-              title: const Text('Share Haptic PDF Statement'),
-              subtitle: const Text('Export professional PDF for WhatsApp & Email'),
+              leading: const Icon(
+                Icons.picture_as_pdf,
+                color: Color(0xFF75B809),
+              ),
+              title: const Text('Share Haptic One PDF Statement'),
+              subtitle: const Text(
+                'Export professional PDF for WhatsApp & Email',
+              ),
               onTap: () {
                 Navigator.pop(bottomSheetContext);
                 _sharePdfStatement();
               },
             ),
             ListTile(
-              leading: const Icon(Icons.print_outlined, color: AppTheme.primaryColor),
+              leading: const Icon(
+                Icons.print_outlined,
+                color: AppTheme.primaryColor,
+              ),
               title: const Text('Print A4 PDF Statement'),
               subtitle: const Text('Send directly to wireless printer'),
               onTap: () {
@@ -235,7 +245,10 @@ class _TransactionDetailsPageState extends State<TransactionDetailsPage> {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.description_outlined, color: Colors.grey),
+              leading: const Icon(
+                Icons.description_outlined,
+                color: Colors.grey,
+              ),
               title: const Text('Share Text Summary'),
               subtitle: const Text('Plain text overview for SMS / WhatsApp'),
               onTap: () {
@@ -265,7 +278,7 @@ class _TransactionDetailsPageState extends State<TransactionDetailsPage> {
       final statementText = await useCase.generateStatementText(
         transaction: _currentTransaction,
         isPersonal: widget.isPersonal,
-        appName: 'HAPTIC',
+        appName: 'HAPTIC ONE',
       );
 
       await SharePlus.instance.share(ShareParams(text: statementText));
@@ -331,10 +344,7 @@ class _TransactionDetailsPageState extends State<TransactionDetailsPage> {
           });
 
           detailsBloc.add(
-            AddDebtEvent(
-              debt: debt,
-              isPersonal: widget.isPersonal,
-            ),
+            AddDebtEvent(debt: debt, isPersonal: widget.isPersonal),
           );
 
           try {
@@ -480,7 +490,8 @@ class _TransactionDetailsPageState extends State<TransactionDetailsPage> {
           ),
           BlocListener<TransactionDetailsBloc, TransactionDetailsState>(
             listener: (context, state) {
-              if (state is TransactionHistoryLoaded && state.parentTransaction != null) {
+              if (state is TransactionHistoryLoaded &&
+                  state.parentTransaction != null) {
                 final updated = state.parentTransaction!;
                 setState(() {
                   _currentTransaction = updated;
@@ -509,7 +520,10 @@ class _TransactionDetailsPageState extends State<TransactionDetailsPage> {
           onRefresh: () async => _loadHistory(isRefresh: true),
           child: ResponsiveCenterBody(
             maxWidth: 1100,
-            padding: EdgeInsets.symmetric(horizontal: horizontalPadding, vertical: 12),
+            padding: EdgeInsets.symmetric(
+              horizontal: horizontalPadding,
+              vertical: 12,
+            ),
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final isWide = constraints.maxWidth >= 800;
@@ -640,7 +654,8 @@ class _TransactionDetailsPageState extends State<TransactionDetailsPage> {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: _currentTransaction.status.toLowerCase() == 'completed'
+                    color:
+                        _currentTransaction.status.toLowerCase() == 'completed'
                         ? AppTheme.success.withValues(alpha: 0.15)
                         : AppTheme.warning.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(12),
@@ -651,9 +666,10 @@ class _TransactionDetailsPageState extends State<TransactionDetailsPage> {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color:
-                          _currentTransaction.status.toLowerCase() == 'completed'
-                              ? AppTheme.success
-                              : AppTheme.warning,
+                          _currentTransaction.status.toLowerCase() ==
+                              'completed'
+                          ? AppTheme.success
+                          : AppTheme.warning,
                       fontWeight: FontWeight.bold,
                       fontSize: 12,
                     ),
@@ -722,7 +738,9 @@ class _TransactionDetailsPageState extends State<TransactionDetailsPage> {
                     context,
                     'Due Date',
                     _currentTransaction.dueDate != null
-                        ? DateFormat('dd MMM yyyy').format(_currentTransaction.dueDate!)
+                        ? DateFormat(
+                            'dd MMM yyyy',
+                          ).format(_currentTransaction.dueDate!)
                         : 'No Due',
                     Icons.calendar_today_outlined,
                   ),
@@ -733,12 +751,14 @@ class _TransactionDetailsPageState extends State<TransactionDetailsPage> {
             // Quick Action Buttons
             LayoutBuilder(
               builder: (context, actionConstraints) {
-                final primaryLabel = TransactionEventMapper.getAddTransactionLabel(
-                  transactionType: _currentTransaction.transactionType,
-                );
-                final secondaryLabel = TransactionEventMapper.getPaymentActionLabel(
-                  transactionType: _currentTransaction.transactionType,
-                );
+                final primaryLabel =
+                    TransactionEventMapper.getAddTransactionLabel(
+                      transactionType: _currentTransaction.transactionType,
+                    );
+                final secondaryLabel =
+                    TransactionEventMapper.getPaymentActionLabel(
+                      transactionType: _currentTransaction.transactionType,
+                    );
 
                 // Stack vertically if container width is too narrow (< 340px)
                 final shouldStack = actionConstraints.maxWidth < 340;
@@ -756,16 +776,17 @@ class _TransactionDetailsPageState extends State<TransactionDetailsPage> {
                       icon: Icon(icon, size: 18),
                       label: FittedBox(
                         fit: BoxFit.scaleDown,
-                        child: Text(
-                          label,
-                          maxLines: 1,
-                          softWrap: false,
-                        ),
+                        child: Text(label, maxLines: 1, softWrap: false),
                       ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: color,
-                        foregroundColor: color == AppTheme.primaryColor ? AppTheme.primaryOnColor : Colors.white,
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
+                        foregroundColor: color == AppTheme.primaryColor
+                            ? AppTheme.primaryOnColor
+                            : Colors.white,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 0,
+                        ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
@@ -1001,7 +1022,9 @@ class _TransactionDetailsPageState extends State<TransactionDetailsPage> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
       decoration: BoxDecoration(
-        color: isDark ? Colors.white.withValues(alpha: 0.04) : Colors.grey.shade100,
+        color: isDark
+            ? Colors.white.withValues(alpha: 0.04)
+            : Colors.grey.shade100,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Column(
@@ -1043,4 +1066,3 @@ class _TransactionDetailsPageState extends State<TransactionDetailsPage> {
     );
   }
 }
-

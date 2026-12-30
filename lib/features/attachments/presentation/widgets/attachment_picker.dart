@@ -1,15 +1,12 @@
 import 'dart:io';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:bizos/core/theme/app_theme.dart';
 
 class AttachmentPicker extends StatelessWidget {
   final Function(File file, String fileName) onImagePicked;
 
-  const AttachmentPicker({
-    super.key,
-    required this.onImagePicked,
-  });
+  const AttachmentPicker({super.key, required this.onImagePicked});
 
   Future<void> _pickImage(BuildContext context, ImageSource source) async {
     try {
@@ -49,16 +46,16 @@ class AttachmentPicker extends StatelessWidget {
           children: [
             const Text(
               'Attach Receipt',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
             ListTile(
               leading: CircleAvatar(
                 backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.1),
-                child: const Icon(Icons.camera_alt_outlined, color: AppTheme.primaryColor),
+                child: const Icon(
+                  Icons.camera_alt_outlined,
+                  color: AppTheme.primaryColor,
+                ),
               ),
               title: const Text('Camera'),
               subtitle: const Text('Take a photo of receipt'),
@@ -71,7 +68,10 @@ class AttachmentPicker extends StatelessWidget {
             ListTile(
               leading: CircleAvatar(
                 backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.1),
-                child: const Icon(Icons.photo_library_outlined, color: AppTheme.primaryColor),
+                child: const Icon(
+                  Icons.photo_library_outlined,
+                  color: AppTheme.primaryColor,
+                ),
               ),
               title: const Text('Gallery'),
               subtitle: const Text('Choose existing photo from gallery'),
@@ -97,10 +97,7 @@ class AttachmentPicker extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
         decoration: BoxDecoration(
-          border: Border.all(
-            color: theme.dividerColor,
-            width: 1.5,
-          ),
+          border: Border.all(color: theme.dividerColor, width: 1.5),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
@@ -123,10 +120,7 @@ class AttachmentPicker extends StatelessWidget {
             const SizedBox(width: 8),
             Text(
               '(Optional)',
-              style: TextStyle(
-                color: theme.disabledColor,
-                fontSize: 12,
-              ),
+              style: TextStyle(color: theme.disabledColor, fontSize: 12),
             ),
           ],
         ),

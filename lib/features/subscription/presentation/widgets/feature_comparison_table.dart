@@ -2,7 +2,7 @@ import 'dart:math' as math;
 import 'package:bizos/core/theme/app_theme.dart';
 import 'package:bizos/features/subscription/presentation/widgets/feature_comparison_row.dart';
 import 'package:bizos/features/subscription/presentation/widgets/premium_crown_illustration.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Compact promotional hero card shown at the top of the Compare Features screen.
 class CompareFeaturesHeroCard extends StatelessWidget {

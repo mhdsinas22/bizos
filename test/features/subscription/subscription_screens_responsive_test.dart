@@ -6,7 +6,7 @@ import 'package:bizos/features/subscription/presentation/bloc/subscription_state
 import 'package:bizos/features/subscription/presentation/pages/compare_features_page.dart';
 import 'package:bizos/features/subscription/presentation/pages/subscription_page.dart';
 import 'package:bizos/features/subscription/presentation/widgets/plan_price_section.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 

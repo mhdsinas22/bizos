@@ -1,5 +1,5 @@
 import 'dart:io';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:bizos/core/theme/app_theme.dart';
 import 'package:bizos/features/attachments/presentation/widgets/attachment_picker.dart';
 import 'package:bizos/features/attachments/presentation/widgets/full_screen_image_viewer.dart';
@@ -27,9 +27,7 @@ class AttachmentPreview extends StatelessWidget {
       decoration: BoxDecoration(
         color: theme.cardColor,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: theme.dividerColor,
-        ),
+        border: Border.all(color: theme.dividerColor),
       ),
       child: Row(
         children: [
@@ -39,10 +37,8 @@ class AttachmentPreview extends StatelessWidget {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => FullScreenImageViewer(
-                    imageFile: file,
-                    title: fileName,
-                  ),
+                  builder: (context) =>
+                      FullScreenImageViewer(imageFile: file, title: fileName),
                 ),
               );
             },
@@ -71,20 +67,14 @@ class AttachmentPreview extends StatelessWidget {
               children: [
                 const Text(
                   'Receipt Attached',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13,
-                  ),
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   fileName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: theme.disabledColor,
-                  ),
+                  style: TextStyle(fontSize: 12, color: theme.disabledColor),
                 ),
               ],
             ),
@@ -112,7 +102,11 @@ class AttachmentPreview extends StatelessWidget {
           ),
           IconButton(
             tooltip: 'Remove image',
-            icon: const Icon(Icons.delete_outline, color: AppTheme.error, size: 20),
+            icon: const Icon(
+              Icons.delete_outline,
+              color: AppTheme.error,
+              size: 20,
+            ),
             onPressed: onRemove,
           ),
         ],

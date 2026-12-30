@@ -4,7 +4,7 @@ import 'package:bizos/features/auth/data/models/user_model.dart';
 import 'package:bizos/features/business_members/domain/entities/business_permission_entity.dart';
 import 'package:bizos/features/business_members/presentation/screens/business_members_screen.dart';
 import 'package:bizos/features/staff/presentation/screens/staff_list_view.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class StaffTab extends StatelessWidget {
   final UserModel user;

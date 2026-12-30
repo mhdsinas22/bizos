@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bizos/core/theme/app_theme.dart';
 import 'package:bizos/core/utils/currency_formatter.dart';
@@ -151,10 +151,17 @@ class _InvoiceListScreenState extends State<InvoiceListScreen>
                       borderRadius: BorderRadius.circular(14),
                     ),
                   ),
-                  icon: const Icon(Icons.post_add_outlined, size: 18, color: AppTheme.primaryOnColor),
+                  icon: const Icon(
+                    Icons.post_add_outlined,
+                    size: 18,
+                    color: AppTheme.primaryOnColor,
+                  ),
                   label: const Text(
                     'Create Invoice',
-                    style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.primaryOnColor),
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.primaryOnColor,
+                    ),
                   ),
                 ),
               ],

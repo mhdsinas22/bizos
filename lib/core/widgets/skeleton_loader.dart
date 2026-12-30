@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Modern shimmer skeleton loader widget for loading states.
 class SkeletonLoader extends StatefulWidget {

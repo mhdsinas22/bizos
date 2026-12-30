@@ -8,7 +8,7 @@ import 'package:bizos/features/business_members/presentation/bloc/business_membe
 import 'package:bizos/features/business_members/presentation/bloc/business_member_state.dart';
 import 'package:bizos/features/business_members/presentation/widgets/access_level_selector_widget.dart';
 import 'package:bizos/features/business_members/presentation/widgets/permission_selector_widget.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class EditMemberPermissionsScreen extends StatefulWidget {

@@ -7,7 +7,7 @@ import 'package:bizos/features/finance/presentation/bloc/category_bloc.dart';
 import 'package:bizos/features/finance/presentation/bloc/category_event.dart';
 import 'package:bizos/features/finance/presentation/bloc/category_state.dart';
 import 'package:bizos/features/finance/presentation/widgets/category_form_sheet.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
@@ -50,17 +50,13 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen>
     _fetchCategoriesForCurrentTab();
   }
 
-  CategoryType get _currentType => _tabController.index == 0
-      ? CategoryType.income
-      : CategoryType.expense;
+  CategoryType get _currentType =>
+      _tabController.index == 0 ? CategoryType.income : CategoryType.expense;
 
   void _fetchCategoriesForCurrentTab() {
     context.read<CategoryBloc>().add(
-          FetchCategoriesEvent(
-            businessId: widget.businessId,
-            type: _currentType,
-          ),
-        );
+      FetchCategoriesEvent(businessId: widget.businessId, type: _currentType),
+    );
   }
 
   void _openCategoryForm({CategoryEntity? categoryToEdit}) {
@@ -94,13 +90,13 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen>
             onPressed: () {
               Navigator.pop(dialogContext);
               context.read<CategoryBloc>().add(
-                    DeleteCategoryEvent(
-                      id: category.id,
-                      type: category.type,
-                      businessId: widget.businessId,
-                      categoryName: category.name,
-                    ),
-                  );
+                DeleteCategoryEvent(
+                  id: category.id,
+                  type: category.type,
+                  businessId: widget.businessId,
+                  categoryName: category.name,
+                ),
+              );
             },
             style: ElevatedButton.styleFrom(backgroundColor: AppTheme.error),
             child: const Text('Delete'),
@@ -185,7 +181,9 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen>
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openCategoryForm(),
         icon: const Icon(Icons.add),
-        label: Text('Add ${_currentType == CategoryType.income ? 'Income' : 'Expense'} Category'),
+        label: Text(
+          'Add ${_currentType == CategoryType.income ? 'Income' : 'Expense'} Category',
+        ),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: AppTheme.primaryOnColor,
       ),
@@ -340,11 +338,16 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen>
                             value: 'delete',
                             child: Row(
                               children: [
-                                Icon(Icons.delete_outline,
-                                    size: 18, color: AppTheme.error),
+                                Icon(
+                                  Icons.delete_outline,
+                                  size: 18,
+                                  color: AppTheme.error,
+                                ),
                                 SizedBox(width: 10),
-                                Text('Delete',
-                                    style: TextStyle(color: AppTheme.error)),
+                                Text(
+                                  'Delete',
+                                  style: TextStyle(color: AppTheme.error),
+                                ),
                               ],
                             ),
                           ),

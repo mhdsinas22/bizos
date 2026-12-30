@@ -1,11 +1,11 @@
 {
-    "name": "Haptic ERP",
-    "short_name": "Haptic",
+    "name": "Haptic One",
+    "short_name": "Haptic One",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0B0F17",
     "theme_color": "#9ACB4C",
-    "description": "Grow your business with Haptic ERP.",
+    "description": "Grow your business with Haptic One.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

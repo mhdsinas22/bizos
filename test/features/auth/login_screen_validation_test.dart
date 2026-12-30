@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bizos/core/config/auth_config.dart';
@@ -54,7 +54,7 @@ void main() {
         await tester.pumpWidget(createTestApp(const LoginScreen(), fakeBloc));
 
         // Verify branding is intact
-        expect(find.text('Haptic'), findsOneWidget);
+        expect(find.text('Haptic One'), findsOneWidget);
         expect(find.text('Sign In'), findsNWidgets(2));
         expect(find.text('Email'), findsOneWidget);
         expect(find.text('Enter your email'), findsOneWidget);

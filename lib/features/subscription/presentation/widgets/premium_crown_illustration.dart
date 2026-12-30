@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Custom vector crown icon matching the Haptic One Premium crown motif.
 class CrownBadgeIcon extends StatelessWidget {

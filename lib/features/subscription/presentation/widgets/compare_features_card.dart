@@ -1,5 +1,5 @@
 import 'package:bizos/core/theme/app_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Tappable bottom navigation card that opens the full Compare All Features screen.
 class CompareFeaturesCard extends StatelessWidget {

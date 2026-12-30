@@ -1,5 +1,5 @@
 import 'package:bizos/core/widgets/glass_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class HistorySkeletonLoader extends StatelessWidget {
   const HistorySkeletonLoader({super.key});

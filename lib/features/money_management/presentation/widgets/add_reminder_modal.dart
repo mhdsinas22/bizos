@@ -1,5 +1,5 @@
 import 'package:bizos/core/widgets/custom_button.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class AddReminderModal extends StatefulWidget {
@@ -32,7 +32,8 @@ class _AddReminderModalState extends State<AddReminderModal> {
   @override
   void initState() {
     super.initState();
-    _notesController.text = 'Payment reminder sent for pending balance ₹${widget.balance.toStringAsFixed(2)}.';
+    _notesController.text =
+        'Payment reminder sent for pending balance ₹${widget.balance.toStringAsFixed(2)}.';
   }
 
   @override
@@ -47,7 +48,9 @@ class _AddReminderModalState extends State<AddReminderModal> {
         ? 'Hi ${widget.personName}, a friendly reminder regarding the pending amount of ₹${widget.balance.toStringAsFixed(2)}. Please arrange for payment at your earliest convenience. Thank you!'
         : 'Hi ${widget.personName}, regarding the payment of ₹${widget.balance.toStringAsFixed(2)}. Thank you!';
 
-    final uri = Uri.parse('https://wa.me/$cleanPhone?text=${Uri.encodeComponent(typeText)}');
+    final uri = Uri.parse(
+      'https://wa.me/$cleanPhone?text=${Uri.encodeComponent(typeText)}',
+    );
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
     }
@@ -94,7 +97,9 @@ class _AddReminderModalState extends State<AddReminderModal> {
             Text(
               'Recording a reminder logs an audit event without modifying the account balance.',
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.7),
+                color: theme.textTheme.bodyMedium?.color?.withValues(
+                  alpha: 0.7,
+                ),
               ),
             ),
             const SizedBox(height: 16),
@@ -103,7 +108,9 @@ class _AddReminderModalState extends State<AddReminderModal> {
               maxLines: 3,
               decoration: InputDecoration(
                 labelText: 'Reminder Notes',
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
             ),
             const SizedBox(height: 16),
@@ -118,10 +125,7 @@ class _AddReminderModalState extends State<AddReminderModal> {
               ),
               const SizedBox(height: 12),
             ],
-            CustomButton(
-              text: 'Log Reminder in Timeline',
-              onPressed: _submit,
-            ),
+            CustomButton(text: 'Log Reminder in Timeline', onPressed: _submit),
             const SizedBox(height: 24),
           ],
         ),

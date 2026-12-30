@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:bizos/core/theme/app_theme.dart';
 import 'package:bizos/features/business/data/models/business_model.dart';
 
@@ -72,7 +72,9 @@ class ReportConfigurationCard extends StatelessWidget {
                       width: 36,
                       height: 36,
                       decoration: BoxDecoration(
-                        color: AppTheme.primaryColor.withValues(alpha: isDark ? 0.2 : 0.12),
+                        color: AppTheme.primaryColor.withValues(
+                          alpha: isDark ? 0.2 : 0.12,
+                        ),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Icon(
@@ -249,7 +251,9 @@ class ReportConfigurationCard extends StatelessWidget {
                       width: 36,
                       height: 36,
                       decoration: BoxDecoration(
-                        color: AppTheme.primaryColor.withValues(alpha: isDark ? 0.2 : 0.12),
+                        color: AppTheme.primaryColor.withValues(
+                          alpha: isDark ? 0.2 : 0.12,
+                        ),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Icon(
@@ -314,7 +318,9 @@ class ReportConfigurationCard extends StatelessWidget {
                                 width: 34,
                                 height: 34,
                                 decoration: BoxDecoration(
-                                  color: AppTheme.primaryColor.withValues(alpha: isDark ? 0.2 : 0.12),
+                                  color: AppTheme.primaryColor.withValues(
+                                    alpha: isDark ? 0.2 : 0.12,
+                                  ),
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Icon(

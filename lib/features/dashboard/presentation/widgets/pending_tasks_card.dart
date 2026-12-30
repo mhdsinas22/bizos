@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:bizos/core/theme/app_theme.dart';
 
 /// Clean, compact card displaying pending tasks summary.

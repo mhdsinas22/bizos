@@ -8,7 +8,8 @@ import UIKit
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
     if let url = launchOptions?[.url] as? URL {
-      ShortcutBridge.shared.handleOpenURL(url)
+      _ = ShortcutBridge.shared.handleOpenURL(url)
+      _ = VoiceExpenseBridge.shared.handleOpenURL(url)
     }
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
@@ -18,6 +19,9 @@ import UIKit
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "ShortcutBridge") {
       ShortcutBridge.shared.setup(with: registrar.messenger())
     }
+    if let voiceRegistrar = engineBridge.pluginRegistry.registrar(forPlugin: "VoiceExpenseBridge") {
+      VoiceExpenseBridge.shared.setup(with: voiceRegistrar.messenger())
+    }
   }
 
   override func application(
@@ -25,6 +29,9 @@ import UIKit
     open url: URL,
     options: [UIApplication.OpenURLOptionsKey: Any] = [:]
   ) -> Bool {
+    if VoiceExpenseBridge.shared.handleOpenURL(url) {
+      return true
+    }
     if ShortcutBridge.shared.handleOpenURL(url) {
       return true
     }

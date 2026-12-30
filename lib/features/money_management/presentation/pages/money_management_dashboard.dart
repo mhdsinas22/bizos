@@ -9,7 +9,7 @@ import 'package:bizos/features/money_management/presentation/bloc/money_manageme
 import 'package:bizos/features/money_management/presentation/bloc/personal_money_management_bloc.dart';
 import 'package:bizos/features/money_management/presentation/bloc/business_money_management_bloc.dart';
 import 'package:bizos/features/money_management/presentation/pages/transaction_list_page.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class MoneyManagementDashboard extends StatelessWidget {

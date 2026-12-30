@@ -2,7 +2,7 @@ import 'package:bizos/core/theme/app_theme.dart';
 import 'package:bizos/features/auth/data/models/user_model.dart';
 import 'package:bizos/features/dashboard/presentation/widgets/dashboard_profile_sheet.dart';
 import 'package:bizos/features/dashboard/presentation/widgets/dashboard_settings_sheet.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Compact, properly aligned top header for the Subscription screen.
 /// Displays optional back navigation, Haptic branding, role subtitle,
@@ -18,7 +18,7 @@ class SubscriptionHeader extends StatelessWidget {
   const SubscriptionHeader({
     super.key,
     this.user,
-    this.title = 'Haptic',
+    this.title = 'Haptic One',
     this.subtitle = 'Owner Console',
     this.onSettingsTap,
     this.onProfileTap,

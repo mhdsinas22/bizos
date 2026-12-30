@@ -22,7 +22,7 @@ import 'package:bizos/features/money_management/presentation/bloc/transaction_de
 import 'package:bizos/features/money_management/presentation/pages/add_transaction_page.dart';
 import 'package:bizos/features/money_management/presentation/pages/transaction_details_page.dart';
 import 'package:bizos/features/money_management/presentation/utils/transaction_event_mapper.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
@@ -130,7 +130,7 @@ class _TransactionListPageState extends State<TransactionListPage> {
       final statementText = await useCase.generateStatementText(
         transaction: tx,
         isPersonal: widget.businessId == null,
-        appName: 'HAPTIC',
+        appName: 'HAPTIC ONE',
       );
 
       // ignore: deprecated_member_use

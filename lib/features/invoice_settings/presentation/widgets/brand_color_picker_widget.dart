@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class BrandColorPickerWidget extends StatefulWidget {
   final String currentColorHex;
@@ -39,7 +39,9 @@ class _BrandColorPickerWidgetState extends State<BrandColorPickerWidget> {
   @override
   void initState() {
     super.initState();
-    _hexController = TextEditingController(text: _formatHex(widget.currentColorHex));
+    _hexController = TextEditingController(
+      text: _formatHex(widget.currentColorHex),
+    );
   }
 
   @override
@@ -131,7 +133,9 @@ class _BrandColorPickerWidgetState extends State<BrandColorPickerWidget> {
                     .toUpperCase();
 
             return AlertDialog(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
               title: Row(
                 children: [
                   Container(
@@ -144,7 +148,10 @@ class _BrandColorPickerWidgetState extends State<BrandColorPickerWidget> {
                     ),
                   ),
                   const SizedBox(width: 10),
-                  const Text('Custom Brand Color Picker', style: TextStyle(fontSize: 18)),
+                  const Text(
+                    'Custom Brand Color Picker',
+                    style: TextStyle(fontSize: 18),
+                  ),
                 ],
               ),
               content: SingleChildScrollView(
@@ -162,7 +169,7 @@ class _BrandColorPickerWidgetState extends State<BrandColorPickerWidget> {
                             color: selectedColor.withValues(alpha: 0.4),
                             blurRadius: 12,
                             offset: const Offset(0, 4),
-                          )
+                          ),
                         ],
                       ),
                       child: Center(
@@ -184,7 +191,16 @@ class _BrandColorPickerWidgetState extends State<BrandColorPickerWidget> {
                     // Red Slider
                     Row(
                       children: [
-                        const SizedBox(width: 20, child: Text('R', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.red))),
+                        const SizedBox(
+                          width: 20,
+                          child: Text(
+                            'R',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: Colors.red,
+                            ),
+                          ),
+                        ),
                         Expanded(
                           child: Slider(
                             value: red,
@@ -194,41 +210,79 @@ class _BrandColorPickerWidgetState extends State<BrandColorPickerWidget> {
                             onChanged: (val) => setDialogState(() => red = val),
                           ),
                         ),
-                        SizedBox(width: 36, child: Text('${red.round()}', textAlign: TextAlign.right)),
+                        SizedBox(
+                          width: 36,
+                          child: Text(
+                            '${red.round()}',
+                            textAlign: TextAlign.right,
+                          ),
+                        ),
                       ],
                     ),
 
                     // Green Slider
                     Row(
                       children: [
-                        const SizedBox(width: 20, child: Text('G', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.green))),
+                        const SizedBox(
+                          width: 20,
+                          child: Text(
+                            'G',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: Colors.green,
+                            ),
+                          ),
+                        ),
                         Expanded(
                           child: Slider(
                             value: green,
                             min: 0,
                             max: 255,
                             activeColor: Colors.green,
-                            onChanged: (val) => setDialogState(() => green = val),
+                            onChanged: (val) =>
+                                setDialogState(() => green = val),
                           ),
                         ),
-                        SizedBox(width: 36, child: Text('${green.round()}', textAlign: TextAlign.right)),
+                        SizedBox(
+                          width: 36,
+                          child: Text(
+                            '${green.round()}',
+                            textAlign: TextAlign.right,
+                          ),
+                        ),
                       ],
                     ),
 
                     // Blue Slider
                     Row(
                       children: [
-                        const SizedBox(width: 20, child: Text('B', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.blue))),
+                        const SizedBox(
+                          width: 20,
+                          child: Text(
+                            'B',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: Colors.blue,
+                            ),
+                          ),
+                        ),
                         Expanded(
                           child: Slider(
                             value: blue,
                             min: 0,
                             max: 255,
                             activeColor: Colors.blue,
-                            onChanged: (val) => setDialogState(() => blue = val),
+                            onChanged: (val) =>
+                                setDialogState(() => blue = val),
                           ),
                         ),
-                        SizedBox(width: 36, child: Text('${blue.round()}', textAlign: TextAlign.right)),
+                        SizedBox(
+                          width: 36,
+                          child: Text(
+                            '${blue.round()}',
+                            textAlign: TextAlign.right,
+                          ),
+                        ),
                       ],
                     ),
                   ],
@@ -245,13 +299,18 @@ class _BrandColorPickerWidgetState extends State<BrandColorPickerWidget> {
                     foregroundColor: selectedColor.computeLuminance() > 0.5
                         ? Colors.black
                         : Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                   onPressed: () {
                     Navigator.of(dialogCtx).pop();
                     _selectColor(hexString);
                   },
-                  child: const Text('Select Color', style: TextStyle(fontWeight: FontWeight.bold)),
+                  child: const Text(
+                    'Select Color',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
                 ),
               ],
             );
@@ -318,8 +377,13 @@ class _BrandColorPickerWidgetState extends State<BrandColorPickerWidget> {
                     tooltip: 'Open Custom Color Palette',
                     onPressed: () => _openCustomColorDialog(context),
                   ),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
                 ),
                 onChanged: (val) {
                   String clean = val.replaceAll('#', '').trim();
@@ -345,7 +409,9 @@ class _BrandColorPickerWidgetState extends State<BrandColorPickerWidget> {
               tooltip: 'Custom Color Wheel',
               icon: const Icon(Icons.palette_outlined),
               style: IconButton.styleFrom(
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
                 padding: const EdgeInsets.all(14),
               ),
             ),
@@ -368,7 +434,8 @@ class _BrandColorPickerWidgetState extends State<BrandColorPickerWidget> {
           runSpacing: 10,
           children: _suggestedColors.map((hex) {
             final color = _parseColor(hex);
-            final selected = widget.currentColorHex.toUpperCase().replaceAll('#', '') ==
+            final selected =
+                widget.currentColorHex.toUpperCase().replaceAll('#', '') ==
                 hex.toUpperCase().replaceAll('#', '');
 
             return GestureDetector(

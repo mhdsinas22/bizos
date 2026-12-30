@@ -1,6 +1,6 @@
 import 'package:bizos/core/theme/app_theme.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
 enum InstructionCardType {
   openSettings,
@@ -13,10 +13,7 @@ enum InstructionCardType {
 class ShortcutInstructionCard extends StatelessWidget {
   final InstructionCardType type;
 
-  const ShortcutInstructionCard({
-    super.key,
-    required this.type,
-  });
+  const ShortcutInstructionCard({super.key, required this.type});
 
   @override
   Widget build(BuildContext context) {
@@ -236,7 +233,6 @@ class ShortcutInstructionCard extends StatelessWidget {
               iconBg: Colors.deepPurple,
               title: 'Siri',
               isDark: isDark,
-              isLast: true,
             ),
           ],
         );
@@ -306,7 +302,6 @@ class ShortcutInstructionCard extends StatelessWidget {
               iconBg: Colors.grey,
               title: 'Keyboards',
               isDark: isDark,
-              isLast: true,
             ),
           ],
         );
@@ -331,11 +326,7 @@ class ShortcutInstructionCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 6),
-            _buildToggleRow(
-              title: 'Reachability',
-              value: true,
-              isDark: isDark,
-            ),
+            _buildToggleRow(title: 'Reachability', value: true, isDark: isDark),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               child: Text(
@@ -374,15 +365,8 @@ class ShortcutInstructionCard extends StatelessWidget {
               isHighlighted: true,
               isDark: isDark,
             ),
-            _buildSettingsRow(
-              title: 'Triple Tap',
-              isDark: isDark,
-            ),
-            _buildToggleRow(
-              title: 'Show Banner',
-              value: true,
-              isDark: isDark,
-            ),
+            _buildSettingsRow(title: 'Triple Tap', isDark: isDark),
+            _buildToggleRow(title: 'Show Banner', value: true, isDark: isDark),
             const SizedBox(height: 12),
           ],
         );
@@ -390,13 +374,9 @@ class ShortcutInstructionCard extends StatelessWidget {
       case InstructionCardType.selectShortcut:
         return Column(
           children: [
-            _buildSettingsRow(
-              title: 'None',
-              showArrow: false,
-              isDark: isDark,
-            ),
+            _buildSettingsRow(title: 'None', showArrow: false, isDark: isDark),
             _buildShortcutSelectionRow(
-              title: 'Haptic – Quick Add Expense',
+              title: 'Haptic One – Quick Add Expense',
               isSelected: true,
               isDark: isDark,
             ),
@@ -413,7 +393,6 @@ class ShortcutInstructionCard extends StatelessWidget {
               leadingBg: Colors.amber,
               showArrow: false,
               isDark: isDark,
-              isLast: true,
             ),
           ],
         );
@@ -429,7 +408,6 @@ class ShortcutInstructionCard extends StatelessWidget {
     String? trailingText,
     bool isHighlighted = false,
     bool showArrow = true,
-    bool isLast = false,
     required bool isDark,
   }) {
     return Container(
@@ -439,7 +417,9 @@ class ShortcutInstructionCard extends StatelessWidget {
             : Colors.transparent,
         border: isHighlighted
             ? Border.all(
-                color: AppTheme.primaryColor.withValues(alpha: isDark ? 0.6 : 0.4),
+                color: AppTheme.primaryColor.withValues(
+                  alpha: isDark ? 0.6 : 0.4,
+                ),
                 width: 1.5,
               )
             : null,

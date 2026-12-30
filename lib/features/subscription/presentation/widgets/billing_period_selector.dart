@@ -1,6 +1,6 @@
 import 'package:bizos/core/theme/app_theme.dart';
 import 'package:bizos/features/subscription/domain/enities/subscription.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Cohesive segmented billing cycle selector (Monthly / Yearly) with
 /// responsive "Save 17%" badge placement.

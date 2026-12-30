@@ -201,7 +201,7 @@ Deno.serve(async (req: Request) => {
 
     const resendApiKey = Deno.env.get("RESEND_API_KEY");
     const resendFromEmail =
-      Deno.env.get("RESEND_FROM_EMAIL") ?? "Haptic <onboarding@resend.dev>";
+      Deno.env.get("RESEND_FROM_EMAIL") ?? "Haptic One <onboarding@resend.dev>";
 
     if (!resendApiKey) {
       await adminClient
@@ -252,7 +252,7 @@ Deno.serve(async (req: Request) => {
         <h2 style="margin:0 0 12px;color:#0f172a;">You've been invited to join ${businessName}</h2>
         <p style="color:#475569;line-height:1.5;">Hi ${recipientName},</p>
         <p style="color:#475569;line-height:1.5;">
-          <strong>${inviterName}</strong> has invited you to collaborate on <strong>${businessName}</strong> in Haptic.
+          <strong>${inviterName}</strong> has invited you to collaborate on <strong>${businessName}</strong> in Haptic One.
         </p>
         <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:16px;margin:20px 0;">
           <p style="margin:4px 0;color:#0f172a;"><strong>Business:</strong> ${businessName}</p>
@@ -262,7 +262,7 @@ Deno.serve(async (req: Request) => {
           ${permissionsHtml}
         </div>
         <p style="color:#475569;line-height:1.5;">
-          Open the Haptic application and sign in with <strong>${invitation.invited_email}</strong> to review and accept or decline this invitation directly from your dashboard, or use the secure link below:
+          Open the Haptic One application and sign in with <strong>${invitation.invited_email}</strong> to review and accept or decline this invitation directly from your dashboard, or use the secure link below:
         </p>
         <div style="margin:24px 0;text-align:center;">
           <a href="${acceptanceLink}" style="display:inline-block;background:#0f172a;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:10px;font-weight:600;">

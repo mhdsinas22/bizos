@@ -1,6 +1,6 @@
 import 'package:bizos/features/finance/domain/entities/category_entity.dart';
 import 'package:bizos/features/finance/presentation/widgets/category_form_sheet.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AddCategoryBottomSheet extends StatelessWidget {
   final String businessId;

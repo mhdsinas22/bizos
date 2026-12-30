@@ -1,5 +1,5 @@
 import 'dart:io';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:bizos/features/invoice_settings/domain/entities/invoice_settings_entity.dart';
@@ -19,7 +19,8 @@ class BusinessLogoUploadWidget extends StatefulWidget {
   });
 
   @override
-  State<BusinessLogoUploadWidget> createState() => _BusinessLogoUploadWidgetState();
+  State<BusinessLogoUploadWidget> createState() =>
+      _BusinessLogoUploadWidgetState();
 }
 
 class _BusinessLogoUploadWidgetState extends State<BusinessLogoUploadWidget> {
@@ -53,7 +54,9 @@ class _BusinessLogoUploadWidgetState extends State<BusinessLogoUploadWidget> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Selected image exceeds 5MB limit. Please choose a smaller logo.'),
+              content: Text(
+                'Selected image exceeds 5MB limit. Please choose a smaller logo.',
+              ),
               backgroundColor: Colors.red,
             ),
           );
@@ -67,12 +70,12 @@ class _BusinessLogoUploadWidgetState extends State<BusinessLogoUploadWidget> {
 
       if (mounted) {
         context.read<InvoiceSettingsBloc>().add(
-              UploadLogoEvent(
-                businessId: widget.businessId,
-                file: file,
-                currentSettings: widget.currentSettings,
-              ),
-            );
+          UploadLogoEvent(
+            businessId: widget.businessId,
+            file: file,
+            currentSettings: widget.currentSettings,
+          ),
+        );
       }
     } catch (e) {
       if (mounted) {
@@ -114,8 +117,8 @@ class _BusinessLogoUploadWidgetState extends State<BusinessLogoUploadWidget> {
               onPressed: () {
                 Navigator.of(dialogContext).pop();
                 context.read<InvoiceSettingsBloc>().add(
-                      DeleteLogoEvent(currentSettings: widget.currentSettings),
-                    );
+                  DeleteLogoEvent(currentSettings: widget.currentSettings),
+                );
                 widget.onLogoUrlChanged('');
               },
               child: const Text('Remove Logo'),
@@ -145,16 +148,14 @@ class _BusinessLogoUploadWidgetState extends State<BusinessLogoUploadWidget> {
           );
         } else if (state is InvoiceSettingsError) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(state.message),
-              backgroundColor: Colors.red,
-            ),
+            SnackBar(content: Text(state.message), backgroundColor: Colors.red),
           );
         }
       },
       child: BlocBuilder<InvoiceSettingsBloc, InvoiceSettingsState>(
         builder: (context, state) {
-          final isUploading = _isUploadingLocally || state is LogoUploadingState;
+          final isUploading =
+              _isUploadingLocally || state is LogoUploadingState;
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -171,10 +172,17 @@ class _BusinessLogoUploadWidgetState extends State<BusinessLogoUploadWidget> {
                   if (hasLogo && !isUploading)
                     TextButton.icon(
                       onPressed: _removeLogo,
-                      icon: const Icon(Icons.delete_outline, size: 18, color: Colors.red),
+                      icon: const Icon(
+                        Icons.delete_outline,
+                        size: 18,
+                        color: Colors.red,
+                      ),
                       label: const Text(
                         'Remove',
-                        style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          color: Colors.red,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                 ],
@@ -186,7 +194,9 @@ class _BusinessLogoUploadWidgetState extends State<BusinessLogoUploadWidget> {
                   height: 140,
                   width: double.infinity,
                   decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF1E293B) : Colors.grey.shade100,
+                    color: isDark
+                        ? const Color(0xFF1E293B)
+                        : Colors.grey.shade100,
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
                       color: theme.primaryColor.withValues(alpha: 0.3),
@@ -200,7 +210,10 @@ class _BusinessLogoUploadWidgetState extends State<BusinessLogoUploadWidget> {
                       SizedBox(height: 14),
                       Text(
                         'Uploading logo to storage...',
-                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ],
                   ),
@@ -209,7 +222,9 @@ class _BusinessLogoUploadWidgetState extends State<BusinessLogoUploadWidget> {
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF1E293B) : Colors.grey.shade50,
+                    color: isDark
+                        ? const Color(0xFF1E293B)
+                        : Colors.grey.shade50,
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
                       color: isDark ? Colors.white12 : Colors.black12,
@@ -241,12 +256,18 @@ class _BusinessLogoUploadWidgetState extends State<BusinessLogoUploadWidget> {
                             loadingBuilder: (context, child, progress) {
                               if (progress == null) return child;
                               return const Center(
-                                child: CircularProgressIndicator(strokeWidth: 2),
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
                               );
                             },
                             errorBuilder: (context, error, stackTrace) {
                               return const Center(
-                                child: Icon(Icons.broken_image, color: Colors.grey, size: 32),
+                                child: Icon(
+                                  Icons.broken_image,
+                                  color: Colors.grey,
+                                  size: 32,
+                                ),
                               );
                             },
                           ),
@@ -261,7 +282,10 @@ class _BusinessLogoUploadWidgetState extends State<BusinessLogoUploadWidget> {
                           children: [
                             const Text(
                               'Logo Preview',
-                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14,
+                              ),
                             ),
                             const SizedBox(height: 4),
                             Text(
@@ -295,7 +319,10 @@ class _BusinessLogoUploadWidgetState extends State<BusinessLogoUploadWidget> {
                   borderRadius: BorderRadius.circular(16),
                   child: Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 24,
+                      horizontal: 16,
+                    ),
                     decoration: BoxDecoration(
                       color: isDark
                           ? theme.primaryColor.withValues(alpha: 0.05)
@@ -340,7 +367,10 @@ class _BusinessLogoUploadWidgetState extends State<BusinessLogoUploadWidget> {
                         const SizedBox(height: 12),
                         ElevatedButton.icon(
                           onPressed: _pickAndUploadLogo,
-                          icon: const Icon(Icons.upload_file_outlined, size: 18),
+                          icon: const Icon(
+                            Icons.upload_file_outlined,
+                            size: 18,
+                          ),
                           label: const Text('Upload Logo'),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: theme.primaryColor,

@@ -1,5 +1,5 @@
 import 'package:bizos/features/shortcut/presentation/pages/quick_add_onboarding_page.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bizos/core/theme/app_theme.dart';
 import 'package:bizos/core/theme/theme_bloc.dart';
@@ -217,7 +217,7 @@ class DashboardSettingsSheet extends StatelessWidget {
                         ),
                       ),
                       title: const Text(
-                        'Haptic AI Assistant',
+                        'Haptic One AI Assistant',
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
                           fontSize: 14,
@@ -295,7 +295,7 @@ class DashboardSettingsSheet extends StatelessWidget {
                         ),
                       ),
                       title: const Text(
-                        'About Haptic',
+                        'About Haptic One',
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
                           fontSize: 14,

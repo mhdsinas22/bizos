@@ -1,5 +1,5 @@
 import 'package:bizos/core/theme/app_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Immutable data model for a single feature bullet inside a plan card.
 class PlanFeatureData {

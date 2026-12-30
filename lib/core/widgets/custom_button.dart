@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:bizos/core/theme/app_theme.dart';
 
 class CustomButton extends StatefulWidget {
@@ -144,17 +144,16 @@ class _CustomButtonState extends State<CustomButton>
               decoration: showGradient
                   ? BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [
-                          Color(0xFF7CB832),
-                          Color(0xFF5A9416),
-                        ],
+                        colors: [Color(0xFF7CB832), Color(0xFF5A9416)],
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                       ),
                       borderRadius: BorderRadius.circular(widget.borderRadius),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF639E1F).withValues(alpha: 0.28),
+                          color: const Color(
+                            0xFF639E1F,
+                          ).withValues(alpha: 0.28),
                           blurRadius: 16,
                           offset: const Offset(0, 6),
                         ),
@@ -165,8 +164,9 @@ class _CustomButtonState extends State<CustomButton>
                 onPressed: widget.isLoading ? null : widget.onPressed,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: showGradient ? Colors.transparent : bgColor,
-                  disabledBackgroundColor:
-                      showGradient ? Colors.transparent : null,
+                  disabledBackgroundColor: showGradient
+                      ? Colors.transparent
+                      : null,
                   foregroundColor: fgColor,
                   elevation: 0,
                   shadowColor: Colors.transparent,

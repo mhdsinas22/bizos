@@ -7,7 +7,7 @@ import 'package:bizos/features/money_management/presentation/pages/money_managem
 import 'package:bizos/features/subscription/domain/enities/subscription_access.dart';
 import 'package:bizos/features/subscription/presentation/bloc/subscription_bloc.dart';
 import 'package:bizos/features/task/presentation/screens/personal_todo_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 

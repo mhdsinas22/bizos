@@ -423,7 +423,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
       if (token == null || token.isEmpty) {
         await shortcutRepository.provisionShortcutToken(
-          deviceName: 'Haptic iOS',
+          deviceName: 'Haptic One iOS',
         );
       }
     } catch (e) {

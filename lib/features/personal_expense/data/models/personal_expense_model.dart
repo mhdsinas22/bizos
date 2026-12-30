@@ -11,11 +11,12 @@ class PersonalExpenseModel extends PersonalExpenseEntity {
     required super.description,
     required super.expenseDate,
     super.expenseTime,
+    super.idempotencyKey,
     required super.createdAt,
   });
 
   Map<String, dynamic> toJson() {
-    return {
+    final map = <String, dynamic>{
       'id': id,
       'owner_id': ownerId,
       'amount': amount,
@@ -25,6 +26,13 @@ class PersonalExpenseModel extends PersonalExpenseEntity {
       'expense_date': expenseDate.toIso8601String().split('T')[0],
       'created_at': createdAt.toIso8601String(),
     };
+    if (expenseTime != null && expenseTime!.trim().isNotEmpty) {
+      map['expense_time'] = expenseTime!.trim();
+    }
+    if (idempotencyKey != null && idempotencyKey!.trim().isNotEmpty) {
+      map['idempotency_key'] = idempotencyKey!.trim();
+    }
+    return map;
   }
 
   factory PersonalExpenseModel.fromJson(Map<String, dynamic> json) {
@@ -41,6 +49,7 @@ class PersonalExpenseModel extends PersonalExpenseEntity {
           ? DateTime.parse(json['expense_date'] as String)
           : DateTime.now(),
       expenseTime: json['expense_time'] as String?,
+      idempotencyKey: json['idempotency_key'] as String?,
       createdAt: json['created_at'] != null
           ? DateTime.parse(json['created_at'] as String)
           : DateTime.now(),
@@ -57,6 +66,7 @@ class PersonalExpenseModel extends PersonalExpenseEntity {
       description: entity.description,
       expenseDate: entity.expenseDate,
       expenseTime: entity.expenseTime,
+      idempotencyKey: entity.idempotencyKey,
       createdAt: entity.createdAt,
     );
   }
@@ -70,6 +80,7 @@ class PersonalExpenseModel extends PersonalExpenseEntity {
     String? description,
     DateTime? expenseDate,
     String? expenseTime,
+    String? idempotencyKey,
     DateTime? createdAt,
   }) {
     return PersonalExpenseModel(
@@ -81,6 +92,7 @@ class PersonalExpenseModel extends PersonalExpenseEntity {
       description: description ?? this.description,
       expenseDate: expenseDate ?? this.expenseDate,
       expenseTime: expenseTime ?? this.expenseTime,
+      idempotencyKey: idempotencyKey ?? this.idempotencyKey,
       createdAt: createdAt ?? this.createdAt,
     );
   }

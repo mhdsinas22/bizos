@@ -9,7 +9,7 @@ import 'package:bizos/features/activity/presentation/widgets/activity_card.dart'
 import 'package:bizos/features/business/presentation/bloc/business_bloc.dart';
 import 'package:bizos/features/business/presentation/bloc/business_state.dart';
 import 'package:bizos/features/business/data/models/business_model.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class ActivityHistoryPage extends StatefulWidget {

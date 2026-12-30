@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:bizos/core/theme/app_theme.dart';
 import 'package:bizos/core/widgets/voryn_bottom_nav_bar.dart';
@@ -34,17 +34,16 @@ void main() {
             size: screenSize,
             padding: const EdgeInsets.only(top: 44, bottom: 34),
           ),
-          child: Scaffold(
-            body: child,
-          ),
+          child: Scaffold(body: child),
         ),
       ),
     );
   }
 
   group('Dashboard UI Redesign Components', () {
-    testWidgets('DashboardHeroCard renders properly in light and dark mode',
-        (tester) async {
+    testWidgets('DashboardHeroCard renders properly in light and dark mode', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         buildTestableWidget(
           screenSize: const Size(390, 844),
@@ -70,8 +69,9 @@ void main() {
       expect(find.text('Welcome back, sinas'), findsOneWidget);
     });
 
-    testWidgets('ThisMonthSection renders financial cards and month selector',
-        (tester) async {
+    testWidgets('ThisMonthSection renders financial cards and month selector', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         buildTestableWidget(
           screenSize: const Size(390, 844),
@@ -92,8 +92,9 @@ void main() {
       expect(find.text('vs last month'), findsWidgets);
     });
 
-    testWidgets('OverallPerformanceSection renders 3 cards with real amounts',
-        (tester) async {
+    testWidgets('OverallPerformanceSection renders 3 cards with real amounts', (
+      tester,
+    ) async {
       bool incomeTapped = false;
       await tester.pumpWidget(
         buildTestableWidget(
@@ -120,15 +121,14 @@ void main() {
       expect(incomeTapped, isTrue);
     });
 
-    testWidgets('FinancialChartCard renders with period selector and legend',
-        (tester) async {
+    testWidgets('FinancialChartCard renders with period selector and legend', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         buildTestableWidget(
           screenSize: const Size(390, 844),
           child: SingleChildScrollView(
-            child: FinancialChartCard(
-              monthlySummary: sampleMonthlySummary,
-            ),
+            child: FinancialChartCard(monthlySummary: sampleMonthlySummary),
           ),
         ),
       );
@@ -139,105 +139,110 @@ void main() {
       expect(find.text('Expense'), findsOneWidget);
     });
 
-    testWidgets('PendingTasksCard renders with real count and triggers navigation',
-        (tester) async {
-      bool taskTapped = false;
-      await tester.pumpWidget(
-        buildTestableWidget(
-          screenSize: const Size(390, 844),
-          child: PendingTasksCard(
-            pendingTasks: 3,
-            onTap: () => taskTapped = true,
+    testWidgets(
+      'PendingTasksCard renders with real count and triggers navigation',
+      (tester) async {
+        bool taskTapped = false;
+        await tester.pumpWidget(
+          buildTestableWidget(
+            screenSize: const Size(390, 844),
+            child: PendingTasksCard(
+              pendingTasks: 3,
+              onTap: () => taskTapped = true,
+            ),
           ),
-        ),
-      );
+        );
 
-      expect(find.text('Pending Tasks'), findsOneWidget);
-      expect(find.text('Tasks that need your attention.'), findsOneWidget);
-      expect(find.text('3'), findsOneWidget);
-      expect(find.text('Pending'), findsOneWidget);
+        expect(find.text('Pending Tasks'), findsOneWidget);
+        expect(find.text('Tasks that need your attention.'), findsOneWidget);
+        expect(find.text('3'), findsOneWidget);
+        expect(find.text('Pending'), findsOneWidget);
 
-      await tester.tap(find.text('Pending Tasks'));
-      await tester.pump();
-      expect(taskTapped, isTrue);
-    });
+        await tester.tap(find.text('Pending Tasks'));
+        await tester.pump();
+        expect(taskTapped, isTrue);
+      },
+    );
 
-    testWidgets('VorynBottomNavBar renders all 6 destinations for iOS and Android',
-        (tester) async {
-      final destinations = [
-        const VorynNavDestination(
-          label: 'Dashboard',
-          icon: Icons.grid_view_outlined,
-          selectedIcon: Icons.grid_view_rounded,
-        ),
-        const VorynNavDestination(
-          label: 'Business',
-          icon: Icons.storefront_outlined,
-          selectedIcon: Icons.storefront_rounded,
-        ),
-        const VorynNavDestination(
-          label: 'Tasks',
-          icon: Icons.assignment_outlined,
-          selectedIcon: Icons.assignment_rounded,
-        ),
-        const VorynNavDestination(
-          label: 'Staff',
-          icon: Icons.people_outline_rounded,
-          selectedIcon: Icons.people_rounded,
-        ),
-        const VorynNavDestination(
-          label: 'Reports',
-          icon: Icons.bar_chart_rounded,
-          selectedIcon: Icons.bar_chart,
-        ),
-        const VorynNavDestination(
-          label: 'Personal',
-          icon: Icons.account_balance_wallet_outlined,
-          selectedIcon: Icons.account_balance_wallet_rounded,
-        ),
-      ];
-
-      // iOS
-      await tester.pumpWidget(
-        buildTestableWidget(
-          screenSize: const Size(390, 844),
-          platform: TargetPlatform.iOS,
-          child: VorynBottomNavBar(
-            selectedIndex: 0,
-            onDestinationSelected: (_) {},
-            destinations: destinations,
+    testWidgets(
+      'VorynBottomNavBar renders all 6 destinations for iOS and Android',
+      (tester) async {
+        final destinations = [
+          const VorynNavDestination(
+            label: 'Dashboard',
+            icon: Icons.grid_view_outlined,
+            selectedIcon: Icons.grid_view_rounded,
           ),
-        ),
-      );
-      expect(find.text('Dashboard'), findsOneWidget);
-      expect(find.text('Business'), findsOneWidget);
-      expect(find.text('Tasks'), findsOneWidget);
-      expect(find.text('Staff'), findsOneWidget);
-      expect(find.text('Reports'), findsOneWidget);
-      expect(find.text('Personal'), findsOneWidget);
-
-      // Android
-      await tester.pumpWidget(
-        buildTestableWidget(
-          screenSize: const Size(390, 844),
-          platform: TargetPlatform.android,
-          child: VorynBottomNavBar(
-            selectedIndex: 0,
-            onDestinationSelected: (_) {},
-            destinations: destinations,
+          const VorynNavDestination(
+            label: 'Business',
+            icon: Icons.storefront_outlined,
+            selectedIcon: Icons.storefront_rounded,
           ),
-        ),
-      );
-      expect(find.text('Dashboard'), findsOneWidget);
-      expect(find.text('Business'), findsOneWidget);
-      expect(find.text('Tasks'), findsOneWidget);
-      expect(find.text('Staff'), findsOneWidget);
-      expect(find.text('Reports'), findsOneWidget);
-      expect(find.text('Personal'), findsOneWidget);
-    });
+          const VorynNavDestination(
+            label: 'Tasks',
+            icon: Icons.assignment_outlined,
+            selectedIcon: Icons.assignment_rounded,
+          ),
+          const VorynNavDestination(
+            label: 'Staff',
+            icon: Icons.people_outline_rounded,
+            selectedIcon: Icons.people_rounded,
+          ),
+          const VorynNavDestination(
+            label: 'Reports',
+            icon: Icons.bar_chart_rounded,
+            selectedIcon: Icons.bar_chart,
+          ),
+          const VorynNavDestination(
+            label: 'Personal',
+            icon: Icons.account_balance_wallet_outlined,
+            selectedIcon: Icons.account_balance_wallet_rounded,
+          ),
+        ];
 
-    testWidgets('Zero overflow across all responsive screen sizes',
-        (tester) async {
+        // iOS
+        await tester.pumpWidget(
+          buildTestableWidget(
+            screenSize: const Size(390, 844),
+            platform: TargetPlatform.iOS,
+            child: VorynBottomNavBar(
+              selectedIndex: 0,
+              onDestinationSelected: (_) {},
+              destinations: destinations,
+            ),
+          ),
+        );
+        expect(find.text('Dashboard'), findsOneWidget);
+        expect(find.text('Business'), findsOneWidget);
+        expect(find.text('Tasks'), findsOneWidget);
+        expect(find.text('Staff'), findsOneWidget);
+        expect(find.text('Reports'), findsOneWidget);
+        expect(find.text('Personal'), findsOneWidget);
+
+        // Android
+        await tester.pumpWidget(
+          buildTestableWidget(
+            screenSize: const Size(390, 844),
+            platform: TargetPlatform.android,
+            child: VorynBottomNavBar(
+              selectedIndex: 0,
+              onDestinationSelected: (_) {},
+              destinations: destinations,
+            ),
+          ),
+        );
+        expect(find.text('Dashboard'), findsOneWidget);
+        expect(find.text('Business'), findsOneWidget);
+        expect(find.text('Tasks'), findsOneWidget);
+        expect(find.text('Staff'), findsOneWidget);
+        expect(find.text('Reports'), findsOneWidget);
+        expect(find.text('Personal'), findsOneWidget);
+      },
+    );
+
+    testWidgets('Zero overflow across all responsive screen sizes', (
+      tester,
+    ) async {
       final screenSizes = [
         const Size(320, 568), // Small iPhone SE
         const Size(375, 667), // iPhone 8 / SE2
@@ -268,13 +273,9 @@ void main() {
                     hasFinancialAccess: true,
                   ),
                   const SizedBox(height: 16),
-                  FinancialChartCard(
-                    monthlySummary: sampleMonthlySummary,
-                  ),
+                  FinancialChartCard(monthlySummary: sampleMonthlySummary),
                   const SizedBox(height: 16),
-                  const PendingTasksCard(
-                    pendingTasks: 0,
-                  ),
+                  const PendingTasksCard(pendingTasks: 0),
                 ],
               ),
             ),
@@ -282,8 +283,11 @@ void main() {
         );
 
         // Verify no FlutterError was triggered during build/layout
-        expect(tester.takeException(), isNull,
-            reason: 'Failed layout at size $size');
+        expect(
+          tester.takeException(),
+          isNull,
+          reason: 'Failed layout at size $size',
+        );
       }
     });
   });

@@ -1,5 +1,5 @@
 import 'package:bizos/core/theme/app_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AuthBackgroundScaffold extends StatelessWidget {
   final Widget child;

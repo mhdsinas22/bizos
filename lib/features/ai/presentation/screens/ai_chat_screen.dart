@@ -5,7 +5,7 @@ import 'package:bizos/features/ai/presentation/bloc/ai_bloc.dart';
 import 'package:bizos/features/ai/presentation/bloc/ai_event.dart';
 import 'package:bizos/features/ai/presentation/bloc/ai_state.dart';
 import 'package:bizos/features/ai/presentation/widgets/chat_bubble.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 
@@ -28,22 +28,26 @@ class _AiChatScreenState extends State<AiChatScreen> {
     {
       'title': 'Analyze Expenses',
       'icon': Icons.account_balance_wallet_outlined,
-      'prompt': 'Show me a summary of our recent business expenses and highlight any areas we can cut costs.',
+      'prompt':
+          'Show me a summary of our recent business expenses and highlight any areas we can cut costs.',
     },
     {
       'title': 'Task Overviews',
       'icon': Icons.assignment_outlined,
-      'prompt': 'What are the current pending tasks for my team, and which ones are high priority?',
+      'prompt':
+          'What are the current pending tasks for my team, and which ones are high priority?',
     },
     {
       'title': 'Staff Distribution',
       'icon': Icons.people_outline,
-      'prompt': 'List active staff members and their primary assigned roles in the system.',
+      'prompt':
+          'List active staff members and their primary assigned roles in the system.',
     },
     {
       'title': 'Profit & Loss Summary',
       'icon': Icons.analytics_outlined,
-      'prompt': 'Provide a monthly profit and loss summary outline for my businesses based on active records.',
+      'prompt':
+          'Provide a monthly profit and loss summary outline for my businesses based on active records.',
     },
   ];
 
@@ -54,7 +58,8 @@ class _AiChatScreenState extends State<AiChatScreen> {
     _messages.add(
       ChatMessage(
         id: 'welcome',
-        text: 'Hello! I am Haptic AI, your business intelligence assistant. Ask me anything about expenses, staff, tasks, or business performance across your enterprise.',
+        text:
+            'Hello! I am Haptic One AI, your business intelligence assistant. Ask me anything about expenses, staff, tasks, or business performance across your enterprise.',
         sender: MessageSender.ai,
         timestamp: DateTime.now(),
       ),
@@ -112,23 +117,29 @@ class _AiChatScreenState extends State<AiChatScreen> {
     return Scaffold(
       backgroundColor: isDark ? theme.scaffoldBackgroundColor : Colors.white,
       appBar: AppBar(
-        backgroundColor: isDark ? theme.appBarTheme.backgroundColor : Colors.white,
+        backgroundColor: isDark
+            ? theme.appBarTheme.backgroundColor
+            : Colors.white,
         elevation: 0,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Haptic AI',
+              'Haptic One AI',
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
                 fontSize: 18,
-                color: isDark ? AppTheme.darkTextPrimary : AppTheme.lightTextPrimary,
+                color: isDark
+                    ? AppTheme.darkTextPrimary
+                    : AppTheme.lightTextPrimary,
               ),
             ),
             Text(
               'Business Assistant',
               style: theme.textTheme.labelLarge?.copyWith(
-                color: isDark ? AppTheme.darkTextSecondary : AppTheme.lightTextSecondary,
+                color: isDark
+                    ? AppTheme.darkTextSecondary
+                    : AppTheme.lightTextSecondary,
                 fontSize: 11,
                 fontWeight: FontWeight.w500,
               ),
@@ -144,7 +155,8 @@ class _AiChatScreenState extends State<AiChatScreen> {
                 _messages.add(
                   ChatMessage(
                     id: 'welcome',
-                    text: 'Hello! I am Haptic AI, your business intelligence assistant. Ask me anything about expenses, staff, tasks, or business performance across your enterprise.',
+                    text:
+                        'Hello! I am Haptic One AI, your business intelligence assistant. Ask me anything about expenses, staff, tasks, or business performance across your enterprise.',
                     sender: MessageSender.ai,
                     timestamp: DateTime.now(),
                   ),
@@ -173,7 +185,9 @@ class _AiChatScreenState extends State<AiChatScreen> {
           } else if (state is AiError) {
             setState(() {
               _isAILoading = false;
-              final cleanError = ErrorStateWidget.sanitizeMessage(state.error ?? '');
+              final cleanError = ErrorStateWidget.sanitizeMessage(
+                state.error ?? '',
+              );
               _messages.add(
                 ChatMessage(
                   id: const Uuid().v4(),
@@ -231,11 +245,13 @@ class _AiChatScreenState extends State<AiChatScreen> {
           ),
           const SizedBox(height: 24),
           Text(
-            'Welcome to Haptic AI',
+            'Welcome to Haptic One AI',
             style: theme.textTheme.headlineSmall?.copyWith(
               fontWeight: FontWeight.w800,
               letterSpacing: -0.5,
-              color: isDark ? AppTheme.darkTextPrimary : AppTheme.lightTextPrimary,
+              color: isDark
+                  ? AppTheme.darkTextPrimary
+                  : AppTheme.lightTextPrimary,
             ),
           ),
           const SizedBox(height: 8),
@@ -245,7 +261,9 @@ class _AiChatScreenState extends State<AiChatScreen> {
               'Your personal SaaS ERP assistant. Ask analytical questions about your businesses, expenses, staff rosters, and tasks.',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: isDark ? AppTheme.darkTextSecondary : AppTheme.lightTextSecondary,
+                color: isDark
+                    ? AppTheme.darkTextSecondary
+                    : AppTheme.lightTextSecondary,
               ),
             ),
           ),
@@ -256,7 +274,9 @@ class _AiChatScreenState extends State<AiChatScreen> {
               'Quick Suggestions',
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
-                color: isDark ? AppTheme.darkTextPrimary : AppTheme.lightTextPrimary,
+                color: isDark
+                    ? AppTheme.darkTextPrimary
+                    : AppTheme.lightTextPrimary,
               ),
             ),
           ),
@@ -285,7 +305,9 @@ class _AiChatScreenState extends State<AiChatScreen> {
                     color: isDark ? AppTheme.darkSurface : Colors.grey.shade50,
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
-                      color: isDark ? AppTheme.darkBorder : Colors.grey.shade200,
+                      color: isDark
+                          ? AppTheme.darkBorder
+                          : Colors.grey.shade200,
                       width: 1,
                     ),
                   ),
@@ -310,7 +332,9 @@ class _AiChatScreenState extends State<AiChatScreen> {
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.bold,
                           fontSize: 13,
-                          color: isDark ? AppTheme.darkTextPrimary : AppTheme.lightTextPrimary,
+                          color: isDark
+                              ? AppTheme.darkTextPrimary
+                              : AppTheme.lightTextPrimary,
                         ),
                       ),
                     ],
@@ -350,16 +374,15 @@ class _AiChatScreenState extends State<AiChatScreen> {
               shape: BoxShape.circle,
             ),
             child: const Center(
-              child: Icon(
-                Icons.psychology,
-                color: Colors.white,
-                size: 18,
-              ),
+              child: Icon(Icons.psychology, color: Colors.white, size: 18),
             ),
           ),
           const SizedBox(width: 8),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16.0,
+              vertical: 12.0,
+            ),
             decoration: BoxDecoration(
               color: isDark ? AppTheme.darkSurface : Colors.grey.shade100,
               borderRadius: const BorderRadius.only(
@@ -374,7 +397,9 @@ class _AiChatScreenState extends State<AiChatScreen> {
               height: 20,
               child: CircularProgressIndicator(
                 strokeWidth: 2.0,
-                valueColor: AlwaysStoppedAnimation<Color>(AppTheme.primaryColor),
+                valueColor: AlwaysStoppedAnimation<Color>(
+                  AppTheme.primaryColor,
+                ),
               ),
             ),
           ),
@@ -405,7 +430,8 @@ class _AiChatScreenState extends State<AiChatScreen> {
               textInputAction: TextInputAction.send,
               onSubmitted: _sendMessage,
               decoration: InputDecoration(
-                hintText: 'Ask about expenses, staff, tasks or business insights...',
+                hintText:
+                    'Ask about expenses, staff, tasks or business insights...',
                 hintStyle: TextStyle(
                   color: Colors.grey.shade400,
                   fontSize: 14.0,
@@ -445,10 +471,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
               shape: BoxShape.circle,
             ),
             child: IconButton(
-              icon: const Icon(
-                Icons.send_rounded,
-                color: Colors.white,
-              ),
+              icon: const Icon(Icons.send_rounded, color: Colors.white),
               onPressed: () => _sendMessage(_textController.text),
             ),
           ),

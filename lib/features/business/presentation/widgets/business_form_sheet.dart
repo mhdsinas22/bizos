@@ -7,7 +7,7 @@ import 'package:bizos/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:bizos/features/auth/presentation/bloc/auth_state.dart';
 import 'package:bizos/features/business/presentation/bloc/business_bloc.dart';
 import 'package:bizos/features/business/presentation/bloc/business_event.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 

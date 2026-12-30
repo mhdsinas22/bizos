@@ -1,5 +1,5 @@
 import 'dart:io';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class FullScreenImageViewer extends StatelessWidget {
   final String? imageUrl;
@@ -28,7 +28,7 @@ class FullScreenImageViewer extends StatelessWidget {
             child: CircularProgressIndicator(
               value: loadingProgress.expectedTotalBytes != null
                   ? loadingProgress.cumulativeBytesLoaded /
-                      loadingProgress.expectedTotalBytes!
+                        loadingProgress.expectedTotalBytes!
                   : null,
             ),
           );
@@ -37,7 +37,11 @@ class FullScreenImageViewer extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.broken_image_outlined, color: Colors.white54, size: 64),
+              Icon(
+                Icons.broken_image_outlined,
+                color: Colors.white54,
+                size: 64,
+              ),
               SizedBox(height: 8),
               Text(
                 'Failed to load image',
@@ -49,7 +53,11 @@ class FullScreenImageViewer extends StatelessWidget {
       );
     } else {
       imageWidget = const Center(
-        child: Icon(Icons.image_not_supported_outlined, color: Colors.white54, size: 64),
+        child: Icon(
+          Icons.image_not_supported_outlined,
+          color: Colors.white54,
+          size: 64,
+        ),
       );
     }
 

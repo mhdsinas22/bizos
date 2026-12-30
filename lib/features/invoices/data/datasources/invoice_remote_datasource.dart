@@ -223,7 +223,7 @@ class InvoiceRemoteDatasourceImpl implements InvoiceRemoteDatasource {
         );
       }
 
-      return getInvoiceById(invoiceId);
+      return await getInvoiceById(invoiceId);
     } catch (e) {
       throw ServerException('Failed to create invoice: $e');
     }
@@ -268,7 +268,7 @@ class InvoiceRemoteDatasourceImpl implements InvoiceRemoteDatasource {
         );
       }
 
-      return getInvoiceById(invoice.id);
+      return await getInvoiceById(invoice.id);
     } catch (e) {
       throw ServerException('Failed to update invoice: $e');
     }

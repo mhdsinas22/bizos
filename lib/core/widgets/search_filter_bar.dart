@@ -1,5 +1,5 @@
 import 'package:bizos/core/theme/app_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SearchFilterBar extends StatelessWidget {
   final TextEditingController searchController;
@@ -165,10 +165,7 @@ class SearchFilterBar extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text(
-                    '📅',
-                    style: TextStyle(fontSize: 13),
-                  ),
+                  const Text('📅', style: TextStyle(fontSize: 13)),
                   const SizedBox(width: 6),
                   Text(
                     filterLabel,

@@ -9,7 +9,7 @@ import 'package:bizos/features/business_members/presentation/bloc/business_membe
 import 'package:bizos/features/business_members/presentation/widgets/access_level_selector_widget.dart';
 import 'package:bizos/features/business_members/presentation/widgets/permission_selector_widget.dart';
 import 'package:bizos/features/business_members/presentation/widgets/user_search_widget.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class InviteMemberScreen extends StatefulWidget {
@@ -51,7 +51,8 @@ class _InviteMemberScreenState extends State<InviteMemberScreen> {
     BusinessMemberState state,
   ) {
     final selectedUser = state.selectedUser;
-    final targetEmail = selectedUser?.email.trim().toLowerCase() ??
+    final targetEmail =
+        selectedUser?.email.trim().toLowerCase() ??
         _manualEmail.trim().toLowerCase();
 
     if (targetEmail.isEmpty || !targetEmail.contains('@')) {
@@ -153,18 +154,10 @@ class _InviteMemberScreenState extends State<InviteMemberScreen> {
           width: 95,
           child: Text(
             '$label:',
-            style: const TextStyle(
-              fontWeight: FontWeight.w600,
-              fontSize: 13,
-            ),
+            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
           ),
         ),
-        Expanded(
-          child: Text(
-            value,
-            style: const TextStyle(fontSize: 13),
-          ),
-        ),
+        Expanded(child: Text(value, style: const TextStyle(fontSize: 13))),
       ],
     );
   }
@@ -262,7 +255,7 @@ class _InviteMemberScreenState extends State<InviteMemberScreen> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Search existing Haptic users by full name or email address.',
+                      'Search existing Haptic One users by full name or email address.',
                       style: theme.textTheme.bodySmall,
                     ),
                     const SizedBox(height: 12),

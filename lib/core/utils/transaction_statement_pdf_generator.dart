@@ -50,7 +50,7 @@ class TransactionStatementPdfGenerator {
     // Determine business display values
     final businessName = business?.name.trim().isNotEmpty == true
         ? business!.name
-        : (isPersonal ? 'Personal Account' : 'Haptic Workspace');
+        : (isPersonal ? 'Personal Account' : 'Haptic One Workspace');
     final businessType = business?.type.trim().isNotEmpty == true
         ? business!.type
         : (isPersonal ? 'Personal' : 'Business');
@@ -92,7 +92,7 @@ class TransactionStatementPdfGenerator {
                         borderRadius: pw.BorderRadius.circular(4),
                       ),
                       child: pw.Text(
-                        'HAPTIC',
+                        'HAPTIC ONE',
                         style: pw.TextStyle(
                           color: PdfColors.white,
                           fontWeight: pw.FontWeight.bold,
@@ -130,7 +130,7 @@ class TransactionStatementPdfGenerator {
                   crossAxisAlignment: pw.CrossAxisAlignment.end,
                   children: [
                     pw.Text(
-                      'HAPTIC',
+                      'HAPTIC ONE',
                       style: pw.TextStyle(
                         fontSize: 12,
                         fontWeight: pw.FontWeight.bold,
@@ -709,7 +709,7 @@ class TransactionStatementPdfGenerator {
                   style: pw.TextStyle(fontSize: 8, color: neutralGrey),
                 ),
                 pw.Text(
-                  'Powered by HAPTIC • www.haptic.app',
+                  'Powered by HAPTIC ONE • www.haptic.app',
                   style: pw.TextStyle(
                     fontSize: 8,
                     fontWeight: pw.FontWeight.bold,

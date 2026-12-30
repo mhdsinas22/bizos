@@ -18,7 +18,8 @@ import 'package:bizos/features/money_management/presentation/bloc/money_manageme
 import 'package:bizos/features/money_management/presentation/bloc/personal_money_management_bloc.dart';
 import 'package:bizos/features/subscription/presentation/bloc/subscription_bloc.dart';
 import 'package:bizos/features/subscription/presentation/pages/subscription_page.dart';
-import 'package:flutter/material.dart';
+import 'package:bizos/features/voice_expense/presentation/pages/voice_expense_assistant_page.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class PersonalExpensePage extends StatefulWidget {
@@ -121,12 +122,31 @@ class _PersonalExpensePageState extends State<PersonalExpensePage> {
     final isPremium = subscription?.hasPremiumAccess ?? false;
 
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _showAddExpenseDialog(context),
-        icon: const Icon(Icons.add),
-        label: const Text('Add Expense'),
-        backgroundColor: AppTheme.primaryColor,
-        foregroundColor: AppTheme.primaryOnColor,
+      floatingActionButton: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          FloatingActionButton(
+            heroTag: 'voice_expense_fab',
+            mini: true,
+            tooltip: 'Voice Expense Assistant',
+            onPressed: () => Navigator.of(
+              context,
+            ).push(VoiceExpenseAssistantPage.route()),
+            backgroundColor: AppTheme.accentColor,
+            foregroundColor: Colors.white,
+            child: const Icon(Icons.mic_rounded),
+          ),
+          const SizedBox(height: 10),
+          FloatingActionButton.extended(
+            heroTag: 'add_expense_fab',
+            onPressed: () => _showAddExpenseDialog(context),
+            icon: const Icon(Icons.add),
+            label: const Text('Add Expense'),
+            backgroundColor: AppTheme.primaryColor,
+            foregroundColor: AppTheme.primaryOnColor,
+          ),
+        ],
       ),
       body: BlocListener<PersonalExpenseBloc, PersonalExpenseState>(
         listener: (context, state) {

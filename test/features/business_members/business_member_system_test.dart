@@ -9,7 +9,7 @@ import 'package:bizos/features/business_members/presentation/bloc/business_membe
 import 'package:bizos/features/business_members/presentation/widgets/access_level_selector_widget.dart';
 import 'package:bizos/features/business_members/presentation/widgets/permission_selector_widget.dart';
 import 'package:bizos/features/business_members/presentation/widgets/user_search_widget.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -180,15 +180,18 @@ void main() {
   });
 
   group('Phase 2 & 3 — User Search, Access Levels & Permissions BLoC Tests', () {
-    test('Full Access enables all 42 catalog permissions across 10 modules', () {
-      expect(BusinessPermissionCatalog.groups.length, 10);
-      expect(BusinessPermissionCatalog.totalPermissionsCount, 42);
-      expect(bloc.state.isFullAccess, isTrue);
-      expect(
-        bloc.state.selectedPermissionCount,
-        BusinessPermissionCatalog.totalPermissionsCount,
-      );
-    });
+    test(
+      'Full Access enables all 42 catalog permissions across 10 modules',
+      () {
+        expect(BusinessPermissionCatalog.groups.length, 10);
+        expect(BusinessPermissionCatalog.totalPermissionsCount, 42);
+        expect(bloc.state.isFullAccess, isTrue);
+        expect(
+          bloc.state.selectedPermissionCount,
+          BusinessPermissionCatalog.totalPermissionsCount,
+        );
+      },
+    );
 
     test(
       'Switching to Custom Access and toggling individual/group permissions preserves selections',
@@ -239,36 +242,37 @@ void main() {
       },
     );
 
-    test('User search returns matching users and handles empty state', () async {
-      fakeRepo.mockSearchResults = const [
-        SearchableUserEntity(
-          id: 'user-2',
-          name: 'Bob Collaborator',
-          email: 'bob@example.com',
-        ),
-        SearchableUserEntity(
-          id: 'user-3',
-          name: 'Charlie Member',
-          email: 'charlie@example.com',
-          isExistingMember: true,
-        ),
-      ];
+    test(
+      'User search returns matching users and handles empty state',
+      () async {
+        fakeRepo.mockSearchResults = const [
+          SearchableUserEntity(
+            id: 'user-2',
+            name: 'Bob Collaborator',
+            email: 'bob@example.com',
+          ),
+          SearchableUserEntity(
+            id: 'user-3',
+            name: 'Charlie Member',
+            email: 'charlie@example.com',
+            isExistingMember: true,
+          ),
+        ];
 
-      bloc.add(
-        const SearchUsersEvent(businessId: 'biz-1', query: 'bob'),
-      );
-      await Future.delayed(const Duration(milliseconds: 20));
+        bloc.add(const SearchUsersEvent(businessId: 'biz-1', query: 'bob'));
+        await Future.delayed(const Duration(milliseconds: 20));
 
-      expect(bloc.state.searchResults.length, 1);
-      expect(bloc.state.searchResults.first.email, 'bob@example.com');
+        expect(bloc.state.searchResults.length, 1);
+        expect(bloc.state.searchResults.first.email, 'bob@example.com');
 
-      // Search with no match -> empty searchResults
-      bloc.add(
-        const SearchUsersEvent(businessId: 'biz-1', query: 'nonexistent'),
-      );
-      await Future.delayed(const Duration(milliseconds: 20));
-      expect(bloc.state.searchResults, isEmpty);
-    });
+        // Search with no match -> empty searchResults
+        bloc.add(
+          const SearchUsersEvent(businessId: 'biz-1', query: 'nonexistent'),
+        );
+        await Future.delayed(const Duration(milliseconds: 20));
+        expect(bloc.state.searchResults, isEmpty);
+      },
+    );
 
     test(
       'Cannot select an existing member or a user with a pending invitation',
@@ -317,75 +321,84 @@ void main() {
       expect(bloc.state.businessInvitations.length, 1);
     });
 
-    test('Accepting pending invitation activates membership and removes from pending list', () async {
-      fakeRepo.mockMyPendingInvitations = [
-        BusinessInvitationEntity(
-          id: 'inv-500',
-          businessId: 'biz-1',
-          businessName: 'Acme Corp',
-          invitedEmail: 'bob@example.com',
-          invitedBy: 'owner-1',
-          invitedByName: 'Alice Owner',
-          role: 'member',
-          accessLevel: 'full',
-          permissions: BusinessPermissionCatalog.allPermissionKeys,
-          status: 'pending',
-          expiresAt: DateTime.now().add(const Duration(days: 7)),
-          createdAt: DateTime.now(),
-        ),
-      ];
+    test(
+      'Accepting pending invitation activates membership and removes from pending list',
+      () async {
+        fakeRepo.mockMyPendingInvitations = [
+          BusinessInvitationEntity(
+            id: 'inv-500',
+            businessId: 'biz-1',
+            businessName: 'Acme Corp',
+            invitedEmail: 'bob@example.com',
+            invitedBy: 'owner-1',
+            invitedByName: 'Alice Owner',
+            role: 'member',
+            accessLevel: 'full',
+            permissions: BusinessPermissionCatalog.allPermissionKeys,
+            status: 'pending',
+            expiresAt: DateTime.now().add(const Duration(days: 7)),
+            createdAt: DateTime.now(),
+          ),
+        ];
 
-      bloc.add(const LoadInvitationsEvent());
-      await Future.delayed(const Duration(milliseconds: 20));
-      expect(bloc.state.myPendingInvitations.length, 1);
+        bloc.add(const LoadInvitationsEvent());
+        await Future.delayed(const Duration(milliseconds: 20));
+        expect(bloc.state.myPendingInvitations.length, 1);
 
-      bloc.add(const AcceptInvitationEvent(invitationId: 'inv-500'));
-      await Future.delayed(const Duration(milliseconds: 20));
+        bloc.add(const AcceptInvitationEvent(invitationId: 'inv-500'));
+        await Future.delayed(const Duration(milliseconds: 20));
 
-      expect(fakeRepo.lastAcceptedInvitationId, 'inv-500');
-      expect(bloc.state.myPendingInvitations, isEmpty);
-      expect(bloc.state.actionSuccessMessage, contains('Invitation accepted'));
-    });
+        expect(fakeRepo.lastAcceptedInvitationId, 'inv-500');
+        expect(bloc.state.myPendingInvitations, isEmpty);
+        expect(
+          bloc.state.actionSuccessMessage,
+          contains('Invitation accepted'),
+        );
+      },
+    );
 
-    test('Updating member permissions and removing member updates state', () async {
-      fakeRepo.mockMembers = [
-        BusinessMemberEntity(
-          id: 'mem-1',
-          businessId: 'biz-1',
-          userId: 'user-2',
-          userName: 'Bob Collaborator',
-          userEmail: 'bob@example.com',
-          role: 'member',
-          accessLevel: 'custom',
-          status: 'active',
-          joinedAt: DateTime.now(),
-          isPrimaryOwner: false,
-          permissions: const ['view_dashboard', 'view_tasks'],
-        ),
-      ];
+    test(
+      'Updating member permissions and removing member updates state',
+      () async {
+        fakeRepo.mockMembers = [
+          BusinessMemberEntity(
+            id: 'mem-1',
+            businessId: 'biz-1',
+            userId: 'user-2',
+            userName: 'Bob Collaborator',
+            userEmail: 'bob@example.com',
+            role: 'member',
+            accessLevel: 'custom',
+            status: 'active',
+            joinedAt: DateTime.now(),
+            isPrimaryOwner: false,
+            permissions: const ['view_dashboard', 'view_tasks'],
+          ),
+        ];
 
-      bloc.add(
-        const UpdateMemberPermissionsEvent(
-          businessId: 'biz-1',
-          memberId: 'mem-1',
-          accessLevel: 'full',
-          permissions: ['view_dashboard', 'view_tasks', 'view_income'],
-        ),
-      );
-      await Future.delayed(const Duration(milliseconds: 20));
-      expect(fakeRepo.lastUpdatedMemberId, 'mem-1');
-      expect(fakeRepo.lastAccessLevel, 'full');
+        bloc.add(
+          const UpdateMemberPermissionsEvent(
+            businessId: 'biz-1',
+            memberId: 'mem-1',
+            accessLevel: 'full',
+            permissions: ['view_dashboard', 'view_tasks', 'view_income'],
+          ),
+        );
+        await Future.delayed(const Duration(milliseconds: 20));
+        expect(fakeRepo.lastUpdatedMemberId, 'mem-1');
+        expect(fakeRepo.lastAccessLevel, 'full');
 
-      bloc.add(
-        const RemoveBusinessMemberEvent(
-          businessId: 'biz-1',
-          memberId: 'mem-1',
-        ),
-      );
-      await Future.delayed(const Duration(milliseconds: 20));
-      expect(fakeRepo.lastRemovedMemberId, 'mem-1');
-      expect(bloc.state.members, isEmpty);
-    });
+        bloc.add(
+          const RemoveBusinessMemberEvent(
+            businessId: 'biz-1',
+            memberId: 'mem-1',
+          ),
+        );
+        await Future.delayed(const Duration(milliseconds: 20));
+        expect(fakeRepo.lastRemovedMemberId, 'mem-1');
+        expect(bloc.state.members, isEmpty);
+      },
+    );
   });
 
   group('Phase 11 — Per-Business Permission Isolation Tests', () {
@@ -414,10 +427,7 @@ void main() {
         );
 
         // In Bob's own business ('biz-owned-by-bob'), Bob is owner and has all permissions
-        expect(
-          multiBusinessUser.isBusinessOwner('biz-owned-by-bob'),
-          isTrue,
-        );
+        expect(multiBusinessUser.isBusinessOwner('biz-owned-by-bob'), isTrue);
         expect(
           multiBusinessUser.hasPermission(
             'delete_invoices',
@@ -478,19 +488,16 @@ void main() {
                             accessLevel: state.accessLevel,
                             selectedPermissionCount:
                                 state.selectedPermissionCount,
-                            onSelectFullAccess: () => widgetBloc.add(
-                              const SelectFullAccessEvent(),
-                            ),
-                            onSelectCustomAccess: () => widgetBloc.add(
-                              const SelectCustomAccessEvent(),
-                            ),
+                            onSelectFullAccess: () =>
+                                widgetBloc.add(const SelectFullAccessEvent()),
+                            onSelectCustomAccess: () =>
+                                widgetBloc.add(const SelectCustomAccessEvent()),
                           ),
                           PermissionSelectorWidget(
                             accessLevel: state.accessLevel,
                             selectedPermissions: state.selectedPermissions,
-                            onTogglePermission: (key) => widgetBloc.add(
-                              TogglePermissionEvent(key),
-                            ),
+                            onTogglePermission: (key) =>
+                                widgetBloc.add(TogglePermissionEvent(key)),
                             onToggleGroup: (moduleKey, keys, selectAll) =>
                                 widgetBloc.add(
                                   TogglePermissionGroupEvent(
@@ -545,9 +552,7 @@ void main() {
         MaterialApp(
           home: BlocProvider.value(
             value: bloc,
-            child: const Scaffold(
-              body: UserSearchWidget(businessId: 'biz-1'),
-            ),
+            child: const Scaffold(body: UserSearchWidget(businessId: 'biz-1')),
           ),
         ),
       );

@@ -1,5 +1,5 @@
 import 'package:bizos/features/subscription/presentation/widgets/plan_feature_item.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Displays a vertical list of PlanFeatureItem rows inside a SubscriptionPlanCard.
 class PlanFeatureList extends StatelessWidget {

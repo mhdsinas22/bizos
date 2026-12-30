@@ -4,7 +4,7 @@ import 'package:bizos/features/business_members/domain/entities/business_invitat
 import 'package:bizos/features/business_members/presentation/bloc/business_member_bloc.dart';
 import 'package:bizos/features/business_members/presentation/bloc/business_member_event.dart';
 import 'package:bizos/features/business_members/presentation/bloc/business_member_state.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class UserSearchWidget extends StatefulWidget {
@@ -331,9 +331,7 @@ class _UserSearchWidgetState extends State<UserSearchWidget> {
   }
 
   Widget _buildAvatar(String name, String? avatarUrl) {
-    final initial = name.trim().isNotEmpty
-        ? name.trim()[0].toUpperCase()
-        : 'U';
+    final initial = name.trim().isNotEmpty ? name.trim()[0].toUpperCase() : 'U';
     if (avatarUrl != null && avatarUrl.trim().isNotEmpty) {
       return CircleAvatar(
         radius: 20,

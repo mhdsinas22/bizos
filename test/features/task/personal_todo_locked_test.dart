@@ -2,7 +2,7 @@ import 'package:bizos/core/theme/app_theme.dart';
 import 'package:bizos/features/subscription/domain/enities/subscription.dart';
 import 'package:bizos/features/subscription/domain/enities/subscription_access.dart';
 import 'package:bizos/features/task/presentation/widgets/personal_todo_locked_view.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

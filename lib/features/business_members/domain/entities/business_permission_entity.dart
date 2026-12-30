@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class BusinessPermissionItem extends Equatable {
   final String key;
@@ -397,9 +397,7 @@ class BusinessPermissionCatalog {
     if (item != null) return item.title;
     return key
         .split('_')
-        .map(
-          (w) => w.isEmpty ? '' : '${w[0].toUpperCase()}${w.substring(1)}',
-        )
+        .map((w) => w.isEmpty ? '' : '${w[0].toUpperCase()}${w.substring(1)}')
         .join(' ');
   }
 }

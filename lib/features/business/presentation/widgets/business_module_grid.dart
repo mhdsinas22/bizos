@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:bizos/features/business/presentation/widgets/business_module_card.dart';
 
 class BusinessModuleItemData {

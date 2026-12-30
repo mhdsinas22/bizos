@@ -14,7 +14,7 @@ import 'package:bizos/features/subscription/domain/enities/subscription_access.d
 import 'package:bizos/features/subscription/presentation/bloc/subscription_bloc.dart';
 import 'package:bizos/features/subscription/presentation/pages/compare_features_page.dart';
 import 'package:bizos/features/subscription/presentation/pages/subscription_page.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class BusinessReportsScreen extends StatefulWidget {

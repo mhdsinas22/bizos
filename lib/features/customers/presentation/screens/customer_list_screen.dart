@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bizos/core/theme/app_theme.dart';
 import 'package:bizos/core/widgets/glass_card.dart';
@@ -68,11 +68,7 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
     final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
-      appBar: widget.showAppBar
-          ? AppBar(
-              title: const Text('Customers'),
-            )
-          : null,
+      appBar: widget.showAppBar ? AppBar(title: const Text('Customers')) : null,
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -125,10 +121,17 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
                       borderRadius: BorderRadius.circular(14),
                     ),
                   ),
-                  icon: const Icon(Icons.person_add_outlined, size: 18, color: AppTheme.primaryOnColor),
+                  icon: const Icon(
+                    Icons.person_add_outlined,
+                    size: 18,
+                    color: AppTheme.primaryOnColor,
+                  ),
                   label: const Text(
                     'Add Customer',
-                    style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.primaryOnColor),
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.primaryOnColor,
+                    ),
                   ),
                 ),
               ],

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bizos/core/theme/app_theme.dart';
 import 'package:bizos/features/attachments/domain/entities/attachment_entity.dart';
@@ -21,7 +21,9 @@ class AttachmentGrid extends StatelessWidget {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Delete Receipt Attachment?'),
-        content: Text('Are you sure you want to delete "${attachment.fileName}"?'),
+        content: Text(
+          'Are you sure you want to delete "${attachment.fileName}"?',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
@@ -54,10 +56,7 @@ class AttachmentGrid extends StatelessWidget {
       children: [
         const Text(
           'Attachments & Receipts',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 14,
-          ),
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
         ),
         const SizedBox(height: 8),
         GridView.builder(
@@ -75,7 +74,8 @@ class AttachmentGrid extends StatelessWidget {
             return BlocBuilder<AttachmentCubit, AttachmentState>(
               builder: (context, state) {
                 final isDeleting =
-                    state is AttachmentDeleting && state.attachmentId == attachment.id;
+                    state is AttachmentDeleting &&
+                    state.attachmentId == attachment.id;
 
                 return Stack(
                   children: [
@@ -97,34 +97,45 @@ class AttachmentGrid extends StatelessWidget {
                           border: Border.all(color: theme.dividerColor),
                         ),
                         clipBehavior: Clip.antiAlias,
-                        child: attachment.signedUrl != null &&
+                        child:
+                            attachment.signedUrl != null &&
                                 attachment.signedUrl!.isNotEmpty
                             ? Image.network(
                                 attachment.signedUrl!,
                                 width: double.infinity,
                                 height: double.infinity,
                                 fit: BoxFit.cover,
-                                loadingBuilder: (context, child, loadingProgress) {
-                                  if (loadingProgress == null) return child;
-                                  return Container(
-                                    color: Colors.grey.shade200,
-                                    child: const Center(
-                                      child: SizedBox(
-                                        width: 20,
-                                        height: 20,
-                                        child: CircularProgressIndicator(strokeWidth: 2),
+                                loadingBuilder:
+                                    (context, child, loadingProgress) {
+                                      if (loadingProgress == null) return child;
+                                      return Container(
+                                        color: Colors.grey.shade200,
+                                        child: const Center(
+                                          child: SizedBox(
+                                            width: 20,
+                                            height: 20,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                            ),
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                errorBuilder: (context, error, stackTrace) =>
+                                    Container(
+                                      color: Colors.grey.shade200,
+                                      child: const Icon(
+                                        Icons.broken_image,
+                                        size: 24,
                                       ),
                                     ),
-                                  );
-                                },
-                                errorBuilder: (context, error, stackTrace) => Container(
-                                  color: Colors.grey.shade200,
-                                  child: const Icon(Icons.broken_image, size: 24),
-                                ),
                               )
                             : Container(
                                 color: Colors.grey.shade200,
-                                child: const Icon(Icons.image_not_supported, size: 24),
+                                child: const Icon(
+                                  Icons.image_not_supported,
+                                  size: 24,
+                                ),
                               ),
                       ),
                     ),
@@ -136,7 +147,9 @@ class AttachmentGrid extends StatelessWidget {
                         ),
                         child: const Center(
                           child: CircularProgressIndicator(
-                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              Colors.white,
+                            ),
                             strokeWidth: 2,
                           ),
                         ),

@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Haptic</string>
+	<string>Haptic One</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -15,7 +15,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>Haptic</string>
+	<string>Haptic One</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -80,6 +80,7 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>voryn</string>
+				<string>haptic</string>
 			</array>
 		</dict>
 		  <!-- Google Sign-In URL scheme -->
@@ -92,6 +93,19 @@
         </array>
     </dict>
 	</array>
+	<key>INAlternativeAppNames</key>
+	<array>
+		<dict>
+			<key>INAlternativeAppName</key>
+			<string>Haptic</string>
+			<key>INAlternativeAppNamePronunciationHint</key>
+			<string>Haptic</string>
+		</dict>
+	</array>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Haptic One uses the microphone to capture spoken expense details.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Haptic One uses speech recognition to convert your spoken expenses into entries.</string>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>shortcuts</string>

@@ -9,7 +9,7 @@ import 'package:bizos/features/business_members/domain/entities/business_permiss
 import 'package:bizos/features/business_members/presentation/bloc/business_member_bloc.dart';
 import 'package:bizos/features/business_members/presentation/bloc/business_member_event.dart';
 import 'package:bizos/features/business_members/presentation/bloc/business_member_state.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class PendingInvitationsScreen extends StatefulWidget {
@@ -206,10 +206,11 @@ class _PendingInvitationsScreenState extends State<PendingInvitationsScreen> {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: (inv.isFullAccess
-                          ? AppTheme.success
-                          : const Color(0xFFF59E0B))
-                      .withValues(alpha: 0.14),
+                  color:
+                      (inv.isFullAccess
+                              ? AppTheme.success
+                              : const Color(0xFFF59E0B))
+                          .withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
@@ -230,10 +231,7 @@ class _PendingInvitationsScreenState extends State<PendingInvitationsScreen> {
             tilePadding: EdgeInsets.zero,
             title: Text(
               'Included Permissions ($permCount of $totalCount)',
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-              ),
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
             ),
             children: [
               Padding(
@@ -241,33 +239,34 @@ class _PendingInvitationsScreenState extends State<PendingInvitationsScreen> {
                 child: Wrap(
                   spacing: 6,
                   runSpacing: 6,
-                  children: (inv.isFullAccess
-                          ? BusinessPermissionCatalog.allPermissionKeys
-                          : inv.permissions)
-                      .map(
-                        (key) => Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppTheme.primaryColor.withValues(
-                              alpha: 0.09,
+                  children:
+                      (inv.isFullAccess
+                              ? BusinessPermissionCatalog.allPermissionKeys
+                              : inv.permissions)
+                          .map(
+                            (key) => Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppTheme.primaryColor.withValues(
+                                  alpha: 0.09,
+                                ),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                BusinessPermissionCatalog.formatPermissionLabel(
+                                  key,
+                                ),
+                                style: const TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
                             ),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            BusinessPermissionCatalog.formatPermissionLabel(
-                              key,
-                            ),
-                            style: const TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      )
-                      .toList(),
+                          )
+                          .toList(),
                 ),
               ),
             ],

@@ -86,6 +86,31 @@ class PersonalExpenseRemoteDatasourceImpl
   Future<void> addExpense(PersonalExpenseModel expense, String userId) async {
     await _verifyOwnerOnlyAccess(userId);
 
+    final idempotencyKey = expense.idempotencyKey?.trim();
+    if (idempotencyKey != null && idempotencyKey.isNotEmpty) {
+      final existing = await supabaseClient
+          .from('personal_expenses')
+          .select('id, amount, category, expense_date')
+          .eq('owner_id', userId)
+          .eq('idempotency_key', idempotencyKey)
+          .maybeSingle();
+
+      if (existing != null) {
+        final existingAmount = (existing['amount'] as num?)?.toDouble();
+        final existingCategory = existing['category'] as String? ?? '';
+        final existingDate = existing['expense_date'] as String? ?? '';
+        final targetDate = expense.expenseDate.toIso8601String().split('T')[0];
+        if (existingAmount == expense.amount &&
+            existingCategory.toLowerCase() == expense.category.toLowerCase() &&
+            existingDate == targetDate) {
+          return;
+        }
+        throw ServerException(
+          'This expense request was already used for a different entry.',
+        );
+      }
+    }
+
     try {
       final mapData = expense.toJson();
       mapData['owner_id'] = userId;
@@ -94,7 +119,23 @@ class PersonalExpenseRemoteDatasourceImpl
       }
 
       await supabaseClient.from('personal_expenses').insert(mapData);
+    } on PostgrestException catch (e) {
+      if (e.code == '23505' &&
+          idempotencyKey != null &&
+          idempotencyKey.isNotEmpty) {
+        final existing = await supabaseClient
+            .from('personal_expenses')
+            .select('id')
+            .eq('owner_id', userId)
+            .eq('idempotency_key', idempotencyKey)
+            .maybeSingle();
+        if (existing != null) {
+          return;
+        }
+      }
+      throw ServerException('Failed to save personal expense: ${e.message}');
     } catch (e) {
+      if (e is ServerException) rethrow;
       throw ServerException('Failed to save personal expense: $e');
     }
   }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bizos/core/theme/app_theme.dart';
 import 'package:bizos/core/utils/currency_formatter.dart';
@@ -84,7 +84,9 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                         children: [
                           CircleAvatar(
                             radius: 24,
-                            backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.15),
+                            backgroundColor: AppTheme.primaryColor.withValues(
+                              alpha: 0.15,
+                            ),
                             child: Text(
                               widget.customer.name.isNotEmpty
                                   ? widget.customer.name[0].toUpperCase()
@@ -268,7 +270,9 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.12),
+                        backgroundColor: AppTheme.primaryColor.withValues(
+                          alpha: 0.12,
+                        ),
                       ),
                     ],
                   ),

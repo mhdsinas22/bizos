@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_expense_shortcut_short">Voice Expense</string>
+    <string name="voice_expense_shortcut_long">Add expense by voice</string>
+    <string name="voice_expense_shortcut_disabled">Voice expense shortcut is disabled</string>
+</resources>

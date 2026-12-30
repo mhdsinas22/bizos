@@ -1,5 +1,5 @@
 import 'package:bizos/core/theme/app_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ShortcutStepIndicator extends StatelessWidget {
   final int currentStep;
@@ -43,29 +43,29 @@ class ShortcutStepIndicator extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16.0),
                   child: Row(
-                    children: List.generate(
-                      totalSteps > 6 ? 6 : totalSteps,
-                      (index) {
-                        // Map 12 steps into 6 visual indicator bars
-                        final activeThreshold = ((index + 1) * (totalSteps / 6)).round();
-                        final isFilled = currentStep >= activeThreshold;
+                    children: List.generate(totalSteps > 6 ? 6 : totalSteps, (
+                      index,
+                    ) {
+                      // Map 12 steps into 6 visual indicator bars
+                      final activeThreshold = ((index + 1) * (totalSteps / 6))
+                          .round();
+                      final isFilled = currentStep >= activeThreshold;
 
-                        return Expanded(
-                          child: Container(
-                            height: 4,
-                            margin: const EdgeInsets.symmetric(horizontal: 2.0),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(4),
-                              color: isFilled
-                                  ? AppTheme.primaryColor
-                                  : (isDark
+                      return Expanded(
+                        child: Container(
+                          height: 4,
+                          margin: const EdgeInsets.symmetric(horizontal: 2.0),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(4),
+                            color: isFilled
+                                ? AppTheme.primaryColor
+                                : (isDark
                                       ? Colors.white.withValues(alpha: 0.12)
                                       : Colors.black.withValues(alpha: 0.08)),
-                            ),
                           ),
-                        );
-                      },
-                    ),
+                        ),
+                      );
+                    }),
                   ),
                 ),
               ),
@@ -89,7 +89,9 @@ class ShortcutStepIndicator extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: isDark ? AppTheme.darkTextSecondary : AppTheme.lightTextSecondary,
+                  color: isDark
+                      ? AppTheme.darkTextSecondary
+                      : AppTheme.lightTextSecondary,
                 ),
               ),
             ),

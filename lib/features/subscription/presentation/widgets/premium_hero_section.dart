@@ -1,6 +1,6 @@
 import 'package:bizos/core/theme/app_theme.dart';
 import 'package:bizos/features/subscription/presentation/widgets/premium_crown_illustration.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Clean, uncluttered hero heading section for the Subscription screen.
 /// Eliminates overlapping background gradients and oversized illustrations

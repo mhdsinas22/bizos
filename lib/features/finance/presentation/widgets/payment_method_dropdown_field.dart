@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:bizos/features/finance/presentation/widgets/payment_method_helper.dart';
 
 class PaymentMethodDropdownField extends StatefulWidget {
@@ -48,11 +48,7 @@ class _PaymentMethodDropdownFieldState
         value: method,
         child: Row(
           children: [
-            Icon(
-              icon,
-              size: 20,
-              color: theme.colorScheme.primary,
-            ),
+            Icon(icon, size: 20, color: theme.colorScheme.primary),
             const SizedBox(width: 10),
             Text(method),
           ],
@@ -66,12 +62,11 @@ class _PaymentMethodDropdownFieldState
       decoration: InputDecoration(
         labelText: 'Payment Method',
         hintText: 'Select payment method',
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
       ),
       items: items,
-      validator: widget.validator ??
+      validator:
+          widget.validator ??
           (val) {
             if (val == null || val.trim().isEmpty) {
               return 'Please select a payment method';

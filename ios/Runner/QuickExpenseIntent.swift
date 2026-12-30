@@ -298,10 +298,10 @@ enum ExpenseDescirptionChoice: String, AppEnum {
 }
 
 struct QuickExpenseIntent: AppIntent {
-  static var title: LocalizedStringResource = "Add Haptic Expenses"
+  static var title: LocalizedStringResource = "Add Haptic One Expenses"
 
   static var description = IntentDescription(
-    "Add an expense to your Haptic account."
+    "Add an expense to your Haptic One account."
   )
 
   @Parameter(
@@ -567,19 +567,19 @@ private enum ExpenseIntentError: LocalizedError, CustomLocalizedStringResourceCo
     case .invalidCategory:
       return "Please select a valid expense category."
     case .tokenNotFound:
-      return "Haptic is not connected. Please open Haptic and pair your device."
+      return "Haptic One is not connected. Please open Haptic One and pair your device."
     case .authenticationFailed:
-      return "Haptic authentication failed. Please open Haptic to re-pair."
+      return "Haptic One authentication failed. Please open Haptic One to re-pair."
     case .invalidResponse:
-      return "Haptic returned an invalid response. Please try again."
+      return "Haptic One returned an invalid response. Please try again."
     case .categoryCreateFailed(let status):
       return "Unable to create the category (Status: \(status))."
     case .categoryFetchFailed(let status):
-      return "Unable to load categories from Haptic (Status: \(status))."
+      return "Unable to load categories from Haptic One (Status: \(status))."
     case .serverFailed(let status):
-      return "Unable to save expense. Haptic server status: \(status)."
+      return "Unable to save expense. Haptic One server status: \(status)."
     case .noCategoriesFound:
-      return "No expense categories found. Please create categories in Haptic first."
+      return "No expense categories found. Please create categories in Haptic One first."
     case .networkError(let message):
       return "Network error: \(message)"
     }
@@ -594,8 +594,20 @@ typealias VorynQuickAddExpenseIntent = QuickExpenseIntent
 
 // MARK: - Siri Shortcut
 
+@available(iOS 16.0, *)
 struct VorynAppShortcuts: AppShortcutsProvider {
   static var appShortcuts: [AppShortcut] {
+    AppShortcut(
+      intent: AddExpenseIntent(),
+      phrases: [
+        "Add voice expense in \(.applicationName)",
+        "Add expense by voice in \(.applicationName)",
+        "Log voice expense in \(.applicationName)",
+        "Record expense in \(.applicationName)",
+      ],
+      shortTitle: "Add Voice Expense",
+      systemImageName: "mic.fill"
+    )
     AppShortcut(
       intent: QuickExpenseIntent(),
       phrases: [

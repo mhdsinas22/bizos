@@ -1,5 +1,5 @@
 import 'package:bizos/core/utils/responsive_breakpoints.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ResponsiveLayout extends StatelessWidget {
   final Widget mobile;
@@ -46,10 +46,7 @@ class ResponsiveCenterBody extends StatelessWidget {
     return Center(
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: maxWidth),
-        child: Padding(
-          padding: padding,
-          child: child,
-        ),
+        child: Padding(padding: padding, child: child),
       ),
     );
   }

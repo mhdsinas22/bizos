@@ -1,5 +1,5 @@
 import 'package:bizos/core/widgets/custom_button.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
 enum DateFilterOption {
@@ -63,11 +63,9 @@ class _DateFilterBottomSheetState extends State<DateFilterBottomSheet> {
     final now = DateTime.now();
     final picked = await showDateRangePicker(
       context: context,
-      initialDateRange: _customRange ??
-          DateTimeRange(
-            start: now.subtract(const Duration(days: 7)),
-            end: now,
-          ),
+      initialDateRange:
+          _customRange ??
+          DateTimeRange(start: now.subtract(const Duration(days: 7)), end: now),
       firstDate: DateTime(2020),
       lastDate: DateTime(now.year + 5),
     );
@@ -109,7 +107,15 @@ class _DateFilterBottomSheetState extends State<DateFilterBottomSheet> {
         final monday = now.subtract(Duration(days: now.weekday - 1));
         final sunday = monday.add(const Duration(days: 6));
         final start = DateTime(monday.year, monday.month, monday.day, 0, 0, 0);
-        final end = DateTime(sunday.year, sunday.month, sunday.day, 23, 59, 59, 999);
+        final end = DateTime(
+          sunday.year,
+          sunday.month,
+          sunday.day,
+          23,
+          59,
+          59,
+          999,
+        );
         return DateFilterResult(
           startDate: start,
           endDate: end,
@@ -129,7 +135,14 @@ class _DateFilterBottomSheetState extends State<DateFilterBottomSheet> {
 
       case DateFilterOption.lastMonth:
         final lastMonthFirst = DateTime(now.year, now.month - 1, 1);
-        final start = DateTime(lastMonthFirst.year, lastMonthFirst.month, 1, 0, 0, 0);
+        final start = DateTime(
+          lastMonthFirst.year,
+          lastMonthFirst.month,
+          1,
+          0,
+          0,
+          0,
+        );
         final end = DateTime(now.year, now.month, 0, 23, 59, 59, 999);
         return DateFilterResult(
           startDate: start,
@@ -247,7 +260,9 @@ class _DateFilterBottomSheetState extends State<DateFilterBottomSheet> {
                 title,
                 style: TextStyle(
                   fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                  color: isSelected ? theme.primaryColor : theme.textTheme.bodyMedium?.color,
+                  color: isSelected
+                      ? theme.primaryColor
+                      : theme.textTheme.bodyMedium?.color,
                 ),
               ),
               trailing: isSelected

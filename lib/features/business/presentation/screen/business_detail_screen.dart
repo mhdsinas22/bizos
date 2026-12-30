@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bizos/core/utils/app_logger.dart';
 import 'package:bizos/core/utils/currency_formatter.dart';
@@ -767,10 +767,11 @@ class _BusinessDetailScreenState extends State<BusinessDetailScreen> {
                             Container(
                               padding: const EdgeInsets.all(9),
                               decoration: BoxDecoration(
-                                color: (_showInDashboard
-                                        ? const Color(0xFF10B981)
-                                        : const Color(0xFF64748B))
-                                    .withValues(alpha: 0.14),
+                                color:
+                                    (_showInDashboard
+                                            ? const Color(0xFF10B981)
+                                            : const Color(0xFF64748B))
+                                        .withValues(alpha: 0.14),
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Icon(

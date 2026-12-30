@@ -12,7 +12,7 @@ import 'package:bizos/features/dashboard/data/datasource/dashboard_remote_dataso
 import 'package:bizos/features/dashboard/domain/repo/dashboard_repository.dart';
 import 'package:bizos/features/dashboard/presentation/screens/main_dashboard_screen.dart';
 import 'package:bizos/features/splash/presentation/splash_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 

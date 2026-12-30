@@ -1,5 +1,5 @@
 import 'package:bizos/core/theme/app_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class QuickAddPhoneHero extends StatelessWidget {
   const QuickAddPhoneHero({super.key});
@@ -38,7 +38,9 @@ class QuickAddPhoneHero extends StatelessWidget {
                 width: 170,
                 height: 230,
                 decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF1E2638) : const Color(0xFFF1F5F9),
+                  color: isDark
+                      ? const Color(0xFF1E2638)
+                      : const Color(0xFFF1F5F9),
                   borderRadius: BorderRadius.circular(32),
                   border: Border.all(
                     color: isDark
@@ -48,13 +50,18 @@ class QuickAddPhoneHero extends StatelessWidget {
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: isDark ? 0.45 : 0.12),
+                      color: Colors.black.withValues(
+                        alpha: isDark ? 0.45 : 0.12,
+                      ),
                       blurRadius: 24,
                       offset: const Offset(4, 12),
                     ),
                   ],
                 ),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 14,
+                ),
                 child: Column(
                   children: [
                     // Dynamic Island / Speaker Pill
@@ -269,10 +276,7 @@ class SiriOrbGraphic extends StatelessWidget {
 class SiriPhraseCard extends StatelessWidget {
   final String phrase;
 
-  const SiriPhraseCard({
-    super.key,
-    required this.phrase,
-  });
+  const SiriPhraseCard({super.key, required this.phrase});
 
   @override
   Widget build(BuildContext context) {

@@ -3,7 +3,7 @@ import 'package:bizos/core/widgets/custom_button.dart';
 import 'package:bizos/core/widgets/custom_text_field.dart';
 import 'package:bizos/features/auth/presentation/widgets/auth_background_scaffold.dart';
 import 'package:bizos/features/auth/presentation/widgets/auth_brand_header.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ResetPasswordScreen extends StatefulWidget {
   final String? initialEmail;

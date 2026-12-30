@@ -11,7 +11,7 @@ import 'package:bizos/features/auth/presentation/widgets/auth_brand_header.dart'
 import 'package:bizos/features/auth/presentation/widgets/auth_divider.dart';
 import 'package:bizos/features/auth/presentation/widgets/google_auth_button.dart';
 import 'package:bizos/features/dashboard/presentation/screens/main_dashboard_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class CreateAccountScreen extends StatefulWidget {
@@ -204,7 +204,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Get started with Haptic and manage\nyour business with ease.',
+                  'Get started with Haptic One and manage\nyour business with ease.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 13,

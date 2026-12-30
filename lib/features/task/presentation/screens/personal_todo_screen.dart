@@ -3,7 +3,7 @@ import 'package:bizos/features/subscription/presentation/bloc/subscription_bloc.
 import 'package:bizos/features/subscription/presentation/pages/compare_features_page.dart';
 import 'package:bizos/features/subscription/presentation/pages/subscription_page.dart';
 import 'package:bizos/features/task/presentation/widgets/personal_todo_locked_view.dart';
-import 'package:flutter/widgets.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:bizos/core/utils/task_repeat_mapper.dart';
@@ -20,6 +20,7 @@ import 'package:bizos/core/theme/app_theme.dart';
 import 'package:bizos/core/widgets/empty_state.dart';
 import 'package:bizos/core/widgets/skeleton_loader.dart';
 import 'package:bizos/core/widgets/error_state.dart';
+import 'package:material_ui/material_ui.dart';
 
 class PersonalToDoScreen extends StatefulWidget {
   const PersonalToDoScreen({super.key});

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bizos/core/theme/app_theme.dart';
 import 'package:bizos/core/widgets/glass_card.dart';
@@ -37,10 +37,26 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
   bool _showTax = true;
 
   final List<Map<String, String>> _templates = const [
-    {'id': 'modern', 'name': 'Modern', 'desc': 'Vibrant header banner with accent summary'},
-    {'id': 'classic', 'name': 'Classic', 'desc': 'Traditional centered header with elegant borders'},
-    {'id': 'minimal', 'name': 'Minimal', 'desc': 'Clean, frameless design focusing on typography'},
-    {'id': 'professional', 'name': 'Professional', 'desc': 'Executive layout with structured metadata'},
+    {
+      'id': 'modern',
+      'name': 'Modern',
+      'desc': 'Vibrant header banner with accent summary',
+    },
+    {
+      'id': 'classic',
+      'name': 'Classic',
+      'desc': 'Traditional centered header with elegant borders',
+    },
+    {
+      'id': 'minimal',
+      'name': 'Minimal',
+      'desc': 'Clean, frameless design focusing on typography',
+    },
+    {
+      'id': 'professional',
+      'name': 'Professional',
+      'desc': 'Executive layout with structured metadata',
+    },
   ];
 
   @override
@@ -55,7 +71,9 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
     _footerController = TextEditingController();
     _paymentInstructionsController = TextEditingController();
 
-    context.read<InvoiceSettingsBloc>().add(FetchInvoiceSettingsEvent(widget.businessId));
+    context.read<InvoiceSettingsBloc>().add(
+      FetchInvoiceSettingsEvent(widget.businessId),
+    );
   }
 
   @override
@@ -77,11 +95,15 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
     _emailController.text = settings.businessEmail;
     _addressController.text = settings.businessAddress;
     _gstinController.text = settings.gstin;
-    _prefixController.text = settings.invoicePrefix.isNotEmpty ? settings.invoicePrefix : 'INV-';
+    _prefixController.text = settings.invoicePrefix.isNotEmpty
+        ? settings.invoicePrefix
+        : 'INV-';
     _footerController.text = settings.footerText;
     _paymentInstructionsController.text = settings.paymentInstructions;
     _selectedTemplate = settings.template;
-    _selectedColor = settings.primaryColor.isNotEmpty ? settings.primaryColor : '#2563EB';
+    _selectedColor = settings.primaryColor.isNotEmpty
+        ? settings.primaryColor
+        : '#2563EB';
     _logoUrl = settings.logoUrl;
     _showLogo = settings.showLogo;
     _showTax = settings.showTax;
@@ -129,9 +151,9 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
           IconButton(
             icon: const Icon(Icons.refresh_outlined),
             tooltip: 'Reload Settings',
-            onPressed: () => context
-                .read<InvoiceSettingsBloc>()
-                .add(FetchInvoiceSettingsEvent(widget.businessId)),
+            onPressed: () => context.read<InvoiceSettingsBloc>().add(
+              FetchInvoiceSettingsEvent(widget.businessId),
+            ),
           ),
         ],
       ),
@@ -154,14 +176,16 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
           }
         },
         builder: (context, state) {
-          if (state is InvoiceSettingsLoading && state is! InvoiceSettingsLoaded) {
+          if (state is InvoiceSettingsLoading &&
+              state is! InvoiceSettingsLoaded) {
             return const SkeletonListLoader(itemCount: 4, itemHeight: 120);
-          } else if (state is InvoiceSettingsError && state is! InvoiceSettingsLoaded) {
+          } else if (state is InvoiceSettingsError &&
+              state is! InvoiceSettingsLoaded) {
             return ErrorStateWidget(
               message: state.message,
-              onRetry: () => context
-                  .read<InvoiceSettingsBloc>()
-                  .add(FetchInvoiceSettingsEvent(widget.businessId)),
+              onRetry: () => context.read<InvoiceSettingsBloc>().add(
+                FetchInvoiceSettingsEvent(widget.businessId),
+              ),
             );
           }
 
@@ -183,7 +207,8 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
             updatedAt: DateTime.now(),
           );
 
-          if (_businessNameController.text.isEmpty && settings.businessName.isNotEmpty) {
+          if (_businessNameController.text.isEmpty &&
+              settings.businessName.isNotEmpty) {
             _populateFields(settings);
           }
 
@@ -192,8 +217,15 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
           return LayoutBuilder(
             builder: (context, constraints) {
               final isWide = constraints.maxWidth > 900;
-              final formContent = _buildForm(context, settings!.id, isDark, currentEntity);
-              final previewContent = InvoiceLivePreviewWidget(settings: currentEntity);
+              final formContent = _buildForm(
+                context,
+                settings!.id,
+                isDark,
+                currentEntity,
+              );
+              final previewContent = InvoiceLivePreviewWidget(
+                settings: currentEntity,
+              );
 
               if (isWide) {
                 return Padding(
@@ -214,13 +246,15 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
                             children: [
                               Row(
                                 children: [
-                                  const Icon(Icons.remove_red_eye_outlined, size: 20),
+                                  const Icon(
+                                    Icons.remove_red_eye_outlined,
+                                    size: 20,
+                                  ),
                                   const SizedBox(width: 8),
                                   Text(
                                     'Live Invoice Preview',
-                                    style: theme.textTheme.titleMedium?.copyWith(
-                                      fontWeight: FontWeight.bold,
-                                    ),
+                                    style: theme.textTheme.titleMedium
+                                        ?.copyWith(fontWeight: FontWeight.bold),
                                   ),
                                 ],
                               ),
@@ -300,9 +334,13 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
                     final selected = _selectedTemplate == tpl['id'];
                     return ChoiceChip(
                       label: Text(tpl['name']!),
-                      avatar: selected ? const Icon(Icons.check, size: 16) : null,
+                      avatar: selected
+                          ? const Icon(Icons.check, size: 16)
+                          : null,
                       selected: selected,
-                      selectedColor: AppTheme.primaryColor.withValues(alpha: 0.2),
+                      selectedColor: AppTheme.primaryColor.withValues(
+                        alpha: 0.2,
+                      ),
                       onSelected: (val) {
                         if (val) {
                           setState(() {
@@ -346,7 +384,10 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
           const SizedBox(height: 24),
 
           // Section 2: Business Information
-          _buildSectionHeader('2. Business Header Information', Icons.storefront_outlined),
+          _buildSectionHeader(
+            '2. Business Header Information',
+            Icons.storefront_outlined,
+          ),
           const SizedBox(height: 10),
 
           GlassCard(
@@ -361,7 +402,9 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
                     labelText: 'Business Name *',
                     hintText: 'e.g. Acme Services Pvt Ltd',
                     prefixIcon: const Icon(Icons.business),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                   validator: (val) {
                     if (val == null || val.trim().isEmpty) {
@@ -382,7 +425,9 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
                         decoration: InputDecoration(
                           labelText: 'Phone Number',
                           prefixIcon: const Icon(Icons.phone),
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
                       ),
                     ),
@@ -395,7 +440,9 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
                         decoration: InputDecoration(
                           labelText: 'Email Address',
                           prefixIcon: const Icon(Icons.email),
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
                       ),
                     ),
@@ -411,7 +458,9 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
                     labelText: 'Business Address',
                     hintText: 'Street address, city, state, pincode',
                     prefixIcon: const Icon(Icons.location_on),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -423,7 +472,9 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
                     labelText: 'GSTIN / Tax Identification Number',
                     hintText: 'e.g. 29ABCDE1234F1Z5',
                     prefixIcon: const Icon(Icons.receipt_long),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                 ),
               ],
@@ -432,7 +483,10 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
           const SizedBox(height: 24),
 
           // Section 3: Invoice Configuration
-          _buildSectionHeader('3. Invoice Options & Format', Icons.settings_outlined),
+          _buildSectionHeader(
+            '3. Invoice Options & Format',
+            Icons.settings_outlined,
+          ),
           const SizedBox(height: 10),
 
           GlassCard(
@@ -447,14 +501,18 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
                     labelText: 'Invoice Number Prefix',
                     hintText: 'INV-',
                     prefixIcon: const Icon(Icons.tag),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 14),
 
                 SwitchListTile(
                   title: const Text('Show Business Logo on Invoice'),
-                  subtitle: const Text('Displays your uploaded logo in the header'),
+                  subtitle: const Text(
+                    'Displays your uploaded logo in the header',
+                  ),
                   value: _showLogo,
                   activeTrackColor: AppTheme.primaryColor,
                   onChanged: (val) => setState(() => _showLogo = val),
@@ -462,7 +520,9 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
 
                 SwitchListTile(
                   title: const Text('Show Tax Column & Breakdown'),
-                  subtitle: const Text('Includes tax rates and GST details on items'),
+                  subtitle: const Text(
+                    'Includes tax rates and GST details on items',
+                  ),
                   value: _showTax,
                   activeTrackColor: AppTheme.primaryColor,
                   onChanged: (val) => setState(() => _showTax = val),
@@ -473,7 +533,10 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
           const SizedBox(height: 24),
 
           // Section 4: Terms & Footer
-          _buildSectionHeader('4. Payment Terms & Footer', Icons.article_outlined),
+          _buildSectionHeader(
+            '4. Payment Terms & Footer',
+            Icons.article_outlined,
+          ),
           const SizedBox(height: 10),
 
           GlassCard(
@@ -487,9 +550,12 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
                   maxLines: 3,
                   decoration: InputDecoration(
                     labelText: 'Payment Instructions & Bank Details',
-                    hintText: 'UPI ID: example@upi\nBank: HDFC Bank | A/C: 1234567890 | IFSC: HDFC0001234',
+                    hintText:
+                        'UPI ID: example@upi\nBank: HDFC Bank | A/C: 1234567890 | IFSC: HDFC0001234',
                     prefixIcon: const Icon(Icons.account_balance),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -501,7 +567,9 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
                     labelText: 'Invoice Footer Text',
                     hintText: 'Thank you for your business!',
                     prefixIcon: const Icon(Icons.short_text),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                 ),
               ],
@@ -518,7 +586,9 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primaryColor,
                 foregroundColor: AppTheme.primaryOnColor,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
                 elevation: 4,
               ),
               icon: const Icon(Icons.save_outlined),
@@ -541,10 +611,7 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
         const SizedBox(width: 8),
         Text(
           title,
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 16,
-          ),
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
         ),
       ],
     );

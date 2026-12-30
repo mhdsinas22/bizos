@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:bizos/core/constants/app_images.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:bizos/core/theme/app_theme.dart';
 import 'package:bizos/features/auth/data/models/user_model.dart';
 import 'package:bizos/features/dashboard/presentation/widgets/dashboard_profile_sheet.dart';
@@ -34,11 +35,7 @@ class DashboardAppBar extends StatelessWidget implements PreferredSizeWidget {
                   : AppTheme.primaryColor.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Icon(
-              Icons.grid_view_rounded,
-              size: 19,
-              color: AppTheme.primaryColor,
-            ),
+            child: Image.asset(AppImages.hapticHLogo),
           ),
           const SizedBox(width: 12),
           Column(
@@ -46,7 +43,7 @@ class DashboardAppBar extends StatelessWidget implements PreferredSizeWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               const Text(
-                'Haptic',
+                'Haptic One',
                 style: TextStyle(
                   fontWeight: FontWeight.w800,
                   fontSize: 17,

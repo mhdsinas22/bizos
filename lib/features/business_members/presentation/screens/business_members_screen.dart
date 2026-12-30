@@ -11,7 +11,7 @@ import 'package:bizos/features/business_members/presentation/bloc/business_membe
 import 'package:bizos/features/business_members/presentation/screens/edit_member_permissions_screen.dart';
 import 'package:bizos/features/business_members/presentation/screens/invite_member_screen.dart';
 import 'package:bizos/features/staff/presentation/screens/staff_list_view.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class BusinessMembersScreen extends StatefulWidget {
@@ -445,7 +445,7 @@ class _BusinessMembersScreenState extends State<BusinessMembersScreen>
               ),
               const SizedBox(height: 6),
               const Text(
-                'Invite existing Haptic users and grant Full Access or Custom module permissions.',
+                'Invite existing Haptic One users and grant Full Access or Custom module permissions.',
                 textAlign: TextAlign.center,
               ),
             ],

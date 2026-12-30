@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:bizos/core/constants/app_spacing.dart';
 import 'package:bizos/core/theme/app_theme.dart';
@@ -62,7 +62,7 @@ class _QuickAddSetupPageState extends State<QuickAddSetupPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text(
-              'Please sign in to your Haptic account to pair your device.',
+              'Please sign in to your Haptic One account to pair your device.',
             ),
             backgroundColor: AppTheme.error,
             behavior: SnackBarBehavior.floating,
@@ -630,7 +630,7 @@ class _QuickAddSetupPageState extends State<QuickAddSetupPage> {
             stepNumber: '4',
             icon: Icons.check_circle_rounded,
             title: 'Expense Saved',
-            subtitle: 'Instantly recorded and synced to your Haptic account',
+            subtitle: 'Instantly recorded and synced to your Haptic One account',
             isFirst: false,
             isLast: true,
           ),
@@ -683,7 +683,7 @@ class _QuickAddSetupPageState extends State<QuickAddSetupPage> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Set up once on your device. Every expense logged through the Shortcut is securely authenticated and automatically saved to your Haptic personal expense ledger in real time.',
+                  'Set up once on your device. Every expense logged through the Shortcut is securely authenticated and automatically saved to your Haptic One personal expense ledger in real time.',
                   style: TextStyle(
                     fontSize: 12,
                     height: 1.45,
@@ -847,7 +847,7 @@ class PairingSuccessDialog extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Your device "$deviceName" was successfully paired with your Haptic account.',
+              'Your device "$deviceName" was successfully paired with your Haptic One account.',
               style: TextStyle(
                 fontSize: 14,
                 height: 1.45,
@@ -949,7 +949,7 @@ class PairingSuccessDialog extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Security Warning: This token is secret and grants direct access to record expenses on your Haptic account. Do not share it with anyone.',
+                      'Security Warning: This token is secret and grants direct access to record expenses on your Haptic One account. Do not share it with anyone.',
                       style: TextStyle(
                         fontSize: 12,
                         height: 1.4,

@@ -1,6 +1,6 @@
 import 'package:bizos/core/theme/app_theme.dart';
 import 'package:bizos/features/finance/presentation/widgets/payment_method_helper.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 class QuickExpenseForm extends StatefulWidget {
@@ -17,7 +17,8 @@ class QuickExpenseForm extends StatefulWidget {
     required String category,
     required String paymentMethod,
     required String note,
-  }) onSubmit;
+  })
+  onSubmit;
 
   const QuickExpenseForm({
     super.key,
@@ -48,18 +49,22 @@ class _QuickExpenseFormState extends State<QuickExpenseForm> {
     super.initState();
     final amountText = widget.initialAmount != null && widget.initialAmount! > 0
         ? (widget.initialAmount! % 1 == 0
-            ? widget.initialAmount!.toInt().toString()
-            : widget.initialAmount!.toString())
+              ? widget.initialAmount!.toInt().toString()
+              : widget.initialAmount!.toString())
         : '250';
     _amountController = TextEditingController(text: amountText);
     _noteController = TextEditingController(
       text: widget.initialNote ?? 'Coffee with team',
     );
 
-    _selectedCategory = widget.initialCategory ??
-        (widget.categories.isNotEmpty ? widget.categories.first : 'Food & Dining');
+    _selectedCategory =
+        widget.initialCategory ??
+        (widget.categories.isNotEmpty
+            ? widget.categories.first
+            : 'Food & Dining');
 
-    _selectedPaymentMethod = widget.initialPaymentMethod ??
+    _selectedPaymentMethod =
+        widget.initialPaymentMethod ??
         (widget.paymentMethods.isNotEmpty
             ? widget.paymentMethods.first
             : 'Cash');
@@ -126,7 +131,9 @@ class _QuickExpenseFormState extends State<QuickExpenseForm> {
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: isDark ? Colors.white : AppTheme.lightTextPrimary,
+                        color: isDark
+                            ? Colors.white
+                            : AppTheme.lightTextPrimary,
                       ),
                     ),
                     IconButton(
@@ -149,14 +156,21 @@ class _QuickExpenseFormState extends State<QuickExpenseForm> {
                       title: Text(
                         cat,
                         style: TextStyle(
-                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                          fontWeight: isSelected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
                           color: isSelected
                               ? AppTheme.primaryColor
-                              : (isDark ? Colors.white : AppTheme.lightTextPrimary),
+                              : (isDark
+                                    ? Colors.white
+                                    : AppTheme.lightTextPrimary),
                         ),
                       ),
                       trailing: isSelected
-                          ? const Icon(Icons.check_rounded, color: AppTheme.primaryColor)
+                          ? const Icon(
+                              Icons.check_rounded,
+                              color: AppTheme.primaryColor,
+                            )
                           : null,
                       onTap: () {
                         setState(() {
@@ -197,7 +211,9 @@ class _QuickExpenseFormState extends State<QuickExpenseForm> {
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: isDark ? Colors.white : AppTheme.lightTextPrimary,
+                        color: isDark
+                            ? Colors.white
+                            : AppTheme.lightTextPrimary,
                       ),
                     ),
                     IconButton(
@@ -226,14 +242,21 @@ class _QuickExpenseFormState extends State<QuickExpenseForm> {
                       title: Text(
                         method,
                         style: TextStyle(
-                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                          fontWeight: isSelected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
                           color: isSelected
                               ? AppTheme.primaryColor
-                              : (isDark ? Colors.white : AppTheme.lightTextPrimary),
+                              : (isDark
+                                    ? Colors.white
+                                    : AppTheme.lightTextPrimary),
                         ),
                       ),
                       trailing: isSelected
-                          ? const Icon(Icons.check_rounded, color: AppTheme.primaryColor)
+                          ? const Icon(
+                              Icons.check_rounded,
+                              color: AppTheme.primaryColor,
+                            )
                           : null,
                       onTap: () {
                         setState(() {
@@ -304,7 +327,7 @@ class _QuickExpenseFormState extends State<QuickExpenseForm> {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    'Haptic',
+                    'Haptic One',
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
@@ -315,7 +338,8 @@ class _QuickExpenseFormState extends State<QuickExpenseForm> {
               ),
               IconButton(
                 icon: const Icon(Icons.close_rounded, size: 20),
-                onPressed: widget.onClose ?? () => Navigator.of(context).maybePop(),
+                onPressed:
+                    widget.onClose ?? () => Navigator.of(context).maybePop(),
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
               ),
@@ -345,7 +369,9 @@ class _QuickExpenseFormState extends State<QuickExpenseForm> {
                   : const Color(0xFFF8FAFC),
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: isDark ? const Color(0xFF2D3748) : const Color(0xFFE2E8F0),
+                color: isDark
+                    ? const Color(0xFF2D3748)
+                    : const Color(0xFFE2E8F0),
                 width: 1,
               ),
             ),
@@ -363,9 +389,13 @@ class _QuickExpenseFormState extends State<QuickExpenseForm> {
                 Expanded(
                   child: TextField(
                     controller: _amountController,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
+                      FilteringTextInputFormatter.allow(
+                        RegExp(r'^\d*\.?\d{0,2}'),
+                      ),
                     ],
                     style: TextStyle(
                       fontSize: 24,
@@ -398,7 +428,9 @@ class _QuickExpenseFormState extends State<QuickExpenseForm> {
                     : const Color(0xFFF8FAFC),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0),
+                  color: isDark
+                      ? const Color(0xFF1E293B)
+                      : const Color(0xFFE2E8F0),
                   width: 1,
                 ),
               ),
@@ -434,7 +466,9 @@ class _QuickExpenseFormState extends State<QuickExpenseForm> {
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: isDark ? Colors.white : AppTheme.lightTextPrimary,
+                        color: isDark
+                            ? Colors.white
+                            : AppTheme.lightTextPrimary,
                       ),
                     ),
                   ),
@@ -463,7 +497,9 @@ class _QuickExpenseFormState extends State<QuickExpenseForm> {
                     : const Color(0xFFF8FAFC),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0),
+                  color: isDark
+                      ? const Color(0xFF1E293B)
+                      : const Color(0xFFE2E8F0),
                   width: 1,
                 ),
               ),
@@ -499,7 +535,9 @@ class _QuickExpenseFormState extends State<QuickExpenseForm> {
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: isDark ? Colors.white : AppTheme.lightTextPrimary,
+                        color: isDark
+                            ? Colors.white
+                            : AppTheme.lightTextPrimary,
                       ),
                     ),
                   ),
@@ -525,7 +563,9 @@ class _QuickExpenseFormState extends State<QuickExpenseForm> {
                   : const Color(0xFFF8FAFC),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0),
+                color: isDark
+                    ? const Color(0xFF1E293B)
+                    : const Color(0xFFE2E8F0),
                 width: 1,
               ),
             ),
@@ -563,7 +603,9 @@ class _QuickExpenseFormState extends State<QuickExpenseForm> {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w500,
-                          color: isDark ? Colors.white : AppTheme.lightTextPrimary,
+                          color: isDark
+                              ? Colors.white
+                              : AppTheme.lightTextPrimary,
                         ),
                         decoration: const InputDecoration(
                           border: InputBorder.none,

@@ -5,7 +5,7 @@ import 'package:bizos/features/finance/domain/entities/category_entity.dart';
 import 'package:bizos/features/finance/presentation/bloc/category_bloc.dart';
 import 'package:bizos/features/finance/presentation/bloc/category_event.dart';
 import 'package:bizos/features/finance/presentation/bloc/category_state.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 
@@ -103,7 +103,9 @@ class _CategoryFormSheetState extends State<CategoryFormSheet> {
         icon: _selectedIconName,
         color: _selectedColorHex,
         createdBy: isEditing ? widget.categoryToEdit!.createdBy : widget.userId,
-        createdAt: isEditing ? widget.categoryToEdit!.createdAt : DateTime.now(),
+        createdAt: isEditing
+            ? widget.categoryToEdit!.createdAt
+            : DateTime.now(),
         type: widget.type,
       );
 
@@ -285,8 +287,11 @@ class _CategoryFormSheetState extends State<CategoryFormSheet> {
                               : null,
                         ),
                         child: isSelected
-                            ? const Icon(Icons.check,
-                                color: Colors.white, size: 20)
+                            ? const Icon(
+                                Icons.check,
+                                color: Colors.white,
+                                size: 20,
+                              )
                             : null,
                       ),
                     );

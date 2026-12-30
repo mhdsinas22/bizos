@@ -14,7 +14,7 @@ import 'package:bizos/features/subscription/presentation/widgets/premium_hero_se
 import 'package:bizos/features/subscription/presentation/widgets/subscription_header.dart';
 import 'package:bizos/features/subscription/presentation/widgets/subscription_plans_layout.dart';
 import 'package:bizos/features/subscription/presentation/widgets/subscription_shimmer.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Haptic One — Premium Subscription & Upgrade Screen.

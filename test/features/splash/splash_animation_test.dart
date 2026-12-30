@@ -6,7 +6,7 @@ import 'package:bizos/features/auth/presentation/bloc/auth_event.dart';
 import 'package:bizos/features/auth/presentation/bloc/auth_state.dart';
 import 'package:bizos/features/auth/presentation/screens/auth_onboarding_screen.dart';
 import 'package:bizos/features/splash/presentation/splash_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -69,52 +69,48 @@ void main() {
       },
     );
 
-    testWidgets(
-      'Applies splashScreenLightBackground in Light mode',
-      (tester) async {
-        final fakeBloc = FakeAuthBloc();
+    testWidgets('Applies splashScreenLightBackground in Light mode', (
+      tester,
+    ) async {
+      final fakeBloc = FakeAuthBloc();
 
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: AppTheme.lightTheme,
-            darkTheme: AppTheme.darkTheme,
-            themeMode: ThemeMode.light,
-            home: BlocProvider<AuthBloc>.value(
-              value: fakeBloc,
-              child: SplashScreen(onAnimationComplete: () {}),
-            ),
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: ThemeMode.light,
+          home: BlocProvider<AuthBloc>.value(
+            value: fakeBloc,
+            child: SplashScreen(onAnimationComplete: () {}),
           ),
-        );
+        ),
+      );
 
-        final lightScaffold = tester.widget<Scaffold>(find.byType(Scaffold));
-        expect(
-          lightScaffold.backgroundColor,
-          equals(AppColors.splashScreenLightBackground),
-        );
-      },
-    );
+      final lightScaffold = tester.widget<Scaffold>(find.byType(Scaffold));
+      expect(
+        lightScaffold.backgroundColor,
+        equals(AppColors.splashScreenLightBackground),
+      );
+    });
 
-    testWidgets(
-      'Applies darkBg in Dark mode',
-      (tester) async {
-        final fakeBloc = FakeAuthBloc();
+    testWidgets('Applies darkBg in Dark mode', (tester) async {
+      final fakeBloc = FakeAuthBloc();
 
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: AppTheme.lightTheme,
-            darkTheme: AppTheme.darkTheme,
-            themeMode: ThemeMode.dark,
-            home: BlocProvider<AuthBloc>.value(
-              value: fakeBloc,
-              child: SplashScreen(onAnimationComplete: () {}),
-            ),
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: ThemeMode.dark,
+          home: BlocProvider<AuthBloc>.value(
+            value: fakeBloc,
+            child: SplashScreen(onAnimationComplete: () {}),
           ),
-        );
+        ),
+      );
 
-        final darkScaffold = tester.widget<Scaffold>(find.byType(Scaffold));
-        expect(darkScaffold.backgroundColor, equals(AppTheme.darkBg));
-      },
-    );
+      final darkScaffold = tester.widget<Scaffold>(find.byType(Scaffold));
+      expect(darkScaffold.backgroundColor, equals(AppTheme.darkBg));
+    });
 
     testWidgets(
       'Animation sequence completes in approx 1.4s and invokes onAnimationComplete',
@@ -148,33 +144,32 @@ void main() {
       },
     );
 
-    testWidgets(
-      'Honors reduced-motion accessibility preference immediately',
-      (tester) async {
-        final fakeBloc = FakeAuthBloc();
-        bool animationFinished = false;
+    testWidgets('Honors reduced-motion accessibility preference immediately', (
+      tester,
+    ) async {
+      final fakeBloc = FakeAuthBloc();
+      bool animationFinished = false;
 
-        await tester.pumpWidget(
-          MaterialApp(
-            home: MediaQuery(
-              data: const MediaQueryData(disableAnimations: true),
-              child: BlocProvider<AuthBloc>.value(
-                value: fakeBloc,
-                child: SplashScreen(
-                  onAnimationComplete: () {
-                    animationFinished = true;
-                  },
-                ),
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MediaQuery(
+            data: const MediaQueryData(disableAnimations: true),
+            child: BlocProvider<AuthBloc>.value(
+              value: fakeBloc,
+              child: SplashScreen(
+                onAnimationComplete: () {
+                  animationFinished = true;
+                },
               ),
             ),
           ),
-        );
+        ),
+      );
 
-        await tester.pump();
-        // With disableAnimations, finishes immediately without animation delay
-        expect(animationFinished, isTrue);
-      },
-    );
+      await tester.pump();
+      // With disableAnimations, finishes immediately without animation delay
+      expect(animationFinished, isTrue);
+    });
 
     testWidgets(
       'Standalone mode: Navigates to AuthOnboardingScreen when unauthenticated',
@@ -184,9 +179,7 @@ void main() {
         await tester.pumpWidget(
           BlocProvider<AuthBloc>.value(
             value: fakeBloc,
-            child: const MaterialApp(
-              home: SplashScreen(),
-            ),
+            child: const MaterialApp(home: SplashScreen()),
           ),
         );
 
@@ -200,27 +193,26 @@ void main() {
       },
     );
 
-    testWidgets(
-      'Holding resting state when isWaitingForAuth is true',
-      (tester) async {
-        final fakeBloc = FakeAuthBloc(AuthLoading());
+    testWidgets('Holding resting state when isWaitingForAuth is true', (
+      tester,
+    ) async {
+      final fakeBloc = FakeAuthBloc(AuthLoading());
 
-        await tester.pumpWidget(
-          MaterialApp(
-            home: BlocProvider<AuthBloc>.value(
-              value: fakeBloc,
-              child: const SplashScreen(isWaitingForAuth: true),
-            ),
+      await tester.pumpWidget(
+        MaterialApp(
+          home: BlocProvider<AuthBloc>.value(
+            value: fakeBloc,
+            child: const SplashScreen(isWaitingForAuth: true),
           ),
-        );
+        ),
+      );
 
-        await tester.pump();
-        expect(find.byType(SplashScreen), findsOneWidget);
+      await tester.pump();
+      expect(find.byType(SplashScreen), findsOneWidget);
 
-        // Remains on splash screen without crashing or navigating prematurely
-        await tester.pump(const Duration(milliseconds: 500));
-        expect(find.byType(SplashScreen), findsOneWidget);
-      },
-    );
+      // Remains on splash screen without crashing or navigating prematurely
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(SplashScreen), findsOneWidget);
+    });
   });
 }

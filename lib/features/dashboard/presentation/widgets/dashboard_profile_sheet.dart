@@ -1,6 +1,6 @@
 import 'package:bizos/core/utils/currency_formatter.dart';
 import 'package:bizos/features/currency/presentation/pages/currency_settings_page.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bizos/core/theme/app_theme.dart';
 import 'package:bizos/features/auth/data/models/user_model.dart';

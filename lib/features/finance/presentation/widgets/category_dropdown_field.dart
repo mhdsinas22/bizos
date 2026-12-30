@@ -5,7 +5,7 @@ import 'package:bizos/features/finance/presentation/bloc/category_event.dart';
 import 'package:bizos/features/finance/presentation/bloc/category_state.dart';
 import 'package:bizos/features/finance/presentation/widgets/add_category_bottom_sheet.dart';
 import 'package:bizos/features/finance/presentation/widgets/manage_categories_bottom_sheet.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class CategoryDropdownField extends StatefulWidget {

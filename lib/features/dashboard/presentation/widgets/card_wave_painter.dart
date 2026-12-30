@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A custom painter that draws a subtle, organic gradient wave at the bottom
 /// of financial cards, closely matching the reference SaaS design.

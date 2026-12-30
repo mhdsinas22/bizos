@@ -3,7 +3,7 @@ import 'package:bizos/features/subscription/presentation/widgets/plan_feature_it
 import 'package:bizos/features/subscription/presentation/widgets/plan_feature_list.dart';
 import 'package:bizos/features/subscription/presentation/widgets/plan_price_section.dart';
 import 'package:bizos/features/subscription/presentation/widgets/premium_crown_illustration.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Spacious, balanced subscription plan card for Free and Premium tiers.
 ///

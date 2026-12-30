@@ -3,7 +3,7 @@ import 'package:bizos/core/utils/currency_formatter.dart';
 import 'package:bizos/core/widgets/glass_card.dart';
 import 'package:bizos/features/money_management/domain/entities/money_transaction_history_entity.dart';
 import 'package:bizos/features/money_management/presentation/utils/transaction_event_mapper.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
 class TimelineCardWidget extends StatelessWidget {
@@ -70,7 +70,9 @@ class TimelineCardWidget extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final color = _getEventColor(context);
-    final isPayment = historyItem.eventType == 'payment' || historyItem.eventType == 'payment_updated';
+    final isPayment =
+        historyItem.eventType == 'payment' ||
+        historyItem.eventType == 'payment_updated';
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12.0),
@@ -118,7 +120,9 @@ class TimelineCardWidget extends StatelessWidget {
                             '${isPayment ? '+' : ''}${CurrencyFormatter.format(historyItem.amount)}',
                             style: theme.textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w900,
-                              color: isPayment ? AppTheme.success : AppTheme.error,
+                              color: isPayment
+                                  ? AppTheme.success
+                                  : AppTheme.error,
                               fontSize: 15,
                             ),
                           ),
@@ -128,13 +132,20 @@ class TimelineCardWidget extends StatelessWidget {
                   const SizedBox(height: 6),
                   Row(
                     children: [
-                      if (historyItem.paymentMethod != null && historyItem.paymentMethod!.isNotEmpty) ...[
+                      if (historyItem.paymentMethod != null &&
+                          historyItem.paymentMethod!.isNotEmpty) ...[
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
                             color: color.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: color.withValues(alpha: 0.25), width: 0.8),
+                            border: Border.all(
+                              color: color.withValues(alpha: 0.25),
+                              width: 0.8,
+                            ),
                           ),
                           child: Text(
                             historyItem.paymentMethod!,
@@ -147,7 +158,9 @@ class TimelineCardWidget extends StatelessWidget {
                         const SizedBox(width: 8),
                       ],
                       Text(
-                        DateFormat('hh:mm a').format(historyItem.createdAt.toLocal()),
+                        DateFormat(
+                          'hh:mm a',
+                        ).format(historyItem.createdAt.toLocal()),
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: isDark ? Colors.white54 : Colors.black45,
                         ),
@@ -156,12 +169,15 @@ class TimelineCardWidget extends StatelessWidget {
                   ),
                   Builder(
                     builder: (context) {
-                      final eventDescription = TransactionEventMapper.formatEventDescription(
-                        historyItem.eventType,
-                        transactionType: transactionType,
-                        notes: historyItem.notes,
-                      );
-                      if (eventDescription.isEmpty) return const SizedBox.shrink();
+                      final eventDescription =
+                          TransactionEventMapper.formatEventDescription(
+                            historyItem.eventType,
+                            transactionType: transactionType,
+                            notes: historyItem.notes,
+                          );
+                      if (eventDescription.isEmpty) {
+                        return const SizedBox.shrink();
+                      }
                       return Padding(
                         padding: const EdgeInsets.only(top: 6.0),
                         child: Text(
@@ -173,7 +189,8 @@ class TimelineCardWidget extends StatelessWidget {
                       );
                     },
                   ),
-                  if (historyItem.createdBy != null && historyItem.createdBy!.isNotEmpty) ...[
+                  if (historyItem.createdBy != null &&
+                      historyItem.createdBy!.isNotEmpty) ...[
                     const SizedBox(height: 4),
                     Text(
                       'By: ${historyItem.createdBy}',

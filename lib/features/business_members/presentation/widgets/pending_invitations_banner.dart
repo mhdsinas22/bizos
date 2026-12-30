@@ -5,7 +5,7 @@ import 'package:bizos/features/business_members/presentation/bloc/business_membe
 import 'package:bizos/features/business_members/presentation/bloc/business_member_event.dart';
 import 'package:bizos/features/business_members/presentation/bloc/business_member_state.dart';
 import 'package:bizos/features/business_members/presentation/screens/pending_invitations_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class PendingInvitationsBanner extends StatefulWidget {

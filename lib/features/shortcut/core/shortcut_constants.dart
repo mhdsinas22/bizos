@@ -1,5 +1,5 @@
 class ShortcutConstants {
-  static const String shortcutName = 'Haptic – Quick Add Expense';
+  static const String shortcutName = 'Haptic One – Quick Add Expense';
   static const String officialShortcutUrl =
       'https://www.icloud.com/shortcuts/404d75a3a4ce4912bf02fd9750ba3aca';
 
@@ -51,8 +51,8 @@ class ShortcutConstants {
 
   // Siri Example Phrases
   static const List<String> siriPhrases = [
-    'Hey Siri, add expense in Haptic',
-    'Hey Siri, log expense in Haptic',
-    'Hey Siri, add ₹500 food expense in Haptic',
+    'Hey Siri, add expense in Haptic One',
+    'Hey Siri, log expense in Haptic One',
+    'Hey Siri, add ₹500 food expense in Haptic One',
   ];
 }

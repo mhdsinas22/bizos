@@ -1,5 +1,5 @@
 import 'package:bizos/core/theme/app_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ShortcutSetupChecklist extends StatelessWidget {
   final bool isShortcutAdded;
@@ -114,8 +114,16 @@ class CelebrationCheckmarkGraphic extends StatelessWidget {
             const distance = 44.0;
             return Transform.translate(
               offset: Offset(
-                distance * (i % 2 == 0 ? 0.9 : 0.7) * (i == 1 || i == 2 || i == 3 ? 1 : (i == 5 || i == 6 || i == 7 ? -1 : 0)),
-                distance * (i % 2 == 0 ? 0.9 : 0.7) * (i == 3 || i == 4 || i == 5 ? 1 : (i == 7 || i == 0 || i == 1 ? -1 : 0)),
+                distance *
+                    (i % 2 == 0 ? 0.9 : 0.7) *
+                    (i == 1 || i == 2 || i == 3
+                        ? 1
+                        : (i == 5 || i == 6 || i == 7 ? -1 : 0)),
+                distance *
+                    (i % 2 == 0 ? 0.9 : 0.7) *
+                    (i == 3 || i == 4 || i == 5
+                        ? 1
+                        : (i == 7 || i == 0 || i == 1 ? -1 : 0)),
               ),
               child: Transform.rotate(
                 angle: angle,
@@ -125,7 +133,9 @@ class CelebrationCheckmarkGraphic extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: i % 3 == 0
                         ? Colors.amber
-                        : (i % 3 == 1 ? Colors.purpleAccent : Colors.tealAccent),
+                        : (i % 3 == 1
+                              ? Colors.purpleAccent
+                              : Colors.tealAccent),
                     borderRadius: BorderRadius.circular(3),
                   ),
                 ),
@@ -148,13 +158,7 @@ class CelebrationCheckmarkGraphic extends StatelessWidget {
                 ),
               ],
             ),
-            child: Center(
-              child: Icon(
-                icon,
-                color: Colors.white,
-                size: 38,
-              ),
-            ),
+            child: Center(child: Icon(icon, color: Colors.white, size: 38)),
           ),
         ],
       ),

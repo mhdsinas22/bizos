@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bizos/core/theme/app_theme.dart';
 import 'package:bizos/core/utils/currency_formatter.dart';
@@ -94,9 +94,7 @@ class _ProductServiceListScreenState extends State<ProductServiceListScreen>
 
     return Scaffold(
       appBar: widget.showAppBar
-          ? AppBar(
-              title: const Text('Products & Services'),
-            )
+          ? AppBar(title: const Text('Products & Services'))
           : null,
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
@@ -151,10 +149,18 @@ class _ProductServiceListScreenState extends State<ProductServiceListScreen>
                       borderRadius: BorderRadius.circular(14),
                     ),
                   ),
-                  icon: const Icon(Icons.add_rounded, size: 19, color: AppTheme.primaryOnColor),
+                  icon: const Icon(
+                    Icons.add_rounded,
+                    size: 19,
+                    color: AppTheme.primaryOnColor,
+                  ),
                   label: const Text(
                     'Add Item',
-                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppTheme.primaryOnColor),
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13,
+                      color: AppTheme.primaryOnColor,
+                    ),
                   ),
                 ),
               ],
@@ -187,8 +193,9 @@ class _ProductServiceListScreenState extends State<ProductServiceListScreen>
                 indicatorSize: TabBarIndicatorSize.tab,
                 dividerColor: Colors.transparent,
                 labelColor: Colors.white,
-                unselectedLabelColor:
-                    isDark ? Colors.white60 : const Color(0xFF64748B),
+                unselectedLabelColor: isDark
+                    ? Colors.white60
+                    : const Color(0xFF64748B),
                 labelStyle: const TextStyle(
                   fontWeight: FontWeight.w700,
                   fontSize: 13,
@@ -247,7 +254,8 @@ class _ProductServiceListScreenState extends State<ProductServiceListScreen>
                       child: ListView.separated(
                         padding: const EdgeInsets.only(bottom: 24),
                         itemCount: items.length,
-                        separatorBuilder: (_, index) => const SizedBox(height: 12),
+                        separatorBuilder: (_, index) =>
+                            const SizedBox(height: 12),
                         itemBuilder: (context, index) {
                           final item = items[index];
                           return _buildItemTile(context, item);
@@ -268,7 +276,9 @@ class _ProductServiceListScreenState extends State<ProductServiceListScreen>
   Widget _buildItemTile(BuildContext context, ProductServiceEntity item) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isService = item.isService;
-    final accentColor = isService ? const Color(0xFF3B82F6) : const Color(0xFF8B5CF6);
+    final accentColor = isService
+        ? const Color(0xFF3B82F6)
+        : const Color(0xFF8B5CF6);
 
     return GlassCard(
       padding: const EdgeInsets.all(14),
@@ -294,10 +304,14 @@ class _ProductServiceListScreenState extends State<ProductServiceListScreen>
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: accentColor.withValues(alpha: item.isActive ? 0.12 : 0.06),
+                  color: accentColor.withValues(
+                    alpha: item.isActive ? 0.12 : 0.06,
+                  ),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: accentColor.withValues(alpha: item.isActive ? 0.25 : 0.12),
+                    color: accentColor.withValues(
+                      alpha: item.isActive ? 0.25 : 0.12,
+                    ),
                     width: 1,
                   ),
                 ),
@@ -325,7 +339,9 @@ class _ProductServiceListScreenState extends State<ProductServiceListScreen>
                               fontWeight: FontWeight.w700,
                               fontSize: 15,
                               letterSpacing: -0.2,
-                              decoration: item.isActive ? null : TextDecoration.lineThrough,
+                              decoration: item.isActive
+                                  ? null
+                                  : TextDecoration.lineThrough,
                               color: item.isActive
                                   ? null
                                   : (isDark ? Colors.white38 : Colors.black38),
@@ -338,7 +354,10 @@ class _ProductServiceListScreenState extends State<ProductServiceListScreen>
 
                         // Type Pill Badge
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
                           decoration: BoxDecoration(
                             color: accentColor.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(6),
@@ -369,7 +388,9 @@ class _ProductServiceListScreenState extends State<ProductServiceListScreen>
                         style: TextStyle(
                           fontSize: 12,
                           height: 1.3,
-                          color: isDark ? Colors.white60 : const Color(0xFF64748B),
+                          color: isDark
+                              ? Colors.white60
+                              : const Color(0xFF64748B),
                         ),
                       ),
                     ],
@@ -417,12 +438,17 @@ class _ProductServiceListScreenState extends State<ProductServiceListScreen>
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
-                        color: isDark ? Colors.white54 : const Color(0xFF64748B),
+                        color: isDark
+                            ? Colors.white54
+                            : const Color(0xFF64748B),
                       ),
                     ),
                     if (item.taxRate > 0)
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: isDark
                               ? Colors.white.withValues(alpha: 0.07)
@@ -434,7 +460,9 @@ class _ProductServiceListScreenState extends State<ProductServiceListScreen>
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w600,
-                            color: isDark ? Colors.white70 : const Color(0xFF475569),
+                            color: isDark
+                                ? Colors.white70
+                                : const Color(0xFF475569),
                           ),
                         ),
                       ),
@@ -481,7 +509,10 @@ class _ProductServiceListScreenState extends State<ProductServiceListScreen>
                     icon: const Icon(Icons.edit_outlined, size: 18),
                     visualDensity: VisualDensity.compact,
                     padding: const EdgeInsets.all(6),
-                    constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                    constraints: const BoxConstraints(
+                      minWidth: 32,
+                      minHeight: 32,
+                    ),
                     tooltip: 'Edit',
                     onPressed: () {
                       showDialog(
@@ -503,7 +534,10 @@ class _ProductServiceListScreenState extends State<ProductServiceListScreen>
                     ),
                     visualDensity: VisualDensity.compact,
                     padding: const EdgeInsets.all(6),
-                    constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                    constraints: const BoxConstraints(
+                      minWidth: 32,
+                      minHeight: 32,
+                    ),
                     tooltip: 'Delete',
                     onPressed: () => _confirmDelete(context, item),
                   ),
@@ -521,7 +555,10 @@ class _ProductServiceListScreenState extends State<ProductServiceListScreen>
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        title: const Text('Delete Item', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: const Text(
+          'Delete Item',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
         content: Text(
           'Are you sure you want to delete "${item.name}"? This action cannot be undone.',
         ),
@@ -534,7 +571,9 @@ class _ProductServiceListScreenState extends State<ProductServiceListScreen>
             style: ElevatedButton.styleFrom(
               backgroundColor: AppTheme.error,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
             ),
             onPressed: () {
               Navigator.of(ctx).pop();

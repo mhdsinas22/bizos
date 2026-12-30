@@ -8,7 +8,7 @@ import 'package:bizos/features/finance/presentation/bloc/category_bloc.dart';
 import 'package:bizos/features/finance/presentation/bloc/category_event.dart';
 import 'package:bizos/features/finance/presentation/bloc/category_state.dart';
 import 'package:bizos/features/finance/presentation/widgets/category_form_sheet.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class ManageCategoriesBottomSheet extends StatefulWidget {
@@ -34,11 +34,8 @@ class _ManageCategoriesBottomSheetState
   void initState() {
     super.initState();
     context.read<CategoryBloc>().add(
-          FetchCategoriesEvent(
-            businessId: widget.businessId,
-            type: widget.type,
-          ),
-        );
+      FetchCategoriesEvent(businessId: widget.businessId, type: widget.type),
+    );
   }
 
   void _openAddCategorySheet() {
@@ -73,9 +70,7 @@ class _ManageCategoriesBottomSheetState
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Delete Category'),
-        content: Text(
-          'Are you sure you want to delete "${category.name}"?',
-        ),
+        content: Text('Are you sure you want to delete "${category.name}"?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
@@ -85,13 +80,13 @@ class _ManageCategoriesBottomSheetState
             onPressed: () {
               Navigator.pop(dialogContext);
               context.read<CategoryBloc>().add(
-                    DeleteCategoryEvent(
-                      id: category.id,
-                      type: category.type,
-                      businessId: widget.businessId,
-                      categoryName: category.name,
-                    ),
-                  );
+                DeleteCategoryEvent(
+                  id: category.id,
+                  type: category.type,
+                  businessId: widget.businessId,
+                  categoryName: category.name,
+                ),
+              );
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: AppTheme.error,
@@ -156,8 +151,7 @@ class _ManageCategoriesBottomSheetState
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final typeLabel =
-        widget.type == CategoryType.income ? 'Income' : 'Expense';
+    final typeLabel = widget.type == CategoryType.income ? 'Income' : 'Expense';
 
     return Container(
       constraints: BoxConstraints(
@@ -211,7 +205,8 @@ class _ManageCategoriesBottomSheetState
           }
 
           final isLoading = state is CategoryLoading;
-          final isOperating = state is CategoryAdding ||
+          final isOperating =
+              state is CategoryAdding ||
               state is CategoryUpdating ||
               state is CategoryDeleting;
 
@@ -225,156 +220,160 @@ class _ManageCategoriesBottomSheetState
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                // Drag handle pill
-                Center(
-                  child: Container(
-                    width: 36,
-                    height: 4,
-                    margin: const EdgeInsets.only(bottom: 12),
-                    decoration: BoxDecoration(
-                      color: theme.dividerColor.withValues(alpha: 0.5),
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-
-                // Header
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Manage $typeLabel Categories',
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
+                  // Drag handle pill
+                  Center(
+                    child: Container(
+                      width: 36,
+                      height: 4,
+                      margin: const EdgeInsets.only(bottom: 12),
+                      decoration: BoxDecoration(
+                        color: theme.dividerColor.withValues(alpha: 0.5),
+                        borderRadius: BorderRadius.circular(2),
                       ),
                     ),
-                    IconButton(
-                      onPressed: () => Navigator.pop(context),
-                      icon: const Icon(Icons.close),
-                      tooltip: 'Close',
-                    ),
-                  ],
-                ),
-                const Divider(),
-                const SizedBox(height: 12),
-
-                // Add Category Action Button
-                ElevatedButton.icon(
-                  onPressed: isOperating ? null : _openAddCategorySheet,
-                  icon: const Icon(Icons.add_circle_outline, size: 20),
-                  label: Text('Add New $typeLabel Category'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.primaryColor,
-                    foregroundColor: AppTheme.primaryOnColor,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-
-                if (isOperating)
-                  const Padding(
-                    padding: EdgeInsets.only(bottom: 12.0),
-                    child: LinearProgressIndicator(minHeight: 3),
                   ),
 
-                // Category List
-                Flexible(
-                  child: isLoading
-                      ? const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 24.0),
-                          child: SkeletonListLoader(
-                              itemCount: 4, itemHeight: 64),
-                        )
-                      : categories.isEmpty
-                          ? Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(vertical: 32.0),
-                              child: EmptyState(
-                                icon: Icons.category_outlined,
-                                title: 'No Categories Available',
-                                message:
-                                    'Create custom $typeLabel categories to organize your transactions.',
-                              ),
-                            )
-                          : ListView.separated(
-                              shrinkWrap: true,
-                              itemCount: categories.length,
-                              separatorBuilder: (context, index) =>
-                                  const SizedBox(height: 10),
-                              itemBuilder: (context, index) {
-                                final cat = categories[index];
-                                final catColor = _hexToColor(cat.color);
+                  // Header
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Manage $typeLabel Categories',
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () => Navigator.pop(context),
+                        icon: const Icon(Icons.close),
+                        tooltip: 'Close',
+                      ),
+                    ],
+                  ),
+                  const Divider(),
+                  const SizedBox(height: 12),
 
-                                return GlassCard(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
-                                    vertical: 10,
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Container(
-                                        width: 40,
-                                        height: 40,
-                                        decoration: BoxDecoration(
-                                          color: catColor.withValues(
-                                              alpha: isDark ? 0.25 : 0.15),
-                                          shape: BoxShape.circle,
-                                          border: Border.all(
-                                            color:
-                                                catColor.withValues(alpha: 0.4),
-                                          ),
-                                        ),
-                                        child: Icon(
-                                          _getIconData(cat.icon),
-                                          color: catColor,
-                                          size: 20,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 12),
-                                      Expanded(
-                                        child: Text(
-                                          cat.name,
-                                          style: theme.textTheme.titleMedium
-                                              ?.copyWith(
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                      ),
-                                      IconButton(
-                                        icon: const Icon(Icons.edit_outlined,
-                                            size: 20),
-                                        color: theme.colorScheme.primary,
-                                        tooltip: 'Edit Category',
-                                        onPressed: isOperating
-                                            ? null
-                                            : () => _openEditCategorySheet(cat),
-                                      ),
-                                      IconButton(
-                                        icon: const Icon(
-                                          Icons.delete_outline,
-                                          size: 20,
-                                        ),
-                                        color: AppTheme.error,
-                                        tooltip: 'Delete Category',
-                                        onPressed: isOperating
-                                            ? null
-                                            : () =>
-                                                _confirmDeleteCategory(cat),
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              },
+                  // Add Category Action Button
+                  ElevatedButton.icon(
+                    onPressed: isOperating ? null : _openAddCategorySheet,
+                    icon: const Icon(Icons.add_circle_outline, size: 20),
+                    label: Text('Add New $typeLabel Category'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppTheme.primaryColor,
+                      foregroundColor: AppTheme.primaryOnColor,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  if (isOperating)
+                    const Padding(
+                      padding: EdgeInsets.only(bottom: 12.0),
+                      child: LinearProgressIndicator(minHeight: 3),
+                    ),
+
+                  // Category List
+                  Flexible(
+                    child: isLoading
+                        ? const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 24.0),
+                            child: SkeletonListLoader(
+                              itemCount: 4,
+                              itemHeight: 64,
                             ),
-                ),
-              ],
+                          )
+                        : categories.isEmpty
+                        ? Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 32.0),
+                            child: EmptyState(
+                              icon: Icons.category_outlined,
+                              title: 'No Categories Available',
+                              message:
+                                  'Create custom $typeLabel categories to organize your transactions.',
+                            ),
+                          )
+                        : ListView.separated(
+                            shrinkWrap: true,
+                            itemCount: categories.length,
+                            separatorBuilder: (context, index) =>
+                                const SizedBox(height: 10),
+                            itemBuilder: (context, index) {
+                              final cat = categories[index];
+                              final catColor = _hexToColor(cat.color);
+
+                              return GlassCard(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 10,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      width: 40,
+                                      height: 40,
+                                      decoration: BoxDecoration(
+                                        color: catColor.withValues(
+                                          alpha: isDark ? 0.25 : 0.15,
+                                        ),
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: catColor.withValues(
+                                            alpha: 0.4,
+                                          ),
+                                        ),
+                                      ),
+                                      child: Icon(
+                                        _getIconData(cat.icon),
+                                        color: catColor,
+                                        size: 20,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Text(
+                                        cat.name,
+                                        style: theme.textTheme.titleMedium
+                                            ?.copyWith(
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                      ),
+                                    ),
+                                    IconButton(
+                                      icon: const Icon(
+                                        Icons.edit_outlined,
+                                        size: 20,
+                                      ),
+                                      color: theme.colorScheme.primary,
+                                      tooltip: 'Edit Category',
+                                      onPressed: isOperating
+                                          ? null
+                                          : () => _openEditCategorySheet(cat),
+                                    ),
+                                    IconButton(
+                                      icon: const Icon(
+                                        Icons.delete_outline,
+                                        size: 20,
+                                      ),
+                                      color: AppTheme.error,
+                                      tooltip: 'Delete Category',
+                                      onPressed: isOperating
+                                          ? null
+                                          : () => _confirmDeleteCategory(cat),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        );
-      },
+          );
+        },
       ),
     );
   }

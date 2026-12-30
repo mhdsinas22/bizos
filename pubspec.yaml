@@ -68,6 +68,9 @@ dependencies:
   file_picker: ^13.4.1
 
 
+
+  material_ui: any
+  cupertino_ui: any
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -90,7 +93,8 @@ flutter_launcher_icons:
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
-
+dependency_overrides:
+  archive: ^4.4.0
 # The following section is specific to Flutter packages.
 flutter:
 
@@ -131,3 +135,4 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+  
