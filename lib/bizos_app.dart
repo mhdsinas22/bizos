@@ -101,6 +101,17 @@ import 'package:bizos/features/personal_expense/domain/usecases/get_filtered_exp
 import 'package:bizos/features/personal_expense/domain/usecases/get_category_analytics_usecase.dart';
 import 'package:bizos/features/personal_expense/presentation/bloc/personal_expense_bloc.dart';
 import 'package:bizos/features/personal_expense/presentation/bloc/personal_expense_category_bloc.dart';
+import 'package:bizos/features/personal_life/data/datasources/personal_life_local_datasource.dart';
+import 'package:bizos/features/personal_life/data/repositories/personal_life_repository_impl.dart';
+import 'package:bizos/features/personal_life/domain/repositories/personal_life_repository.dart';
+import 'package:bizos/features/personal_life/domain/usecases/get_personal_life_overview_usecase.dart';
+import 'package:bizos/features/personal_life/domain/usecases/manage_diary_entries_usecase.dart';
+import 'package:bizos/features/personal_life/domain/usecases/manage_habits_usecase.dart';
+import 'package:bizos/features/personal_life/domain/usecases/manage_personal_preferences_usecase.dart';
+import 'package:bizos/features/personal_life/domain/usecases/manage_time_marks_usecase.dart';
+import 'package:bizos/features/personal_life/domain/usecases/manage_water_intake_usecase.dart';
+import 'package:bizos/features/personal_life/presentation/bloc/personal_life_bloc.dart';
+import 'package:bizos/features/personal_life/presentation/bloc/personal_life_event.dart';
 import 'package:bizos/features/ai/data/datasource/ai_remote_datasouce_impl.dart';
 import 'package:bizos/features/ai/data/repositories/ai_repository_impl.dart';
 import 'package:bizos/features/ai/domain/repositories/ai_repository.dart';
@@ -337,6 +348,13 @@ class BizosApp extends StatelessWidget {
         RepositoryProvider<CurrencyRepository>(
           create: (_) => getIt<CurrencyRepository>(),
         ),
+        RepositoryProvider<PersonalLifeRepository>(
+          create: (_) => getIt.isRegistered<PersonalLifeRepository>()
+              ? getIt<PersonalLifeRepository>()
+              : PersonalLifeRepositoryImpl(
+                  localDataSource: PersonalLifeLocalDataSourceImpl(),
+                ),
+        ),
       ],
       child: MultiBlocProvider(
         providers: [
@@ -396,6 +414,25 @@ class BizosApp extends StatelessWidget {
               context.read<TaskRepository>(),
               context.read<AuthBloc>(),
             ),
+          ),
+          BlocProvider<PersonalLifeBloc>(
+            create: (context) {
+              if (getIt.isRegistered<PersonalLifeBloc>()) {
+                return getIt<PersonalLifeBloc>()
+                  ..add(const LoadPersonalLifeEvent());
+              }
+              final repo = context.read<PersonalLifeRepository>();
+              return PersonalLifeBloc(
+                getOverviewUseCase: GetPersonalLifeOverviewUseCase(repo),
+                manageHabitsUseCase: ManageHabitsUseCase(repo),
+                manageWaterIntakeUseCase: ManageWaterIntakeUseCase(repo),
+                manageDiaryEntriesUseCase: ManageDiaryEntriesUseCase(repo),
+                manageTimeMarksUseCase: ManageTimeMarksUseCase(repo),
+                managePreferencesUseCase: ManagePersonalPreferencesUseCase(
+                  repo,
+                ),
+              )..add(const LoadPersonalLifeEvent());
+            },
           ),
           BlocProvider<FinanceBloc>(
             create: (context) => FinanceBloc(

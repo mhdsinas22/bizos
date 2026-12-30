@@ -18,4 +18,12 @@ class AppImages {
   static const String vorynGradientLogo = hapticGradientLogo;
   static const String onboardingDashboardUi =
       "assets/png/Floating Green Business Dashboard UI.png";
+  static const personalDashboardHeaderGreetingGoodMoring =
+      "assets/png/Sunrise Over Layered Green Hills.png";
+  static const personalDashboardHeaderGreetingGoodAfterNoon =
+      "assets/png/Good Afternoon Over Green Hills.png";
+  static const personalDashboardHeaderGreetingGoodEvening =
+      "assets/png/Good Evening Sunset Hills.png";
+  static const personalDashboardHeaderGreetingGoodNight =
+      "assets/png/Moonlit Indigo Hills.png";
 }

@@ -1,3 +1,4 @@
+import 'package:bizos/features/personal_life/domain/usecases/resolve_personal_time_greeting_usecase.dart';
 import 'package:bizos/features/subscription/domain/enities/subscription_access.dart';
 import 'package:bizos/features/subscription/presentation/bloc/subscription_bloc.dart';
 import 'package:bizos/features/subscription/presentation/pages/compare_features_page.dart';
@@ -23,7 +24,9 @@ import 'package:bizos/core/widgets/error_state.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PersonalToDoScreen extends StatefulWidget {
-  const PersonalToDoScreen({super.key});
+  final bool showAppBar;
+
+  const PersonalToDoScreen({super.key, this.showAppBar = false});
 
   @override
   State<PersonalToDoScreen> createState() => _PersonalToDoScreenState();
@@ -94,10 +97,7 @@ class _PersonalToDoScreenState extends State<PersonalToDoScreen> {
   }
 
   String _getGreeting() {
-    final hour = DateTime.now().hour;
-    if (hour < 12) return 'Good Morning 👋';
-    if (hour < 17) return 'Good Afternoon 👋';
-    return 'Good Evening 👋';
+    return const ResolvePersonalTimeGreetingUseCase()().greetingText;
   }
 
   bool _isSameDay(DateTime a, DateTime b) {
@@ -213,6 +213,9 @@ class _PersonalToDoScreenState extends State<PersonalToDoScreen> {
     final isPremium = SubscriptionAccess.canAccessPersonalTodo(subscription);
 
     return Scaffold(
+      appBar: widget.showAppBar
+          ? AppBar(title: const Text('Personal Tasks'))
+          : null,
       floatingActionButton: isPremium
           ? FloatingActionButton.extended(
               onPressed: () => _openCreateTaskSheet(user.id),

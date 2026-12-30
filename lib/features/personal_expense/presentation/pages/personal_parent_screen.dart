@@ -1,24 +1,25 @@
 import 'package:bizos/core/theme/app_theme.dart';
 import 'package:bizos/features/auth/presentation/bloc/auth_bloc.dart';
-import 'package:bizos/features/personal_expense/presentation/pages/personal_expense_page.dart';
 import 'package:bizos/features/money_management/presentation/bloc/money_management_event.dart';
 import 'package:bizos/features/money_management/presentation/bloc/personal_money_management_bloc.dart';
 import 'package:bizos/features/money_management/presentation/pages/money_management_dashboard.dart';
+import 'package:bizos/features/personal_expense/presentation/pages/personal_expense_page.dart';
+import 'package:bizos/features/personal_life/presentation/pages/personal_life_dashboard_page.dart';
+import 'package:bizos/features/personal_life/presentation/widgets/personal_segment_tab_button.dart';
 import 'package:bizos/features/subscription/domain/enities/subscription_access.dart';
 import 'package:bizos/features/subscription/presentation/bloc/subscription_bloc.dart';
-import 'package:bizos/features/task/presentation/screens/personal_todo_screen.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 class PersonalParentScreen extends StatefulWidget {
   const PersonalParentScreen({super.key});
 
   @override
-  State<PersonalParentScreen> createState() => _PersonalParentScreenState();
+  State<PersonalParentScreen> createState() => PersonalParentScreenState();
 }
 
-class _PersonalParentScreenState extends State<PersonalParentScreen> {
+class PersonalParentScreenState extends State<PersonalParentScreen> {
   int _selectedIndex = 0;
   late final PageController _pageController;
 
@@ -92,17 +93,24 @@ class _PersonalParentScreenState extends State<PersonalParentScreen> {
             ),
             child: Row(
               children: [
-                _buildSegmentItem(
-                  0,
-                  'To-Do',
-                  Icons.check_circle_outline_rounded,
+                PersonalSegmentTabButton(
+                  label: 'To-Do',
+                  icon: Icons.check_circle_outline_rounded,
+                  isSelected: _selectedIndex == 0,
                   isLocked: !isPersonalTodoUnlocked,
+                  onTap: () => _onSegmentTapped(0),
                 ),
-                _buildSegmentItem(1, 'Expenses', Icons.receipt_long_rounded),
-                _buildSegmentItem(
-                  2,
-                  'Money',
-                  Icons.account_balance_wallet_rounded,
+                PersonalSegmentTabButton(
+                  label: 'Expenses',
+                  icon: Icons.receipt_long_rounded,
+                  isSelected: _selectedIndex == 1,
+                  onTap: () => _onSegmentTapped(1),
+                ),
+                PersonalSegmentTabButton(
+                  label: 'Money',
+                  icon: Icons.account_balance_wallet_rounded,
+                  isSelected: _selectedIndex == 2,
+                  onTap: () => _onSegmentTapped(2),
                 ),
               ],
             ),
@@ -123,110 +131,13 @@ class _PersonalParentScreenState extends State<PersonalParentScreen> {
             },
             physics: const BouncingScrollPhysics(),
             children: const [
-              PersonalToDoScreen(),
+              PersonalLifeDashboardPage(),
               PersonalExpensePage(),
               MoneyManagementDashboard(businessId: null),
             ],
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildSegmentItem(
-    int index,
-    String label,
-    IconData icon, {
-    bool isLocked = false,
-  }) {
-    final isSelected = _selectedIndex == index;
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final primaryColor = theme.colorScheme.primary;
-
-    return Expanded(
-      child: GestureDetector(
-        onTap: () => _onSegmentTapped(index),
-        behavior: HitTestBehavior.opaque,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          curve: Curves.easeIn,
-          decoration: BoxDecoration(
-            color: isSelected ? primaryColor : Colors.transparent,
-            gradient: isSelected
-                ? LinearGradient(
-                    colors: [
-                      primaryColor,
-                      Color.lerp(
-                            primaryColor,
-                            AppTheme.primaryDarkColor,
-                            0.25,
-                          ) ??
-                          primaryColor,
-                    ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  )
-                : null,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: isSelected
-                ? [
-                    BoxShadow(
-                      color: primaryColor.withValues(alpha: 0.35),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
-                    ),
-                  ]
-                : [],
-          ),
-          alignment: Alignment.center,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                icon,
-                size: 19,
-                color: isSelected
-                    ? AppTheme.primaryOnColor
-                    : (isDark
-                          ? const Color(0xFF94A3B8)
-                          : const Color(0xFF334155)),
-              ),
-              const SizedBox(width: 7),
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                    letterSpacing: -0.2,
-                    color: isSelected
-                        ? AppTheme.primaryOnColor
-                        : (isDark
-                              ? const Color(0xFF94A3B8)
-                              : const Color(0xFF334155)),
-                  ),
-                ),
-              ),
-              if (isLocked) ...[
-                const SizedBox(width: 4),
-                Icon(
-                  Icons.lock_rounded,
-                  size: 12,
-                  color: isSelected
-                      ? AppTheme.primaryOnColor.withValues(alpha: 0.9)
-                      : (isDark
-                            ? const Color(0xFF94A3B8)
-                            : const Color(0xFF64748B)),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
     );
   }
 }
