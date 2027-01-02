@@ -1,3 +1,5 @@
+import 'package:bizos/features/habits/presentation/bloc/habits_bloc.dart';
+import 'package:bizos/features/habits/presentation/bloc/habits_state.dart';
 import 'package:bizos/features/personal_life/presentation/bloc/personal_life_bloc.dart';
 import 'package:bizos/features/personal_life/presentation/bloc/personal_life_state.dart';
 import 'package:bizos/features/personal_life/presentation/pages/personal_diary_page.dart';
@@ -40,6 +42,18 @@ class PersonalLifeOverviewPage extends StatelessWidget {
           }
 
           final overview = state.overview;
+          HabitsState? habitsState;
+          try {
+            habitsState = context.watch<HabitsBloc>().state;
+          } catch (_) {
+            habitsState = null;
+          }
+          final habitsSnapshot = habitsState?.snapshot;
+          final completedHabits =
+              habitsSnapshot?.completedTodayCount ??
+              overview.completedHabitsCount;
+          final totalHabits =
+              habitsSnapshot?.totalHabitsCount ?? overview.totalHabitsCount;
 
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
@@ -48,10 +62,12 @@ class PersonalLifeOverviewPage extends StatelessWidget {
               PersonalOverviewSummaryCard(
                 completedTasks: completedTasks,
                 totalTasks: totalTasks,
-                completedHabits: overview.completedHabitsCount,
-                totalHabits: overview.totalHabitsCount,
+                completedHabits: completedHabits,
+                totalHabits: totalHabits,
                 waterProgress: overview.waterIntake.progress,
-                streakDays: overview.streak.currentStreakDays,
+                streakDays:
+                    habitsSnapshot?.overallCurrentStreak ??
+                    overview.streak.currentStreakDays,
               ),
               const SizedBox(height: 20),
               PersonalModuleLinkTile(
@@ -70,9 +86,9 @@ class PersonalLifeOverviewPage extends StatelessWidget {
               const SizedBox(height: 12),
               PersonalModuleLinkTile(
                 icon: const PersonalHabitsTargetIcon(size: 40),
-                title: 'Daily Habits',
+                title: 'Habits',
                 subtitle:
-                    '${overview.completedHabitsCount} of ${overview.totalHabitsCount} habits completed',
+                    '$completedHabits of $totalHabits habits completed today',
                 onTap: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(

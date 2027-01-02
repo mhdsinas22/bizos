@@ -1,5 +1,6 @@
 import 'package:bizos/features/auth/presentation/di/auth_injection.dart';
 import 'package:bizos/features/currency/presentation/di/currency_injection.dart';
+import 'package:bizos/features/habits/presentation/di/habits_injection.dart';
 import 'package:bizos/features/notifications/presentation/di/notification_injection.dart';
 import 'package:bizos/features/personal_life/presentation/di/personal_life_injection.dart';
 import 'package:bizos/features/shortcut/presentation/di/shortcut_injection.dart';
@@ -29,4 +30,5 @@ Future<void> setupDependencies() async {
   registerSubscriptionDependencies(getIt);
   registerVoiceExpenseDependencies(getIt);
   registerPersonalLifeDependencies(getIt);
+  registerHabitsDependencies(getIt);
 }

@@ -33,7 +33,7 @@ class AppTheme {
   // Semantic Colors
   static const Color success = Color(0xFF10B981); // Emerald
   static const Color warning = Color(0xFFF59E0B); // Amber
-  static const Color error = Color(0xFFF43F5E); // Rose
+  static const Color error = Color(0xFFFF0000); // Rose
   static const Color info = Color(0xFF38BDF8); // Sky Blue
 
   static ThemeData get lightTheme {

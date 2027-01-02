@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import 'package:bizos/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:bizos/features/habits/presentation/bloc/habits_bloc.dart';
+import 'package:bizos/features/habits/presentation/bloc/habits_event.dart';
+import 'package:bizos/features/habits/presentation/bloc/habits_state.dart';
 import 'package:bizos/features/personal_life/domain/entities/personal_time_greeting_entity.dart';
 import 'package:bizos/features/personal_life/domain/usecases/resolve_personal_time_greeting_usecase.dart';
 import 'package:bizos/features/personal_life/presentation/bloc/personal_life_bloc.dart';
@@ -80,6 +83,13 @@ class PersonalLifeDashboardPageState extends State<PersonalLifeDashboardPage>
             FetchPersonalTasksEvent(user.id),
           );
         }
+        try {
+          final habitsBloc = context.read<HabitsBloc>();
+          if (habitsBloc.state.status == HabitsStatus.initial ||
+              habitsBloc.state.ownerId != user.id) {
+            habitsBloc.add(LoadHabitsDashboardEvent(ownerId: user.id));
+          }
+        } catch (_) {}
       }
     });
   }
@@ -232,11 +242,28 @@ class PersonalLifeDashboardPageState extends State<PersonalLifeDashboardPage>
               ? personalState.overview
               : null;
 
-          final completedHabits = overview?.completedHabitsCount ?? 3;
-          final totalHabits = overview?.totalHabitsCount ?? 4;
+          HabitsState? habitsState;
+          try {
+            habitsState = context.watch<HabitsBloc>().state;
+          } catch (_) {
+            habitsState = null;
+          }
+          final habitsSnapshot = habitsState?.snapshot;
+
+          final completedHabits =
+              habitsSnapshot?.completedTodayCount ??
+              overview?.completedHabitsCount ??
+              0;
+          final totalHabits =
+              habitsSnapshot?.totalHabitsCount ??
+              overview?.totalHabitsCount ??
+              0;
           final currentWaterLiters = overview?.waterIntake.currentLiters ?? 1.2;
           final goalWaterLiters = overview?.waterIntake.goalLiters ?? 2.5;
-          final streakDays = overview?.streak.currentStreakDays ?? 7;
+          final streakDays =
+              habitsSnapshot?.overallCurrentStreak ??
+              overview?.streak.currentStreakDays ??
+              0;
           final focusLimit = overview?.focusTaskLimit ?? 3;
           final waterGoalMl = overview?.waterIntake.goalMl ?? 2500;
 

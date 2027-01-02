@@ -60,7 +60,7 @@ class PersonalTodaysFocusSection extends StatelessWidget {
                       fontWeight: FontWeight.w700,
                       color: isDark
                           ? AppTheme.primaryLightColor
-                          : const Color(0xFF4F9D18),
+                          : AppTheme.primaryLightColor,
                     ),
                   ),
                 ),

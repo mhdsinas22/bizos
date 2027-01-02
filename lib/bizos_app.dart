@@ -15,6 +15,7 @@ import 'package:bizos/features/customers/data/datasources/customer_remote_dataso
 import 'package:bizos/features/customers/data/repositories/customer_repository_impl.dart';
 import 'package:bizos/features/customers/domain/repositories/customer_repository.dart';
 import 'package:bizos/features/customers/presentation/bloc/customer_bloc.dart';
+import 'package:bizos/features/habits/data/datasources/habits_remote_datasource_impl.dart';
 import 'package:bizos/features/products_services/data/datasources/product_service_remote_datasource.dart';
 import 'package:bizos/features/products_services/data/repositories/product_service_repository_impl.dart';
 import 'package:bizos/features/products_services/domain/repositories/product_service_repository.dart';
@@ -80,7 +81,8 @@ import 'package:bizos/features/reports/data/repo/report_repository_impl.dart';
 import 'package:bizos/features/reports/domain/usecases/get_whole_business_analytics_usecase.dart';
 import 'package:bizos/features/reports/presentation/bloc/whole_business_analytics_bloc.dart';
 import 'package:bizos/features/auth/presentation/bloc/auth_bloc.dart';
-import 'package:bizos/features/auth/presentation/bloc/auth_state.dart' as app_auth;
+import 'package:bizos/features/auth/presentation/bloc/auth_state.dart'
+    as app_auth;
 import 'package:bizos/features/personal_expense/presentation/bloc/personal_expense_event.dart';
 import 'package:bizos/features/voice_expense/data/datasources/voice_expense_native_bridge.dart';
 import 'package:bizos/features/voice_expense/domain/usecases/parse_voice_expense_usecase.dart';
@@ -114,6 +116,9 @@ import 'package:bizos/features/personal_life/domain/usecases/manage_time_marks_u
 import 'package:bizos/features/personal_life/domain/usecases/manage_water_intake_usecase.dart';
 import 'package:bizos/features/personal_life/presentation/bloc/personal_life_bloc.dart';
 import 'package:bizos/features/personal_life/presentation/bloc/personal_life_event.dart';
+import 'package:bizos/features/habits/data/repositories/habits_repository_impl.dart';
+import 'package:bizos/features/habits/domain/repositories/habits_repository.dart';
+import 'package:bizos/features/habits/presentation/bloc/habits_bloc.dart';
 import 'package:bizos/features/ai/data/datasource/ai_remote_datasouce_impl.dart';
 import 'package:bizos/features/ai/data/repositories/ai_repository_impl.dart';
 import 'package:bizos/features/ai/domain/repositories/ai_repository.dart';
@@ -357,6 +362,15 @@ class BizosApp extends StatelessWidget {
                   localDataSource: PersonalLifeLocalDataSourceImpl(),
                 ),
         ),
+        RepositoryProvider<HabitsRepository>(
+          create: (_) => getIt.isRegistered<HabitsRepository>()
+              ? getIt<HabitsRepository>()
+              : HabitsRepositoryImpl(
+                  remoteDataSource: HabitsRemoteDataSourceImpl(
+                    supabaseClient: supabaseClient,
+                  ),
+                ),
+        ),
       ],
       child: MultiBlocProvider(
         providers: [
@@ -416,6 +430,11 @@ class BizosApp extends StatelessWidget {
               context.read<TaskRepository>(),
               context.read<AuthBloc>(),
             ),
+          ),
+          BlocProvider<HabitsBloc>(
+            create: (context) => getIt.isRegistered<HabitsBloc>()
+                ? getIt<HabitsBloc>()
+                : HabitsBloc(repository: context.read<HabitsRepository>()),
           ),
           BlocProvider<PersonalLifeBloc>(
             create: (context) {

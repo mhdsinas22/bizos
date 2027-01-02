@@ -1,3 +1,4 @@
+import 'package:bizos/core/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PersonalFloatingAddButton extends StatelessWidget {
@@ -7,23 +8,22 @@ class PersonalFloatingAddButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final primaryColor = theme.colorScheme.primary;
     return Container(
       width: 58,
       height: 58,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: const LinearGradient(
-          colors: [Color(0xFF69BF22), Color(0xFF4B9912)],
+        gradient: LinearGradient(
+          colors: [
+            const Color(0xFF69BF22),
+            Color.lerp(primaryColor, AppTheme.primaryDarkColor, 0.35) ??
+                const Color(0xFF4B9912),
+          ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF56A618).withValues(alpha: 0.38),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
-          ),
-        ],
       ),
       child: Material(
         color: Colors.transparent,

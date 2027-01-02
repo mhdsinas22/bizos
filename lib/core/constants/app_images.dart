@@ -26,4 +26,32 @@ class AppImages {
       "assets/png/Good Evening Sunset Hills.png";
   static const personalDashboardHeaderGreetingGoodNight =
       "assets/png/Moonlit Indigo Hills.png";
+
+  // Habit Level Badges (Levels 1 - 6)
+  static const String habitLevel1Badge =
+      "assets/habit_levels/badges/Glossy Green Level 1 Sprout Badge.png";
+  static const String habitLevel2Badge =
+      "assets/habit_levels/badges/Glossy Orange Level 2 Badge.png";
+  static const String habitLevel3Badge =
+      "assets/habit_levels/badges/Glossy Blue Level 3 Shield Badge.png";
+  static const String habitLevel4Badge =
+      "assets/habit_levels/badges/Glossy Purple Level 4 Crown Badge.png";
+  static const String habitLevel5Badge =
+      "assets/habit_levels/badges/Glossy Pink Level 5 Gem Badge.png";
+  static const String habitLevel6Badge =
+      "assets/habit_levels/badges/Regal Level 6 Crown Badge.png";
+
+  // Habit Level Backgrounds (Levels 1 - 6)
+  static const String habitLevel1Background =
+      "assets/habit_levels/backgrounds/Fresh Green Rolling Hills.png";
+  static const String habitLevel2Background =
+      "assets/habit_levels/backgrounds/Golden Sunrise Over Rolling Hills.png";
+  static const String habitLevel3Background =
+      "assets/habit_levels/backgrounds/Snow-Capped Mountain Landscape Banner.png";
+  static const String habitLevel4Background =
+      "assets/habit_levels/backgrounds/Violet Sunset Mountain Path.png";
+  static const String habitLevel5Background =
+      "assets/habit_levels/backgrounds/Crystal Mountain Gradient Landscape.png";
+  static const String habitLevel6Background =
+      "assets/habit_levels/backgrounds/Golden Sunrise Over Mountain Clouds.png";
 }

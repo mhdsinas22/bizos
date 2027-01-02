@@ -1,3 +1,4 @@
+import 'package:bizos/core/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PersonalLeafBadgeIcon extends StatelessWidget {
@@ -90,23 +91,23 @@ class PersonalTasksBadgeIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final primaryColor = theme.colorScheme.primary;
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF7AD032), Color(0xFF4C9B14)],
+        gradient: LinearGradient(
+          colors: [
+            Color(0xFF69BF22),
+            Color.lerp(primaryColor, AppTheme.primaryDarkColor, 0.35) ??
+                Color(0xFF4B9912),
+          ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(size * 0.27),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF56A618).withValues(alpha: 0.28),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        boxShadow: [],
       ),
       child: Icon(Icons.check_rounded, color: Colors.white, size: size * 0.64),
     );
